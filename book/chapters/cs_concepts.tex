@@ -58,5 +58,46 @@ En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
 estable y toma $O(n \log n)$ en el peor caso.
 
 \section{Estructuras de Datos Lineales}
-% Listas, Pilas, Colas
+Una estructura \textbf{lineal} guarda sus elementos en secuencia: cada uno tiene, a lo
+más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se agregan y
+se sacan elementos, y cuánto cuesta cada operación.
+
+\subsection{Listas}
+La \texttt{list} de Python es un \emph{arreglo dinámico}: los elementos están contiguos
+en memoria. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
+\emph{final} (\texttt{append}, \texttt{pop()}) cuesta $O(1)$ amortizado. Insertar o
+sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$,
+porque hay que correr todos los demás.
+
+\subsection{Pilas}
+Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
+\emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
+para la pila de llamadas de un programa y para revisar paréntesis.
+
+\lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
+
+\subsection{Colas}
+Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
+\emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
+orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
+\texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
+
+\lstinputlisting[language=Python, caption={Cola con \texttt{collections.deque}}]{code/python/cola.py}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Costo de las operaciones en estructuras lineales de Python}
+  \label{tab:lineales}
+  \begin{tabular}{lccc}
+    \hline
+    Operación & \texttt{list} & Pila (\texttt{list}) & Cola (\texttt{deque}) \\
+    \hline
+    Agregar al final & $O(1)$* & $O(1)$* & $O(1)$ \\
+    Sacar del final & $O(1)$* & $O(1)$* & $O(1)$ \\
+    Sacar del principio & $O(n)$ & --- & $O(1)$ \\
+    Acceso por índice & $O(1)$ & --- & $O(n)$ \\
+    \hline
+    \multicolumn{4}{l}{\footnotesize * amortizado: alguna vez hay que agrandar el arreglo.}
+  \end{tabular}
+\end{table}
 

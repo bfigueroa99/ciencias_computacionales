@@ -36,3 +36,15 @@ Una entrada por iteración: qué se hizo, por qué y cómo se verificó.
 - **Verificación:** rojo primero (`ModuleNotFoundError: No module named 'burbuja'`), luego
   `python3 -m pytest book/code` → 36 passed (casos borde, 200 listas aleatorias por algoritmo contra `sorted`,
   no modifica la entrada, estabilidad con clave). `ruff check book/code` sin avisos. PDF no compilado (sin TeX).
+
+## 2026-12-11 · Iteración 4 · Estructuras lineales probadas y corrección del capítulo de Python
+
+- **Qué (commit 1):** se llenó «Estructuras de Datos Lineales» (antes un comentario): listas como arreglo dinámico,
+  pila (`book/code/python/pila.py`, con verificación de paréntesis como uso típico), cola sobre
+  `collections.deque` (`book/code/python/cola.py`) y una tabla de costos. Pruebas en
+  `book/code/python/test_estructuras_lineales.py`.
+- **Qué (commit 2):** el capítulo de Python decía que el lenguaje «soporta parcialmente la orientación a objetos»,
+  lo que es incorrecto (todo valor es un objeto). Se reescribió el párrafo: paradigmas con ejemplos, tipado dinámico
+  y fuerte, y que CPython compila a bytecode que interpreta una máquina virtual.
+- **Verificación:** rojo primero (`ModuleNotFoundError: No module named 'cola'`), luego
+  `python3 -m pytest book/code` → 49 passed; `ruff check book/code` sin avisos. PDF no compilado (sin TeX).
