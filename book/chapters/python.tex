@@ -1,6 +1,6 @@
 \chapter{Python}
 \section{Introducción a Python}
-Python es un lenguaje de programación interpretado cuya filosofía hace hincapié en la legibilidad de su código. Se trata de un lenguaje de programación multiparadigma, ya que soporta parcialmente la orientación a objetos, programación imperativa y, en menor medida, programación funcional.
+Python es un lenguaje de programación interpretado cuya filosofía hace hincapié en la legibilidad de su código. Se trata de un lenguaje de programación multiparadigma, ya que admite la orientación a objetos, la programación imperativa y un estilo funcional.
 
 \section{Sintaxis Básica}
 \begin{lstlisting}[language=Python, caption=Hola Mundo en Python]
@@ -12,4 +12,18 @@ if __name__ == "__main__":
 \end{lstlisting}
 
 \section{Tipos de Datos}
-% Agrega aquí tus notas sobre tipos de datos en Python
+Cada valor tiene un tipo. Los enteros, las cadenas y las tuplas son inmutables:
+no se cambian una vez creados. Las listas y los diccionarios son mutables.
+Asignar una lista a otro nombre no copia sus elementos: ambos nombres se
+refieren a la misma lista. \texttt{list.copy()} crea una copia superficial;
+si la lista tiene elementos mutables anidados, esos elementos siguen compartidos.
+
+\begin{lstlisting}[language=Python, caption=Alias y copia superficial]
+original = [1, 2]
+alias = original
+copia = original.copy()
+
+alias.append(3)
+assert original == [1, 2, 3]
+assert copia == [1, 2]
+\end{lstlisting}

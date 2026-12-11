@@ -3,8 +3,45 @@
 Las estructuras de datos son formas de organizar y almacenar datos en una computadora para que puedan ser utilizados de manera eficiente.
 
 \section{Algoritmos de Ordenamiento}
-% Agrega aquí explicaciones sobre Bubble Sort, Merge Sort, etc.
+Ordenar es reorganizar elementos de acuerdo con una clave. El ordenamiento por inserción
+mantiene un prefijo ordenado y coloca cada elemento nuevo en su lugar. Si la lista ya está
+ordenada, solo compara elementos vecinos y recorre la entrada una vez. En orden inverso
+mueve hasta $n(n-1)/2$ elementos: el tiempo crece como $O(n^2)$.
+
+El ejemplo devuelve una copia, no modifica la entrada. Usar \texttt{>} en lugar de \texttt{>=}
+para desplazar conserva el orden relativo de los elementos equivalentes.
+
+\begin{lstlisting}[language=Python, caption=Ordenamiento por insercion]
+def ordenar_insercion(datos):
+    ordenados = list(datos)
+    for i in range(1, len(ordenados)):
+        actual = ordenados[i]
+        j = i
+        while j > 0 and ordenados[j - 1] > actual:
+            ordenados[j] = ordenados[j - 1]
+            j -= 1
+        ordenados[j] = actual
+    return ordenados
+
+valores = [4, -1, 4, 0]
+assert ordenar_insercion(valores) == [-1, 0, 4, 4]
+assert valores == [4, -1, 4, 0]
+assert ordenar_insercion([]) == []
+\end{lstlisting}
 
 \section{Estructuras de Datos Lineales}
-% Listas, Pilas, Colas
+Una pila entrega primero lo último que ingresó (LIFO). Una cola entrega primero lo
+que ingresó primero (FIFO). En Python, una lista sirve de pila con
+\texttt{append} y \texttt{pop}. Para una cola resulta más apropiado
+\texttt{collections.deque}: retirar por la izquierda no desplaza toda la colección,
+a diferencia de \texttt{list.pop(0)}.
+
+\begin{lstlisting}[language=Python, caption=La misma llegada en una pila y en una cola]
+from collections import deque
+
+pila = ["Ana", "Bruno"]
+cola = deque(["Ana", "Bruno"])
+assert pila.pop() == "Bruno"
+assert cola.popleft() == "Ana"
+\end{lstlisting}
 

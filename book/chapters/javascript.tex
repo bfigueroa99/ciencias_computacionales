@@ -7,5 +7,23 @@ JavaScript (JS) es un lenguaje de programación ligero, interpretado, o compilad
 console.log("Hola, Mundo!");
 \end{lstlisting}
 
-\section{DOM Manipulation}
-% Agrega aquí tus notas sobre el DOM
+\section{Manipulación del DOM}
+El DOM representa los elementos de una página como objetos. Un selector puede no
+encontrar nada; en ese caso \texttt{querySelector} devuelve \texttt{null}.
+El siguiente código escucha clics si están los dos elementos y actualiza el texto
+sin interpretarlo como HTML. Se puede probar en una página que tenga un botón
+con identificador \texttt{sumar} y una salida con identificador \texttt{total},
+cargando el script con \texttt{defer} o después de ambos elementos.
+
+\begin{lstlisting}[language=JavaScript, caption=Contador de clics]
+const boton = document.querySelector("#sumar");
+const total = document.querySelector("#total");
+
+if (boton && total) {
+  let cantidad = 0;
+  boton.addEventListener("click", () => {
+    cantidad += 1;
+    total.textContent = String(cantidad);
+  });
+}
+\end{lstlisting}
