@@ -48,3 +48,15 @@ Una entrada por iteración: qué se hizo, por qué y cómo se verificó.
   y fuerte, y que CPython compila a bytecode que interpreta una máquina virtual.
 - **Verificación:** rojo primero (`ModuleNotFoundError: No module named 'cola'`), luego
   `python3 -m pytest book/code` → 49 passed; `ruff check book/code` sin avisos. PDF no compilado (sin TeX).
+
+## 2026-12-11 · Iteración 5 · Chequeo del libro sin TeX y README
+
+- **Qué:** `tests/test_libro.py` revisa los `.tex` sin compilar: que `\input`, `\include` y `\lstinputlisting`
+  apunten a archivos existentes, que `\begin`/`\end` y las llaves estén balanceados (ignorando comentarios y el
+  interior de `lstlisting`/`verbatim`), que no haya `\label` repetidos y que todo ejemplo de `book/code` se muestre
+  en el libro. `book/README.md` (estaba vacío) explica cómo compilar, cómo probar y cómo agregar un ejemplo.
+- **Por qué:** en este entorno (y en muchos donde trabaja un agente) no hay TeX; los errores típicos al agregar
+  notas (ruta mal escrita, entorno sin cerrar, llave de más) se detectan así sin compilar.
+- **Verificación:** `python3 -m pytest` → 69 passed. Prueba de mutación en una copia (sin remoto): ruta de
+  `\lstinputlisting` mal escrita, `\end{tabular}` borrado, etiqueta repetida, ejemplo suelto y llave sin cerrar →
+  las 5 fallan como corresponde. `ruff check tests book/code` sin avisos.
