@@ -3,7 +3,59 @@
 Las estructuras de datos son formas de organizar y almacenar datos en una computadora para que puedan ser utilizados de manera eficiente.
 
 \section{Algoritmos de Ordenamiento}
-% Agrega aquí explicaciones sobre Bubble Sort, Merge Sort, etc.
+Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
+número mismo, el largo de una palabra, la fecha de un registro\ldots). Los tres
+algoritmos de esta sección reciben una lista y una función \texttt{clave}, y devuelven
+una lista \emph{nueva}: no modifican la original.
+
+Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
+quedan en el mismo orden relativo que tenían en la entrada. Importa cuando se ordena
+por un criterio y luego por otro (por ejemplo, primero por nombre y después por curso).
+
+Los ejemplos están en \texttt{book/code/python/} y se prueban con
+\texttt{python3 -m pytest book/code}: el código que aparece aquí es el mismo que pasa
+las pruebas.
+
+\subsection{Burbuja (\emph{bubble sort})}
+Recorre la lista comparando vecinos y los intercambia si están al revés. Tras cada
+pasada, el mayor de lo que queda «sube» al final, como una burbuja. Si una
+pasada no intercambia nada, la lista ya está ordenada y se puede parar.
+
+\lstinputlisting[language=Python, caption={Ordenamiento por burbuja}]{code/python/burbuja.py}
+
+\subsection{Inserción (\emph{insertion sort})}
+Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya ordenada,
+como quien ordena las cartas que va recibiendo en la mano. Es cuadrático en el peor
+caso, pero muy rápido con listas pequeñas o casi ordenadas.
+
+\lstinputlisting[language=Python, caption={Ordenamiento por inserción}]{code/python/insercion.py}
+
+\subsection{Mezcla (\emph{merge sort})}
+Aplica \emph{divide y vencerás}: parte la lista por la mitad, ordena cada mitad
+(recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
+$O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
+
+\lstinputlisting[language=Python, caption={Ordenamiento por mezcla}]{code/python/mezcla.py}
+
+\subsection{Comparación}
+\begin{table}[htbp]
+  \centering
+  \caption{Costo de los algoritmos de ordenamiento ($n$ = número de elementos)}
+  \label{tab:ordenamiento}
+  \begin{tabular}{lcccc}
+    \hline
+    Algoritmo & Mejor caso & Promedio & Peor caso & Estable \\
+    \hline
+    Burbuja (con corte) & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
+    Inserción & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
+    Mezcla & $O(n \log n)$ & $O(n \log n)$ & $O(n \log n)$ & Sí \\
+    \hline
+  \end{tabular}
+\end{table}
+
+En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
+\texttt{list.sort()} de Python usan \emph{Timsort} (mezcla + inserción), que es
+estable y toma $O(n \log n)$ en el peor caso.
 
 \section{Estructuras de Datos Lineales}
 % Listas, Pilas, Colas

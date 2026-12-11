@@ -23,3 +23,16 @@ Una entrada por iteración: qué se hizo, por qué y cómo se verificó.
 - **Verificación:** este entorno no tiene TeX instalado, así que no se compiló el PDF. Se revisó a mano que cada
   entrada de `literate` use comandos válidos en T1 (`\'a`, `\~n`, `\textexclamdown`, `\texteuro`,
   `\guillemotleft`). Pendiente: compilar con `latexmk -pdf main.tex` donde haya TeX.
+
+## 2026-12-11 · Iteración 3 · Contenido con código ejecutable y probado: ordenamiento
+
+- **Qué:** se llenó la sección «Algoritmos de Ordenamiento» (antes un comentario vacío) con burbuja, inserción y
+  mezcla, estabilidad y una tabla de costos (la primera tabla del libro, así `\listoftables` deja de salir vacía).
+  El código vive en `book/code/python/{burbuja,insercion,mezcla}.py` y el capítulo lo incluye con
+  `\lstinputlisting`, así lo que se lee es lo mismo que se prueba. Pruebas en
+  `book/code/python/test_ordenamiento.py`; `.gitignore` en la raíz para `__pycache__` y `.pytest_cache`.
+- **Por qué:** es un libro de estudio; los ejemplos que no se ejecutan se desfasan o traen errores sin que nadie lo
+  note. Skill: `test-driven-development` de skillsf99 (prueba primero).
+- **Verificación:** rojo primero (`ModuleNotFoundError: No module named 'burbuja'`), luego
+  `python3 -m pytest book/code` → 36 passed (casos borde, 200 listas aleatorias por algoritmo contra `sorted`,
+  no modifica la entrada, estabilidad con clave). `ruff check book/code` sin avisos. PDF no compilado (sin TeX).
