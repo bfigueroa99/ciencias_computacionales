@@ -1,0 +1,4 @@
+{
+  "ramas": ["main", "dev"],
+  "porque": "main es el release (lo promueve el dueño) y dev se cambia solo por PR fusionado: ninguna se empuja a mano ni se borra"
+}
