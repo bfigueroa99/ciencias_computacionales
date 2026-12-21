@@ -1,0 +1,137 @@
+"""Chequeos estáticos del libro LaTeX que corren sin TeX instalado.
+
+No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
+archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
+etiquetas repetidas y código de ejemplo que el libro ya no muestra.
+
+Correr desde la raíz del repo:  python3 -m pytest
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+LIBRO = Path(__file__).resolve().parent.parent / "book"
+TEX = sorted(LIBRO.rglob("*.tex"))
+CODIGO = LIBRO / "code"
+
+# Entornos cuyo contenido es literal: dentro no se cuentan llaves ni entornos.
+LITERALES = ("lstlisting", "verbatim", "minted")
+
+
+def sin_comentarios(linea):
+    # Un % sin barra invertida antes inicia un comentario.
+    return re.split(r"(?<!\\)%", linea, maxsplit=1)[0]
+
+
+def lineas_de_codigo_tex(ruta):
+    """Líneas de un .tex sin comentarios ni el interior de entornos literales."""
+    dentro = None
+    for numero, linea in enumerate(ruta.read_text(encoding="utf-8").splitlines(), 1):
+        if dentro:
+            if re.search(r"\\end\{" + dentro + r"\}", linea):
+                dentro = None
+                yield numero, linea[linea.index("\\end{") :]
+            continue
+        linea = sin_comentarios(linea)
+        abre = re.search(r"\\begin\{(" + "|".join(LITERALES) + r")\}", linea)
+        if abre and not re.search(r"\\end\{" + abre.group(1) + r"\}", linea):
+            dentro = abre.group(1)
+            yield numero, linea[: abre.end()]
+            continue
+        yield numero, linea
+
+
+def comandos(nombre):
+    """(archivo, línea, argumento) de cada \\nombre{...} o \\nombre[...]{...} del libro."""
+    patron = re.compile(r"\\" + re.escape(nombre) + r"(?:\[[^\]]*\])?\{([^}]*)\}")
+    for ruta in TEX:
+        for numero, linea in lineas_de_codigo_tex(ruta):
+            for m in patron.finditer(linea):
+                yield ruta, numero, m.group(1)
+
+
+def test_hay_archivos_tex():
+    assert (LIBRO / "main.tex").is_file()
+    assert len(TEX) > 1
+
+
+@pytest.mark.parametrize("comando", ["input", "include"])
+def test_input_e_include_apuntan_a_archivos_existentes(comando):
+    faltan = []
+    for ruta, numero, destino in comandos(comando):
+        archivo = LIBRO / destino
+        if archivo.suffix != ".tex":
+            archivo = archivo.with_name(archivo.name + ".tex")
+        if not archivo.is_file():
+            faltan.append(f"{ruta.relative_to(LIBRO)}:{numero} -> {destino}")
+    assert not faltan, "No existen: " + ", ".join(faltan)
+
+
+def test_lstinputlisting_apunta_a_archivos_existentes():
+    faltan = [
+        f"{ruta.relative_to(LIBRO)}:{numero} -> {destino}"
+        for ruta, numero, destino in comandos("lstinputlisting")
+        if not (LIBRO / destino).is_file()
+    ]
+    assert not faltan, "No existen: " + ", ".join(faltan)
+
+
+def test_todo_ejemplo_de_codigo_aparece_en_el_libro():
+    """Cada archivo de ejemplo (no de prueba) en book/code se muestra con \\lstinputlisting."""
+    mostrados = {(LIBRO / destino).resolve() for _, _, destino in comandos("lstinputlisting")}
+    ejemplos = [
+        p
+        for p in CODIGO.rglob("*")
+        if p.is_file()
+        and p.suffix in {".py", ".js", ".mjs"}
+        and not p.name.startswith("test_")
+        and ".test." not in p.name
+        and "__pycache__" not in p.parts
+    ]
+    huerfanos = [str(p.relative_to(LIBRO)) for p in ejemplos if p.resolve() not in mostrados]
+    assert not huerfanos, "Ejemplos que el libro no muestra: " + ", ".join(huerfanos)
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda p: str(p.relative_to(LIBRO)))
+def test_entornos_begin_end_balanceados(ruta):
+    pila = []
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        for m in re.finditer(r"\\(begin|end)\{([^}]*)\}", linea):
+            tipo, entorno = m.groups()
+            if tipo == "begin":
+                pila.append((entorno, numero))
+            else:
+                assert pila, f"línea {numero}: \\end{{{entorno}}} sin \\begin"
+                abierto, linea_abierto = pila.pop()
+                assert abierto == entorno, (
+                    f"línea {numero}: \\end{{{entorno}}} cierra \\begin{{{abierto}}} "
+                    f"de la línea {linea_abierto}"
+                )
+    assert not pila, f"entornos sin cerrar: {pila}"
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda p: str(p.relative_to(LIBRO)))
+def test_llaves_balanceadas(ruta):
+    nivel = 0
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        linea = linea.replace("\\\\", "").replace("\\{", "").replace("\\}", "")
+        for caracter in linea:
+            if caracter == "{":
+                nivel += 1
+            elif caracter == "}":
+                nivel -= 1
+                assert nivel >= 0, f"línea {numero}: '}}' de más"
+    assert nivel == 0, f"quedan {nivel} llaves sin cerrar"
+
+
+def test_etiquetas_no_repetidas():
+    vistas = {}
+    repetidas = []
+    for ruta, numero, etiqueta in comandos("label"):
+        lugar = f"{ruta.relative_to(LIBRO)}:{numero}"
+        if etiqueta in vistas:
+            repetidas.append(f"{etiqueta} ({vistas[etiqueta]} y {lugar})")
+        vistas.setdefault(etiqueta, lugar)
+    assert not repetidas, "Etiquetas repetidas: " + ", ".join(repetidas)

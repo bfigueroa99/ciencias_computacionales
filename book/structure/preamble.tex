@@ -79,18 +79,30 @@
     framerule=2pt,
     rulecolor=\color{primaryColor},
     xleftmargin=15pt,
+    % listings no entiende UTF-8 multibyte con pdfLaTeX: sin este mapa, una tilde,
+    % una eñe o un signo de apertura (¡ ¿) dentro del código corta la compilación
+    % ("Invalid UTF-8 byte sequence") o desordena el texto.
+    extendedchars=true,
+    literate=
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+      {¡}{{\textexclamdown}}1 {¿}{{\textquestiondown}}1 {€}{{\texteuro}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1,
 }
 
 \lstset{style=beautifulStyle}
 
 % Definición de lenguaje JavaScript
 \lstdefinelanguage{JavaScript}{
-  keywords={break, case, catch, class, const, continue, debugger, default, delete, do, else, enum, export, extends, false, finally, for, function, if, import, in, instanceof, new, null, return, super, switch, this, throw, true, try, typeof, var, void, while, with, let, yield},
+  % Palabras reservadas de ECMAScript (sin repetir las de ndkeywords: si una palabra
+  % está en las dos listas, listings aplica el estilo de forma inconsistente).
+  keywords={async, await, break, case, catch, const, continue, debugger, default, delete, do, else, enum, extends, false, finally, for, function, if, in, instanceof, let, new, null, of, return, static, super, switch, true, try, typeof, undefined, var, void, while, with, yield},
   morecomment=[l]{//},
   morecomment=[s]{/*}{*/},
   morestring=[b]',
   morestring=[b]",
-  ndkeywords={class, export, boolean, throw, implements, import, this},
+  morestring=[b]`, % plantillas de texto (template literals)
+  ndkeywords={class, export, import, this, throw},
   keywordstyle=\color{codeKeyword}\bfseries,
   ndkeywordstyle=\color{codeKeyword}\bfseries,
   identifierstyle=\color{secondaryColor},

@@ -1,0 +1,40 @@
+# Notas de estudio: Ciencias de la Computación y Programación
+
+Libro en LaTeX con notas, explicaciones y ejemplos de código. El punto de entrada es `main.tex`; los capítulos
+están en `chapters/`, el preámbulo y la portada en `structure/`, y los ejemplos ejecutables en `code/`.
+
+## Compilar el PDF
+
+Hace falta una distribución de TeX (TeX Live o MiKTeX) con `latexmk`. Desde esta carpeta (`book/`):
+
+```sh
+latexmk -pdf main.tex      # compila las veces necesarias (índice, tablas, referencias)
+latexmk -c                 # borra los auxiliares; el PDF queda
+```
+
+Los auxiliares (`*.aux`, `*.toc`, `*.lof`, `*.lot`, el PDF…) están en `.gitignore`: no se versionan.
+
+## Probar los ejemplos y el libro
+
+Desde la raíz del repo, con Python 3 y pytest:
+
+```sh
+python3 -m pytest
+```
+
+Corre dos grupos de pruebas:
+
+- `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
+- `tests/test_libro.py`: chequeos del `.tex` que no necesitan TeX: que cada `\input`, `\include` y
+  `\lstinputlisting` apunte a un archivo que existe, que los entornos y las llaves cierren, que no se repitan
+  etiquetas y que todo ejemplo de `code/` aparezca en el libro.
+
+## Agregar un ejemplo de código
+
+1. Escribe el código en `code/<lenguaje>/<tema>.py` y su prueba en `code/<lenguaje>/test_<tema>.py`.
+2. Inclúyelo en el capítulo con `\lstinputlisting[language=Python, caption={...}]{code/python/<tema>.py}`
+   (la ruta es relativa a `book/`). Así el libro muestra exactamente el código que pasa las pruebas.
+3. Corre `python3 -m pytest`.
+
+Para fragmentos muy cortos que no vale la pena probar (un `print`), basta un entorno `lstlisting`. Las tildes, la
+ñ y los signos ¡ ¿ dentro del código funcionan gracias al mapa `literate` de `structure/preamble.tex`.
