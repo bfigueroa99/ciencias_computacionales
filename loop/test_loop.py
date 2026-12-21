@@ -119,6 +119,35 @@ class Turno(unittest.TestCase):
         self.assertFalse(loop.es_del_loop("Merge pull request #2 from bfigueroa99/dot/ejemplos-ejecutados-20261211-1238"))
         self.assertFalse(loop.es_del_loop("Reorganiza la portada"))
 
+    def test_los_commits_de_una_rama_del_loop_no_despiertan_el_reposo(self):
+        with tempfile.TemporaryDirectory() as d:
+            w = Path(d)
+            g(w, "init", "-q", "-b", "dev")
+            g(w, "commit", "-q", "--allow-empty", "-m", "inicio")
+            g(w, "commit", "-q", "--allow-empty", "-m", "Reorganiza la portada")  # ajeno, pero antes de la entrada
+
+            def iteracion(n, titulo):
+                g(w, "checkout", "-q", "-b", f"loop/{n}")
+                for asunto in (f"loop {n}: reclamo", "Libro: un cambio", "Revisión: un arreglo", f"Bitácora: loop {n}"):
+                    g(w, "commit", "-q", "--allow-empty", "-m", asunto)
+                g(w, "checkout", "-q", "dev")
+                g(w, "merge", "-q", "--no-ff", f"loop/{n}", "-m", titulo)
+
+            iteracion(1, "Loop 1 · CORRECCION: algo (#5)")
+            iteracion(2, "Merge pull request #6 from bfigueroa99/loop/2")
+            g(w, "update-ref", "refs/remotes/origin/dev", "dev")
+            ent1 = entrada(1, "CONTENIDO", rinde="nada", fecha="2026-12-14")
+            self.assertFalse(loop.cambios_ajenos_desde(ent1, cwd=w))
+            g(w, "checkout", "-q", "-b", "dot/x")
+            g(w, "commit", "-q", "--allow-empty", "-m", "Libro: algo de otra sesión")
+            g(w, "checkout", "-q", "dev")
+            g(w, "merge", "-q", "--no-ff", "dot/x", "-m", "Merge pull request #7 from bfigueroa99/dot/x")
+            g(w, "update-ref", "refs/remotes/origin/dev", "dev")
+            self.assertTrue(loop.cambios_ajenos_desde(ent1, cwd=w))
+            # Sin el merge de la entrada (otro título), se mira desde su día por la primera línea de padres
+            self.assertTrue(loop.cambios_ajenos_desde(entrada(9, "EJEMPLOS", fecha="2026-12-14"), cwd=w))
+            self.assertFalse(loop.cambios_ajenos_desde(entrada(9, "EJEMPLOS", fecha="2026-12-15"), cwd=w))
+
     def test_pedidos_solo_de_confianza_y_sin_freno(self):
         issues = [
             {"number": 1, "title": "a", "author_association": "NONE", "labels": []},
@@ -376,6 +405,43 @@ def out_de(args):
 class Pdf(unittest.TestCase):
     """El paso pdf compila el libro (pedido del dueño en el issue #3): sin TeX no aprueba, con error es rojo."""
 
+    def setUp(self):
+        # Sin instalación en curso: el estado de TeX de quien corre las pruebas no cuenta
+        self.tmp = tempfile.TemporaryDirectory()
+        parche = mock.patch.object(loop, "dir_instalacion", return_value=Path(self.tmp.name, "loop-tex"))
+        parche.start()
+        self.addCleanup(parche.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_una_caja_desbordada_mas_que_la_base_es_roja(self):
+        # Loop 1 (4f876ab): una ruta en \texttt salía 25,97 pt del margen con la puerta en verde; la vio el revisor
+        log = ("Overfull \\hbox (25.9655pt too wide) in paragraph at lines 15--18\n"
+               "Output written on main.pdf (15 pages, 1 bytes).\n")
+        with tempfile.TemporaryDirectory() as d:
+            def falso(*args, cwd=None, timeout=120):
+                out_de(args).joinpath("main.log").write_text(log)
+                return subprocess.CompletedProcess(args, 0, "", "")
+            with mock.patch.object(loop.shutil, "which", return_value="/usr/bin/latexmk"), \
+                 mock.patch.object(loop, "sh", side_effect=falso):
+                estado, detalle = loop.paso_pdf(Path(d), {"cajas_desbordadas": 0})
+                self.assertEqual(estado, "rojo")
+                self.assertIn("25.9655pt too wide", detalle)
+                self.assertEqual(loop.paso_pdf(Path(d), {"cajas_desbordadas": 1})[0], "verde")
+                self.assertEqual(loop.paso_pdf(Path(d))[0], "rojo")  # sin base, la base es 0
+
+    def test_una_instalacion_en_curso_no_aprueba(self):
+        d = Path(self.tmp.name, "loop-tex")
+        d.mkdir()
+        p = subprocess.Popen(["sleep", "30"])
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        (d / "pid").write_text(f"{p.pid}\n")
+        (d / "boot").write_text(loop.boot_id() + "\n")
+        with mock.patch.object(loop.shutil, "which", return_value="/usr/bin/latexmk"):
+            estado, detalle = loop.paso_pdf()
+        self.assertEqual(estado, "entorno")
+        self.assertIn("todavía se instala", detalle)
+
     def test_sin_latexmk_no_aprueba(self):
         with mock.patch.object(loop.shutil, "which", return_value=None):
             estado, detalle = loop.paso_pdf()
@@ -438,6 +504,111 @@ class Pdf(unittest.TestCase):
 
     def test_la_puerta_lo_corre(self):
         self.assertIn("paso_pdf", Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_puerta", 1)[1].split("def ", 1)[0])
+
+
+class InstalarTex(unittest.TestCase):
+    """TeX Live tarda más que una llamada de shell (10 min 59 s el 2026-12-21, con la máquina cargada): se instala
+    desacoplado y `entorno --instalar` lo espera en tramos, enganchándose a la misma instalación."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name, "loop-tex")
+
+    def instalar(self, orden, tramo):
+        with redirect_stdout(io.StringIO()) as out:
+            codigo = loop.instalar_tex(self.d, orden, tramo)
+        return codigo, out.getvalue()
+
+    def espera_senal(self, texto):
+        """Una orden que no termina hasta que la prueba crea la señal: no depende de cuán cargada esté la máquina."""
+        senal = Path(self.tmp.name, "senal")
+        return senal, ["sh", "-c", f'while [ ! -e "{senal}" ]; do sleep 0.05; done; echo {texto}']
+
+    def test_sigue_y_la_llamada_siguiente_se_engancha(self):
+        senal, orden = self.espera_senal("hecho")
+        codigo, salida = self.instalar(orden, 0.3)
+        self.assertEqual(codigo, loop.SIGUE)
+        self.assertTrue(loop.instalando(self.d))
+        senal.write_text("ya")
+        codigo, salida = self.instalar(["sh", "-c", "echo OTRA"], 20)
+        self.assertIn("enganchada", salida)
+        self.assertEqual(codigo, 0)
+        self.assertIn("hecho", (self.d / "log").read_text())
+        self.assertNotIn("OTRA", (self.d / "log").read_text())
+        self.assertFalse(loop.instalando(self.d))
+
+    def test_una_falla_devuelve_su_codigo_y_las_ultimas_lineas(self):
+        codigo, salida = self.instalar(["sh", "-c", "echo 'E: sin red'; exit 100"], 20)
+        self.assertEqual(codigo, 100)
+        self.assertIn("E: sin red", salida)
+
+    def test_una_instalacion_muerta_sin_terminar_se_lanza_de_nuevo(self):
+        self.d.mkdir()
+        muerto = subprocess.Popen(["true"])
+        muerto.wait()
+        (self.d / "pid").write_text(f"{muerto.pid}\n")
+        (self.d / "boot").write_text(loop.boot_id() + "\n")
+        codigo, salida = self.instalar(["sh", "-c", "echo de nuevo"], 20)
+        self.assertIn("murió sin terminar", salida)
+        self.assertEqual(codigo, 0)
+
+    def test_sobrevive_a_quien_la_lanzo(self):
+        # La llamada que vuelve con SIGUE puede morir (la corta la herramienta): la instalación sigue y anota su fin
+        senal, orden = self.espera_senal("fin")
+        hijo = (f"import importlib.util as u, os, pathlib; "
+                f"s = u.spec_from_file_location('l', {loop.__file__!r}); l = u.module_from_spec(s); s.loader.exec_module(l); "
+                f"l.instalar_tex(pathlib.Path({str(self.d)!r}), {orden!r}, 0.2); os.killpg(0, 9)")
+        # Como la herramienta al cortar la llamada: mata el grupo entero de quien lanzó la instalación
+        r = subprocess.run([sys.executable, "-c", hijo], capture_output=True, text=True, timeout=60,
+                           start_new_session=True)
+        self.assertEqual(r.returncode, -9, r.stderr)
+        self.assertTrue(loop.instalando(self.d), "la instalación murió con quien la lanzó")
+        senal.write_text("ya")
+        codigo, salida = self.instalar(["sh", "-c", "echo OTRA"], 20)
+        self.assertEqual(codigo, 0)
+        self.assertIn("fin", (self.d / "log").read_text())
+
+    def test_entorno_lo_usa(self):
+        cuerpo = Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_entorno", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("instalar_tex(", cuerpo)
+        self.assertNotIn("apt-get", cuerpo.split("instalar_tex(")[0].split("if shutil.which(\"apt-get\")")[0])
+
+
+class Traer(unittest.TestCase):
+    """El clon que adjunta la sesión es de una sola rama y superficial: sin traer(), no se ve origin/dev ni las loop/N."""
+
+    def test_un_clon_de_una_sola_rama_y_superficial_ve_dev_y_las_ramas_del_loop(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d)
+            remoto = t / "r.git"
+            g(t, "init", "-q", "--bare", "-b", "principal", str(remoto))
+            w = t / "w"
+            g(t, "clone", "-q", str(remoto), str(w))
+            g(w, "commit", "-q", "--allow-empty", "-m", "inicio")
+            g(w, "push", "-q", "origin", "HEAD:principal", "HEAD:dev")
+            g(w, "checkout", "-q", "-b", "l1", "origin/dev")
+            g(w, "commit", "-q", "--allow-empty", "-m", "loop 1: reclamo\n\nSesión: s-vieja\nModo: CONTENIDO\n")
+            g(w, "commit", "-q", "--allow-empty", "-m", "Bitácora: loop 1")
+            g(w, "checkout", "-q", "-b", "d", "origin/dev")
+            g(w, "merge", "-q", "--no-ff", "l1", "-m", "Loop 1 · CONTENIDO: algo (#2)")
+            g(w, "push", "-q", "origin", "l1:refs/heads/loop/1", "d:refs/heads/dev")
+            g(w, "checkout", "-q", "-b", "l2", "d")
+            g(w, "commit", "-q", "--allow-empty", "-m", "loop 2: reclamo\n\nSesión: s-vieja\nModo: CONTENIDO\n")
+            g(w, "commit", "-q", "--allow-empty", "-m", "Libro: a medias")
+            g(w, "push", "-q", "origin", "l2:refs/heads/loop/2")
+            c = t / "c"
+            g(t, "clone", "-q", "--depth", "1", f"file://{remoto}", str(c))  # como add_repo: superficial, una rama
+            self.assertIsNone(loop.ref("origin/dev", cwd=c))
+            with mock.patch.dict(os.environ, {**ENV_GIT, "LOOP_SESION": "s-nueva"}):
+                self.assertEqual(loop.traer(c).returncode, 0)
+                self.assertEqual(g(c, "rev-parse", "--is-shallow-repository"), "false")
+                self.assertIsNotNone(loop.ref("origin/dev", cwd=c))
+                self.assertEqual([r for _, r, _ in loop.ramas_loop(c)], ["loop/1", "loop/2"])
+                ramas = loop.clasificar_ramas(argparse.Namespace(ahora="2026-12-15T12:00:00Z"), c)
+                self.assertEqual(ramas["varadas"], ["loop/2"])  # loop/1 está en dev: no es varada
+                self.assertEqual(loop.siguiente_numero(c), 3)
+                self.assertEqual(loop.traer(c).returncode, 0)  # en un clon completo, sin --unshallow
 
 
 class Guardia(unittest.TestCase):
