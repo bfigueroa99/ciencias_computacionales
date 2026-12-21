@@ -38,7 +38,8 @@ python3 loop/loop.py entorno --instalar
 python3 loop/loop.py contexto
 ```
 
-`entorno --instalar` instala pytest y, con `apt-get`, TeX Live (unos minutos la primera vez). Termina en `LISTO` o en
+`entorno --instalar` instala pytest y, con `apt-get`, TeX Live: la primera vez tarda varios minutos, así que córrelo
+con un tiempo de espera de unos 30 minutos (cortarlo a la mitad deja `dpkg` a medio configurar). Termina en `LISTO` o en
 `FALTA …`; lo que falta no tumba la iteración, pero una puerta con el entorno
 incompleto no aprueba. `contexto` da el turno con su motivo, las ramas, los PR contra `dev`, la última entrada y el
 «Siguiente» del modo. Si el turno es **REPOSO**, termina ahí: sin reclamo, sin commit, con una línea que dice qué lo

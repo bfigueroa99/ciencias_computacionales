@@ -99,7 +99,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 - **EJEMPLOS**: la prueba se ve fallar antes de escribir el código (`test-driven-development`), cubre los bordes
   (vacío, un elemento, repetidos) y compara contra una referencia cuando la hay (`sorted`, `collections.deque`).
 - **CORRECCION**: cada corrección dice en el PR qué estaba mal y la fuente que lo respalda.
-- **FORMATO**: no cambia lo que §1 deja al dueño; con TeX a mano, compila antes y después.
+- **FORMATO**: no cambia lo que §1 deja al dueño; mira el PDF compilado antes y después (la puerta lo compila).
 - **META**: cambia una cosa, con una prueba que falla sin el cambio, y nunca afloja la puerta.
 
 ## 6. Registro

@@ -369,6 +369,10 @@ class Frontera(unittest.TestCase):
         self.assertEqual(self.frontera()[0], "rojo")
 
 
+def out_de(args):
+    return Path([x for x in args if x.startswith("-outdir=")][0].split("=", 1)[1])
+
+
 class Pdf(unittest.TestCase):
     """El paso pdf compila el libro (pedido del dueño en el issue #3): sin TeX no aprueba, con error es rojo."""
 
@@ -393,7 +397,9 @@ class Pdf(unittest.TestCase):
 
     def test_compila_es_verde_con_las_paginas(self):
         with tempfile.TemporaryDirectory() as d:
+            vistos = []
             def falso(*args, cwd=None, timeout=120):
+                vistos.append((args, cwd))
                 out = Path([x for x in args if x.startswith("-outdir=")][0].split("=", 1)[1])
                 (out / "main.log").write_text("Output written on main.pdf (15 pages, 1 bytes).\n")
                 return subprocess.CompletedProcess(args, 0, "", "")
@@ -402,6 +408,33 @@ class Pdf(unittest.TestCase):
                 estado, detalle = loop.paso_pdf(Path(d))
         self.assertEqual(estado, "verde")
         self.assertIn("15 páginas", detalle)
+        args, cwd = vistos[0]
+        self.assertIn("-halt-on-error", args)
+        self.assertNotEqual(Path(cwd), out_de(args))  # compila fuera del libro: book/ no se ensucia
+        self.assertEqual(Path(cwd), Path(d))
+
+    def test_referencia_sin_definir_es_roja(self):
+        with tempfile.TemporaryDirectory() as d:
+            def falso(*args, cwd=None, timeout=120):
+                out_de(args).joinpath("main.log").write_text(
+                    "LaTeX Warning: Reference `noexiste' on page 3 undefined on input line 4.\n"
+                    "LaTeX Warning: There were undefined references.\nOutput written on main.pdf (15 pages, 1 bytes).\n")
+                return subprocess.CompletedProcess(args, 0, "", "")
+            with mock.patch.object(loop.shutil, "which", return_value="/usr/bin/latexmk"), \
+                 mock.patch.object(loop, "sh", side_effect=falso):
+                estado, detalle = loop.paso_pdf(Path(d))
+        self.assertEqual(estado, "rojo")
+        self.assertIn("noexiste", detalle)
+
+    def test_el_tiempo_agotado_mata_a_los_hijos(self):
+        with tempfile.TemporaryDirectory() as d:
+            marca = Path(d, "vivo")
+            hijo = f"import time,pathlib; time.sleep(2); pathlib.Path({str(marca)!r}).write_text('x')"
+            with self.assertRaises(subprocess.TimeoutExpired):
+                loop.sh("sh", "-c", f"{sys.executable} -c \"{hijo}\" & wait", cwd=Path(d), timeout=0.5)
+            import time
+            time.sleep(2.5)
+            self.assertFalse(marca.exists(), "el proceso hijo siguió vivo después del tiempo agotado")
 
     def test_la_puerta_lo_corre(self):
         self.assertIn("paso_pdf", Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_puerta", 1)[1].split("def ", 1)[0])

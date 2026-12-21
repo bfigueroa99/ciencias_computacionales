@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -50,7 +51,19 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 # ---------------------------------------------------------------- utilidades
 
 def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout)
+    """Corre una orden; si se pasa del tiempo mata su grupo entero (latexmk deja hijos como pdflatex)."""
+    p = subprocess.Popen(list(args), cwd=cwd or RAIZ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        p.communicate()
+        raise
+    return subprocess.CompletedProcess(list(args), p.returncode, out, err)
 
 
 def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -519,6 +532,9 @@ PAQUETES_TEX = ("latexmk", "texlive-latex-recommended", "texlive-latex-extra", "
                 "texlive-fonts-recommended", "texlive-fonts-extra")
 
 
+TOPE_PDF_S = 600
+
+
 def paso_pdf(libro: Path | None = None) -> tuple[str, str]:
     """Compila book/main.tex en un directorio aparte (no ensucia book/). Pedido del dueño en el issue #3."""
     libro = libro or RAIZ / "book"
@@ -528,14 +544,17 @@ def paso_pdf(libro: Path | None = None) -> tuple[str, str]:
     with tempfile.TemporaryDirectory() as d:
         try:
             r = sh("latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", f"-outdir={d}", "main.tex",
-                   cwd=libro, timeout=600)
+                   cwd=libro, timeout=TOPE_PDF_S)
         except subprocess.TimeoutExpired:
-            return "rojo", "latexmk no terminó en 10 minutos"
+            return "rojo", f"latexmk no terminó en {TOPE_PDF_S} s"
         log = Path(d, "main.log")
         texto = log.read_text(encoding="utf-8", errors="replace") if log.exists() else (r.stdout + r.stderr)
         if r.returncode != 0:
             errores = [l for l in texto.splitlines() if l.startswith(("!", "l."))] or texto.splitlines()[-10:]
             return "rojo", "latexmk falló:\n" + "\n".join(errores[:20])
+        sueltas = sorted(set(re.findall(r"LaTeX Warning: (?:Reference|Citation) `([^']+)'[^\n]*undefined", texto)))
+        if sueltas or "There were undefined references" in texto:
+            return "rojo", "referencias sin definir (salen «??» en el PDF): " + (", ".join(sueltas) or "ver main.log")
         m = re.search(r"Output written on \S+ \((\d+) pages?", texto)
         return "verde", f"el PDF compila ({m.group(1)} páginas)" if m else "el PDF compila"
 
@@ -788,11 +807,16 @@ def cmd_entorno(a) -> int:
     if a.instalar and not shutil.which("latexmk"):
         if shutil.which("apt-get"):
             env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+            pre = [] if os.geteuid() == 0 else (["sudo", "-n"] if shutil.which("sudo") else [])
             try:
-                u = subprocess.run(["apt-get", "update", "-qq"], capture_output=True, text=True, timeout=600, env=env)
-                r = subprocess.run(["apt-get", "install", "-y", "-qq", "--no-install-recommends", *PAQUETES_TEX],
+                # Una instalación cortada a la mitad deja dpkg interrumpido: se termina antes de seguir.
+                subprocess.run([*pre, "dpkg", "--configure", "-a"], capture_output=True, text=True, timeout=600, env=env)
+                u = subprocess.run([*pre, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=600, env=env)
+                if u.returncode != 0:
+                    print("apt-get update falló:", (u.stderr or u.stdout)[-300:])
+                r = subprocess.run([*pre, "apt-get", "install", "-y", "-qq", "--no-install-recommends", *PAQUETES_TEX],
                                    capture_output=True, text=True, timeout=1800, env=env)
-                print("apt-get install TeX Live:", "ok" if r.returncode == 0 else (r.stderr or r.stdout or u.stderr)[-500:])
+                print("apt-get install TeX Live:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
             except subprocess.TimeoutExpired:
                 print("apt-get install TeX Live: tiempo agotado")
         else:
