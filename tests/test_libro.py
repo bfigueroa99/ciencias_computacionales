@@ -178,7 +178,7 @@ def test_el_texto_del_codigo_se_lee_sobre_su_fondo(color):
 
 def _hypersetup():
     texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
-    m = re.search(r"\\hypersetup\{(.*?)\n\}", texto, re.S)
+    m = re.search(r"\\hypersetup\{(.*?)\n\s*\}", texto, re.S)
     assert m, "el preámbulo no trae \\hypersetup"
     return "\n".join(sin_comentarios(l) for l in m.group(1).splitlines())
 
