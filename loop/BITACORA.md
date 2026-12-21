@@ -90,3 +90,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #6
 - PR: #18
 - Siguiente: publicar el PDF en Releases es del dueño (tag sobre `main`): preguntado en #6 con `loop:necesita-humano`.
+
+## Loop 9 · PEDIDO · 2026-12-21
+- Qué: comentarios del código en verde oscuro (5,8:1), cadenas en rojo oscuro (7,2:1) y números en ocre (5,8:1) sobre el fondo de los listados; guarda en `tests/test_libro.py` que exige 4,5:1 a cada color de texto del código.
+- Por qué: hallazgo CIE-3 (#7): el verde de comentarios y cadenas daba 2,94:1, bajo WCAG 1.4.3.
+- Verificación: la guarda vista en rojo con los colores viejos (2,94 y 4,46) y en verde después; `python3 loop/loop.py puerta` → VERDE con 88 pruebas (base 88) y `pdf: el PDF compila (21 páginas)`; PDF renderizado con `pdftoppm`: hay colores nuevos y ningún píxel del verde viejo.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores; observó que `codeNumber` no lo usa ningún estilo, ya dicho en el PR)
+- Issues: Refs #7
+- PR: #19
+- Siguiente: #8 (el PDF abre a pantalla completa) y #9 (índices de tablas y figuras vacíos).

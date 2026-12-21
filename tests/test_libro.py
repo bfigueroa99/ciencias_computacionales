@@ -135,3 +135,40 @@ def test_etiquetas_no_repetidas():
             repetidas.append(f"{etiqueta} ({vistas[etiqueta]} y {lugar})")
         vistas.setdefault(etiqueta, lugar)
     assert not repetidas, "Etiquetas repetidas: " + ", ".join(repetidas)
+
+
+# ------------------------------------------------------------ contraste del código
+
+def _colores_rgb():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    return {
+        nombre: tuple(int(x) for x in valores.split(","))
+        for nombre, valores in re.findall(r"\\definecolor\{(\w+)\}\{RGB\}\{([\d,\s]+)\}", texto)
+    }
+
+
+def _luminancia(rgb):
+    def canal(c):
+        c = c / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (canal(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contraste(a, b):
+    """Razón de contraste de WCAG 2.x entre dos colores RGB (de 1 a 21)."""
+    claro, oscuro = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+def test_contraste_conocido():
+    assert round(contraste((0, 0, 0), (255, 255, 255)), 2) == 21.0
+    assert round(contraste((80, 161, 79), (245, 245, 245)), 2) == 2.94  # el verde del hallazgo CIE-3
+
+
+@pytest.mark.parametrize("color", ["codeComment", "codeKeyword", "codeString", "codeNumber", "secondaryColor"])
+def test_el_texto_del_codigo_se_lee_sobre_su_fondo(color):
+    # WCAG 1.4.3: texto normal con al menos 4,5:1 contra su fondo (hallazgo CIE-3, issue #7).
+    colores = _colores_rgb()
+    razon = contraste(colores[color], colores["codeBackground"])
+    assert razon >= 4.5, f"{color} {colores[color]} da {razon:.2f}:1 sobre codeBackground"
