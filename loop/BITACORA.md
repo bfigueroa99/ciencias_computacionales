@@ -24,3 +24,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #3
 - PR: #12
 - Siguiente: compilar el PDF en la puerta (#3, punto 3), quitar las marcas «provisional» de LOOP.md y cerrar #3.
+
+## Loop 3 · PEDIDO · 2026-12-21
+- Qué: la puerta suma el paso `pdf`, que compila `book/main.tex` con `latexmk` en un directorio aparte (rojo con error de LaTeX o referencias sin definir; sin TeX no aprueba), y `entorno --instalar` instala TeX Live con `apt-get`. LOOP.md deja de marcar como provisionales las decisiones que el dueño confirmó.
+- Por qué: el dueño pidió en #3 (punto 3) que el loop instale TeX y compile el PDF en la puerta.
+- Verificación: pruebas `Pdf` vistas fallar antes del código (AttributeError) y en verde después; la de tiempo agotado falla con el `sh` viejo (el hijo sigue vivo). `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (15 páginas)`, 44 pruebas del loop.
+- Rinde: loop
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (seis hallazgos: pdflatex vivo tras el tiempo agotado, referencias sueltas en verde, dpkg cortado, apt-get update ignorado, pruebas que no miraban la orden, frase vieja en LOOP.md; todos corregidos)
+- Issues: Refs #3
+- PR: #13
+- Siguiente: cerrar #3 con un comentario que resuma lo hecho; luego los hallazgos de UX #5 a #10.

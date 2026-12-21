@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -50,7 +51,19 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 # ---------------------------------------------------------------- utilidades
 
 def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run(list(args), cwd=cwd or RAIZ, capture_output=True, text=True, timeout=timeout)
+    """Corre una orden; si se pasa del tiempo mata su grupo entero (latexmk deja hijos como pdflatex)."""
+    p = subprocess.Popen(list(args), cwd=cwd or RAIZ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        p.communicate()
+        raise
+    return subprocess.CompletedProcess(list(args), p.returncode, out, err)
 
 
 def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -511,7 +524,39 @@ def paso_libro() -> tuple[str, str]:
     faltas = revisar_libro()
     if faltas:
         return "rojo", "\n".join(faltas)
-    return "verde", "entradas, llaves, entornos y etiquetas en orden (sin compilar: no es parte de la puerta)"
+    return "verde", "entradas, llaves, entornos y etiquetas en orden"
+
+
+# Los paquetes de TeX Live (Debian/Ubuntu) con que compila el libro; book/README.md los repite.
+PAQUETES_TEX = ("latexmk", "texlive-latex-recommended", "texlive-latex-extra", "texlive-lang-spanish",
+                "texlive-fonts-recommended", "texlive-fonts-extra")
+
+
+TOPE_PDF_S = 600
+
+
+def paso_pdf(libro: Path | None = None) -> tuple[str, str]:
+    """Compila book/main.tex en un directorio aparte (no ensucia book/). Pedido del dueño en el issue #3."""
+    libro = libro or RAIZ / "book"
+    if not shutil.which("latexmk"):
+        return "entorno", "no hay latexmk (python3 loop/loop.py entorno --instalar)"
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            r = sh("latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", f"-outdir={d}", "main.tex",
+                   cwd=libro, timeout=TOPE_PDF_S)
+        except subprocess.TimeoutExpired:
+            return "rojo", f"latexmk no terminó en {TOPE_PDF_S} s"
+        log = Path(d, "main.log")
+        texto = log.read_text(encoding="utf-8", errors="replace") if log.exists() else (r.stdout + r.stderr)
+        if r.returncode != 0:
+            errores = [l for l in texto.splitlines() if l.startswith(("!", "l."))] or texto.splitlines()[-10:]
+            return "rojo", "latexmk falló:\n" + "\n".join(errores[:20])
+        sueltas = sorted(set(re.findall(r"LaTeX Warning: (?:Reference|Citation) `([^']+)'[^\n]*undefined", texto)))
+        if sueltas or "There were undefined references" in texto:
+            return "rojo", "referencias sin definir (salen «??» en el PDF): " + (", ".join(sueltas) or "ver main.log")
+        m = re.search(r"Output written on \S+ \((\d+) pages?", texto)
+        return "verde", f"el PDF compila ({m.group(1)} páginas)" if m else "el PDF compila"
 
 
 SECRETOS = re.compile(r"(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -578,7 +623,7 @@ def cmd_puerta(a) -> int:
         print(f"puerta: no pude leer {BASE_PUERTA}: {e}")
         return ROJO
     pasos = [("loop", paso_loop), ("check", paso_check), ("pruebas", lambda: paso_pruebas(base)),
-             ("libro", paso_libro), ("secretos", paso_secretos), ("frontera", paso_frontera)]
+             ("libro", paso_libro), ("pdf", paso_pdf), ("secretos", paso_secretos), ("frontera", paso_frontera)]
     peor = OK
     for nombre, fn in pasos:
         try:
@@ -745,6 +790,8 @@ def faltas_entorno() -> list[str]:
         f.append("no hay git")
     if not hay_pytest():
         f.append("no hay pytest (python3 loop/loop.py entorno --instalar)")
+    if not shutil.which("latexmk"):
+        f.append("no hay latexmk (python3 loop/loop.py entorno --instalar)")
     if not ref(f"origin/{INTEGRACION}"):
         f.append(f"no hay origin/{INTEGRACION} (git fetch origin {INTEGRACION})")
     return f
@@ -757,8 +804,23 @@ def cmd_entorno(a) -> int:
             print("pip install pytest:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
         except subprocess.TimeoutExpired:
             print("pip install pytest: tiempo agotado")
-    if not shutil.which("latexmk"):
-        print("aviso: no hay latexmk; el PDF no se compila aquí (la puerta revisa el .tex sin TeX)")
+    if a.instalar and not shutil.which("latexmk"):
+        if shutil.which("apt-get"):
+            env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+            pre = [] if os.geteuid() == 0 else (["sudo", "-n"] if shutil.which("sudo") else [])
+            try:
+                # Una instalación cortada a la mitad deja dpkg interrumpido: se termina antes de seguir.
+                subprocess.run([*pre, "dpkg", "--configure", "-a"], capture_output=True, text=True, timeout=600, env=env)
+                u = subprocess.run([*pre, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=600, env=env)
+                if u.returncode != 0:
+                    print("apt-get update falló:", (u.stderr or u.stdout)[-300:])
+                r = subprocess.run([*pre, "apt-get", "install", "-y", "-qq", "--no-install-recommends", *PAQUETES_TEX],
+                                   capture_output=True, text=True, timeout=1800, env=env)
+                print("apt-get install TeX Live:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
+            except subprocess.TimeoutExpired:
+                print("apt-get install TeX Live: tiempo agotado")
+        else:
+            print("aviso: no hay apt-get; instala TeX Live con latexmk a mano (book/README.md)")
     if ref(f"origin/{INTEGRACION}"):
         r = git("fetch", "-q", ".", f"refs/remotes/origin/{INTEGRACION}:refs/heads/{INTEGRACION}")
         if r.returncode != 0:
@@ -792,7 +854,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("n", type=int)
     p.set_defaults(fn=cmd_fusionada)
     sub.add_parser("check", help="el validador del loop").set_defaults(fn=cmd_check)
-    p = sub.add_parser("entorno", help="LISTO o qué falta (--instalar instala pytest)")
+    p = sub.add_parser("entorno", help="LISTO o qué falta (--instalar instala pytest y TeX Live)")
     p.add_argument("--instalar", action="store_true")
     p.set_defaults(fn=cmd_entorno)
     a = ap.parse_args(argv)
