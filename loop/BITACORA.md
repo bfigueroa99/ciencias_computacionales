@@ -35,3 +35,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #3
 - PR: #13
 - Siguiente: cerrar #3 con un comentario que resuma lo hecho; luego los hallazgos de UX #5 a #10.
+
+## Loop 4 · PEDIDO · 2026-12-21
+- Qué: la sección «Tipos de Datos» de Python (antes un comentario vacío) explica tipado dinámico y fuerte, los tipos simples, una tabla de colecciones y mutables frente a inmutables, con `book/code/python/tipos.py` y su prueba.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): secciones con solo comentarios.
+- Verificación: `test_tipos.py` visto fallar (ModuleNotFoundError) y luego 7 pruebas en verde; `python3 loop/loop.py puerta` → VERDE con 76 pruebas (base 76) y `pdf: el PDF compila (17 páginas)`; texto releído con `pdftotext`.
+- Rinde: producto
+- Skills: teach, test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (cinco hallazgos corregidos: «el tipo no se convierte solo» era falso para números, tuplas que guardan listas, `abs_tol` cerca de 0, una expresión cortada entre líneas y docstrings que se partían en el listado)
+- Issues: Refs #5
+- PR: #14
+- Siguiente: #5 sigue con la introducción (dos líneas) y «Conceptos Básicos» (una línea).
