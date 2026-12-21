@@ -5,10 +5,12 @@ están en `chapters/`, el preámbulo y la portada en `structure/`, y los ejemplo
 
 ## Compilar el PDF
 
-Hace falta una distribución de TeX (TeX Live o MiKTeX) con `latexmk`. Desde esta carpeta (`book/`):
+Hace falta una distribución de TeX (TeX Live o MiKTeX) con `latexmk`. En Debian o Ubuntu bastan los paquetes
+`latexmk texlive-latex-recommended texlive-latex-extra texlive-lang-spanish texlive-fonts-recommended
+texlive-fonts-extra` (este último trae `beramono`, la fuente del código). Desde esta carpeta (`book/`):
 
 ```sh
-latexmk -pdf main.tex      # compila las veces necesarias (índice, tablas, referencias)
+latexmk -pdf -halt-on-error main.tex   # compila las veces necesarias (índice, tablas, referencias)
 latexmk -c                 # borra los auxiliares; el PDF queda
 ```
 

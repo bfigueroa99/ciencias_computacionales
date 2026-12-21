@@ -37,6 +37,8 @@
 % --- Estilo de Capítulos ---
 \usepackage[Lenny]{fncychap} % Estilos de capítulo predefinidos (Sonny, Lenny, Glenn, Conny, Rejne, Bjarne)
 \ChNameUpperCase
+% La fuente del rótulo de Lenny no contiene Í; usar la sans del documento.
+\ChNameVar{\Large\normalfont\sffamily\bfseries}
 \ChNumVar{\fontsize{60}{62}\usefont{OT1}{ptm}{m}{n}\selectfont}
 \ChTitleVar{\Huge\bfseries\rmfamily}
 
@@ -52,6 +54,7 @@
 
 % --- Código Fuente ---
 \usepackage{listings}
+\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado}}
 \usepackage{caption}
 
 \DeclareCaptionFormat{listing}{\rule{\dimexpr\textwidth\relax}{0.4pt}\par\vskip1pt#1#2#3}
