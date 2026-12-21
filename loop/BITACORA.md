@@ -112,3 +112,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #8
 - PR: #20
 - Siguiente: #9 (índices de tablas y figuras vacíos: el de figuras sigue vacío) y #10; etiquetar el PDF (tagpdf) queda pendiente de #8.
+
+## Loop 11 · PEDIDO · 2026-12-21
+- Qué: el PDF ya no imprime el «Índice de figuras» vacío (el libro no tiene figuras); el de tablas se queda (lista cuatro). Guarda en `tests/test_libro.py`: un índice de tablas o figuras solo si hay un flotante de ese tipo con `\caption`, y `*.lof`/`*.lot` siguen ignorados.
+- Por qué: hallazgo CIE-5 (#9): dos índices vacíos tras el índice. `main.lof` y `main.lot` ya no estaban versionados.
+- Verificación: la guarda vista en rojo con `\listoffigures`; `python3 -m pytest -q tests/test_libro.py` → 31 passed; `pdftotext` del PDF: 0 «Índice de figuras», sigue «Índice de tablas»; `python3 loop/loop.py puerta` → VERDE con 93 pruebas (base 93) y `pdf: el PDF compila (20 páginas)` (antes 21).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: `\caption*`, `\captionsetup` y `\captionof` ya no cuentan como entrada; queda que `longtable` no se ve, hoy sin uso)
+- Issues: Refs #9
+- PR: #22
+- Siguiente: cerrar #9; sigue #10. Turno de la rotación como relevo de chatgpt-glock.

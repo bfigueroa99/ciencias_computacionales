@@ -193,3 +193,32 @@ def test_el_pdf_no_abre_a_pantalla_completa_y_muestra_los_marcadores():
 def test_el_pdf_declara_su_idioma():
     # Un lector de pantalla necesita el idioma para pronunciar bien (CIE-4).
     assert re.search(r"pdflang\s*=\s*\{?es", _hypersetup())
+
+
+# ------------------------------------------------- índices de tablas y figuras
+
+_LISTAS = {"listoftables": "table", "listoffigures": "figure"}
+
+
+def _flotantes_con_titulo(entorno):
+    """Cuántos entornos `entorno` (o `entorno*`) del libro traen \\caption."""
+    total = 0
+    for ruta in TEX:
+        texto = "\n".join(l for _, l in lineas_de_codigo_tex(ruta))
+        patron = r"\\begin\{" + entorno + r"\*?\}(.*?)\\end\{" + entorno + r"\*?\}"
+        total += sum(1 for m in re.finditer(patron, texto, re.S) if re.search(r"\\caption\s*[\[{]", m.group(1)))
+    return total
+
+
+@pytest.mark.parametrize("lista", sorted(_LISTAS))
+def test_un_indice_de_tablas_o_figuras_solo_si_hay_que_listar(lista):
+    # Hallazgo CIE-5 (issue #9): un índice sin entradas es una página vacía con título.
+    pedidas = [n for r in TEX for n, l in lineas_de_codigo_tex(r) if re.search(r"\\" + lista + r"\b", l)]
+    if pedidas:
+        assert _flotantes_con_titulo(_LISTAS[lista]) > 0, f"\\{lista} imprime un índice vacío"
+
+
+def test_los_indices_compilados_no_se_versionan():
+    # CIE-5: main.lof y main.lot son auxiliares de la compilación, como el PDF.
+    ignorados = (LIBRO / ".gitignore").read_text(encoding="utf-8").split()
+    assert "*.lof" in ignorados and "*.lot" in ignorados
