@@ -31,6 +31,23 @@ def test_contra_referencia():
         assert busqueda_binaria(datos, x)[0] == esperado
 
 
+def test_con_repetidos_da_alguna_posicion_valida():
+    rng = random.Random(3)
+    for _ in range(300):
+        datos = sorted(rng.choices(range(10), k=rng.randint(1, 25)))
+        x = rng.choice(datos)
+        i, _ = busqueda_binaria(datos, x)
+        assert datos[i] == x
+
+
+def test_la_cota_vale_para_todo_n():
+    # Para n >= 1, n.bit_length() es exactamente floor(log2 n) + 1; para n = 0 es 0.
+    for n in range(0, 300):
+        datos = list(range(n))
+        for x in range(-1, n + 1):
+            assert busqueda_binaria(datos, x)[1] <= n.bit_length()
+
+
 def test_cuantas_comparaciones():
     datos = list(range(1_000_000))
     # Lineal: el último elemento obliga a mirarlos todos.
