@@ -7,14 +7,14 @@ LaTeX, dentro de `book/`) de a una iteración por turno:
 - el código que muestra el libro se ejecuta y tiene prueba: lo que se lee es lo que pasa las pruebas;
 - cada cambio llega a `dev` con su puerta en verde, y el release (`main`) lo promueve el dueño.
 
-Lo creó la rotación de turnos-loops el 2026-12-14 con la guía `crear-loop` de skillsf99. Las decisiones marcadas
-**(provisional)** las tomó la rotación sin el dueño, a partir del repo y su historia, y esperan su respuesta en el
-issue `loop:necesita-humano` de la creación. El turno lo dispara la rotación (§«La tarea programada»); este loop no
+Lo creó la rotación de turnos-loops el 2026-12-14 con la guía `crear-loop` de skillsf99. Sus decisiones las tomó la
+rotación sin el dueño, y el dueño las confirmó en el issue #3 (2026-12-17), con un cambio: la puerta compila el PDF.
+El turno lo dispara la rotación (§«La tarea programada»); este loop no
 tiene tarea propia.
 
 ## 1. Directiva vigente
 
-**(provisional)** Llenar el libro antes que adornarlo:
+Llenar el libro antes que adornarlo:
 
 1. **Contenido**: cada sección vacía o de una línea se vuelve una explicación que sirva para estudiar (qué es, por
    qué importa, un ejemplo, su costo), en español de Chile y en el tono de la introducción.
@@ -23,7 +23,7 @@ tiene tarea propia.
    ir en `lstlisting`.
 3. **Corrección**: lo que ya está escrito es verdad técnica y buen español.
 
-**Nunca se toca sin un issue del dueño (provisional)**: la estructura de partes del libro (`book/main.tex`: qué
+**Nunca se toca sin un issue del dueño**: la estructura de partes del libro (`book/main.tex`: qué
 partes y capítulos hay y en qué orden), la portada (`book/structure/titlepage.tex`), la clase y el tamaño del
 documento, sumar paquetes de LaTeX que no traiga una instalación estándar de TeX Live, y borrar contenido que el
 dueño escribió (se corrige, no se borra). Los capítulos de JavaScript se prueban solo si hay `node`; si no, su código
@@ -79,6 +79,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `check` | el validador del loop: rutas y órdenes nombradas, tabla de modos igual a la del código, prompt sin hechos, permisos y guardia |
 | `pruebas` | `pytest` sobre los `test_*.py` de `book/code/` y `tests/`; la cantidad no baja de `loop/puerta_base.json` (trinquete) |
 | `libro` | el `.tex` sin TeX, desde `book/main.tex`: cada `\input`, `\include` y `\lstinputlisting` apunta a un archivo que existe, llaves y entornos cierran, ninguna etiqueta se repite y todo capítulo de `book/chapters/` está incluido |
+| `pdf` | `latexmk` compila `book/main.tex` en un directorio aparte; sin `latexmk` no aprueba (`entorno --instalar` instala TeX Live) |
 | `secretos` | ninguna clave en los archivos del repo |
 | `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
@@ -86,9 +87,9 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   bitácora, y `cierre` lo comprueba.
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
 - **Lo que no corrió falla**: no hay SKIP. Sin pruebas, el paso `pruebas` vale solo mientras la base sea 0.
-- **El PDF no se compila en la puerta (provisional)**: el entorno de la nube no trae TeX. El paso `libro` es el
-  sustituto declarado; un cambio al preámbulo o a los estilos dice en el PR que no se compiló, y si hay `latexmk` a
-  mano, la iteración compila (`latexmk -pdf main.tex` en `book/`) y anota el resultado en «Verificación».
+- **El PDF se compila en la puerta** (pedido del dueño, issue #3): `python3 loop/loop.py entorno --instalar` instala
+  TeX Live con `apt-get` si falta, y el paso `pdf` compila con `latexmk`. Un error de LaTeX es rojo; sin TeX la puerta
+  sale 3 y no aprueba. La iteración anota en «Verificación» cuántas páginas salieron.
 
 ## 5. Por modo
 

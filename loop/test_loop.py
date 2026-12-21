@@ -369,6 +369,44 @@ class Frontera(unittest.TestCase):
         self.assertEqual(self.frontera()[0], "rojo")
 
 
+class Pdf(unittest.TestCase):
+    """El paso pdf compila el libro (pedido del dueño en el issue #3): sin TeX no aprueba, con error es rojo."""
+
+    def test_sin_latexmk_no_aprueba(self):
+        with mock.patch.object(loop.shutil, "which", return_value=None):
+            estado, detalle = loop.paso_pdf()
+        self.assertEqual(estado, "entorno")
+        self.assertIn("latexmk", detalle)
+
+    def test_error_de_latex_es_rojo_y_muestra_la_linea(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "main.tex").write_text("\\documentclass{article}\\begin{document}\\nada\\end{document}\n")
+            def falso(*args, cwd=None, timeout=120):
+                out = Path([x for x in args if x.startswith("-outdir=")][0].split("=", 1)[1])
+                (out / "main.log").write_text("! Undefined control sequence.\nl.1 \\nada\n")
+                return subprocess.CompletedProcess(args, 12, "", "")
+            with mock.patch.object(loop.shutil, "which", return_value="/usr/bin/latexmk"), \
+                 mock.patch.object(loop, "sh", side_effect=falso):
+                estado, detalle = loop.paso_pdf(Path(d))
+        self.assertEqual(estado, "rojo")
+        self.assertIn("Undefined control sequence", detalle)
+
+    def test_compila_es_verde_con_las_paginas(self):
+        with tempfile.TemporaryDirectory() as d:
+            def falso(*args, cwd=None, timeout=120):
+                out = Path([x for x in args if x.startswith("-outdir=")][0].split("=", 1)[1])
+                (out / "main.log").write_text("Output written on main.pdf (15 pages, 1 bytes).\n")
+                return subprocess.CompletedProcess(args, 0, "", "")
+            with mock.patch.object(loop.shutil, "which", return_value="/usr/bin/latexmk"), \
+                 mock.patch.object(loop, "sh", side_effect=falso):
+                estado, detalle = loop.paso_pdf(Path(d))
+        self.assertEqual(estado, "verde")
+        self.assertIn("15 páginas", detalle)
+
+    def test_la_puerta_lo_corre(self):
+        self.assertIn("paso_pdf", Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_puerta", 1)[1].split("def ", 1)[0])
+
+
 class Guardia(unittest.TestCase):
     RAMAS = ["main", "dev"]
     FRENA = [

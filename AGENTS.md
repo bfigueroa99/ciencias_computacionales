@@ -7,10 +7,10 @@ El libro de estudio de Benjamin («Notas de estudio: Ciencias de la Computación
   a `dev` se llega por PR fusionado con commit de merge.
 - **El loop**: `LOOP.md` (protocolo, directiva y lo que no se toca) y `.claude/skills/iteracion/SKILL.md`
   (`/iteracion`). Su herramienta es `loop/loop.py`; la bitácora, `loop/BITACORA.md` (se lee por la cola).
-- **Puerta**: `python3 loop/loop.py puerta`, antes de cada PR. Un comando, un código: 0 verde. Revisa el `.tex` sin
-  TeX y corre las pruebas del código del libro con `pytest`.
-- **El PDF** se compila con `latexmk -pdf main.tex` desde `book/` donde haya TeX; ni el PDF ni los auxiliares se
-  versionan.
+- **Puerta**: `python3 loop/loop.py puerta`, antes de cada PR. Un comando, un código: 0 verde. Revisa el `.tex`,
+  corre las pruebas del código del libro con `pytest` y compila el PDF con `latexmk` (`python3 loop/loop.py entorno
+  --instalar` instala TeX Live si falta).
+- **El PDF** se compila con `latexmk -pdf main.tex` desde `book/`; ni el PDF ni los auxiliares se versionan.
 
 <!-- skillsf99:enlace -->
 ## Skills y herramientas: skillsf99 y supermcp
