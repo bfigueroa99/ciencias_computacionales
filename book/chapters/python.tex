@@ -12,4 +12,57 @@ if __name__ == "__main__":
 \end{lstlisting}
 
 \section{Tipos de Datos}
-% Agrega aquí tus notas sobre tipos de datos en Python
+En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
+primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
+sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
+(\emph{tipado fuerte}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
+\texttt{isinstance(x, int)}; la segunda también acepta subclases.
+
+\subsection{Tipos simples}
+\begin{itemize}
+  \item \texttt{int}: enteros de \emph{precisión arbitraria}. No se desbordan:
+        \texttt{2**100} da el número exacto, con sus 31 cifras.
+  \item \texttt{float}: números en coma flotante de doble precisión (IEEE~754, 64
+        bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
+        es \texttt{False}. Para compararlos se usa una tolerancia, como
+        \texttt{math.isclose}; su tolerancia es relativa, así que para comparar con 0
+        hace falta darle \texttt{abs\_tol}.
+  \item \texttt{bool}: \texttt{True} y \texttt{False}. Es una subclase de \texttt{int}:
+        \texttt{True + True} vale 2.
+  \item \texttt{str}: texto, una secuencia inmutable de caracteres Unicode.
+  \item \texttt{None}: el valor que significa «nada», único de su tipo
+        (\texttt{NoneType}). Es lo que devuelve una función sin \texttt{return}.
+\end{itemize}
+
+\subsection{Colecciones}
+\begin{table}[htbp]
+  \centering
+  \caption{Las colecciones de Python}
+  \label{tab:colecciones}
+  \begin{tabular}{llll}
+    \hline
+    Tipo & Ejemplo & ¿Se puede cambiar? & Orden \\
+    \hline
+    \texttt{list} & \texttt{[1, 2, 2]} & Sí & El de los elementos \\
+    \texttt{tuple} & \texttt{(1, 2, 2)} & No & El de los elementos \\
+    \texttt{dict} & \texttt{\{\textquotedbl{}a\textquotedbl{}: 1\}} & Sí & El de inserción de las claves \\
+    \texttt{set} & \texttt{\{1, 2\}} & Sí & Sin orden; no repite \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
+\emph{hashables}: en la práctica, inmutables (números, textos, tuplas de inmutables).
+Una lista no puede ser clave.
+
+\subsection{Mutables e inmutables}
+Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre
+para el \emph{mismo} objeto. Con un inmutable (\texttt{int}, \texttt{str},
+\texttt{tuple}) da igual, porque nadie lo puede cambiar (ojo: una tupla no cambia,
+pero si guarda una lista, esa lista sí puede cambiar). Con un mutable
+(\texttt{list}, \texttt{dict}, \texttt{set}), un cambio hecho por un nombre se ve por el
+otro, y lo mismo pasa con la lista que una función recibe como argumento. Para no
+sorprender a quien llama, una función puede devolver una colección nueva en vez de
+modificar la que recibe.
+
+\lstinputlisting[language=Python, caption={Tipos de datos: comparar \texttt{float}, copiar o modificar listas, quitar repetidos}]{code/python/tipos.py}

@@ -1,0 +1,37 @@
+"""Tipos de datos de Python.
+
+Los ejemplos del capítulo; los comprueba test_tipos.py.
+"""
+import math
+
+
+def casi_iguales(a, b):
+    """Compara dos float con tolerancia relativa.
+
+    0.1 + 0.2 no da exactamente 0.3. Cerca de 0 hace falta abs_tol.
+    """
+    return math.isclose(a, b)
+
+
+def agregar_sin_tocar(lista, elemento):
+    """Devuelve una lista nueva con el elemento al final.
+
+    La original no cambia.
+    """
+    return [*lista, elemento]
+
+
+def agregar_en_el_lugar(lista, elemento):
+    """Modifica la lista que recibe.
+
+    Quien la pasó ve el cambio: es el mismo objeto.
+    """
+    lista.append(elemento)
+
+
+def sin_repetidos(valores):
+    """Quita repetidos y conserva el orden de la primera aparición.
+
+    Un dict guarda sus claves en orden de inserción y no las repite.
+    """
+    return list(dict.fromkeys(valores))
