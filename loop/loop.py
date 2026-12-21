@@ -955,6 +955,7 @@ def faltas_entorno() -> list[str]:
 
 
 def cmd_entorno(a) -> int:
+    inicio = time.monotonic()
     t = traer()
     if t.returncode != 0:
         print("aviso: no pude traer las ramas del remoto:", (t.stderr or t.stdout).strip()[:200])
@@ -966,7 +967,9 @@ def cmd_entorno(a) -> int:
             print("pip install pytest: tiempo agotado")
     if a.instalar and (not shutil.which("latexmk") or instalando(dir_instalacion())):
         if shutil.which("apt-get"):
-            codigo = instalar_tex(dir_instalacion(), orden_instalar_tex())
+            # Lo que esta llamada ya gastó (traer, pip) sale del tramo, para que la llamada entera quepa en la del shell.
+            tramo = max(30.0, TRAMO_S - (time.monotonic() - inicio))
+            codigo = instalar_tex(dir_instalacion(), orden_instalar_tex(), tramo)
             if codigo == SIGUE:
                 print("TeX Live sigue instalándose aparte: vuelve a llamar `python3 loop/loop.py entorno --instalar`")
                 return SIGUE

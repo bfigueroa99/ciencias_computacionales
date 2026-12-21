@@ -569,10 +569,29 @@ class InstalarTex(unittest.TestCase):
         self.assertEqual(codigo, 0)
         self.assertIn("fin", (self.d / "log").read_text())
 
-    def test_entorno_lo_usa(self):
-        cuerpo = Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_entorno", 1)[1].split("\ndef ", 1)[0]
-        self.assertIn("instalar_tex(", cuerpo)
-        self.assertNotIn("apt-get", cuerpo.split("instalar_tex(")[0].split("if shutil.which(\"apt-get\")")[0])
+    def test_entorno_la_usa_y_descuenta_lo_que_ya_tardo_la_llamada(self):
+        relojes = iter([1000.0, 1200.0])  # al empezar y antes de instalar: traer y pip tardaron 200 s
+        llamadas = []
+
+        def instalar(d, orden, tramo=loop.TRAMO_S):
+            llamadas.append((orden, tramo))
+            return loop.SIGUE
+
+        ok = subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch.object(loop, "traer", return_value=ok), \
+                mock.patch.object(loop, "hay_pytest", return_value=False), \
+                mock.patch.object(loop, "sh", return_value=ok), \
+                mock.patch.object(loop.shutil, "which", side_effect=lambda p: None if p == "latexmk" else "/usr/bin/" + p), \
+                mock.patch.object(loop, "dir_instalacion", return_value=self.d), \
+                mock.patch.object(loop, "instalar_tex", side_effect=instalar), \
+                mock.patch.object(loop.time, "monotonic", side_effect=lambda: next(relojes, 1200.0)), \
+                redirect_stdout(io.StringIO()) as out:
+            codigo = loop.cmd_entorno(argparse.Namespace(instalar=True))
+        self.assertEqual(codigo, loop.SIGUE)
+        self.assertEqual(len(llamadas), 1)
+        self.assertIn("apt-get", " ".join(llamadas[0][0]))
+        self.assertEqual(llamadas[0][1], loop.TRAMO_S - 200)
+        self.assertIn("vuelve a llamar", out.getvalue())
 
 
 class Traer(unittest.TestCase):
