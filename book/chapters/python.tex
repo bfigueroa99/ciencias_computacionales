@@ -13,9 +13,9 @@ if __name__ == "__main__":
 
 \section{Tipos de Datos}
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
-primero a un número y después a un texto (\emph{tipado dinámico}). Pero el tipo no se
-convierte solo: \texttt{\textquotedbl{}3\textquotedbl{} + 4} lanza \texttt{TypeError} en vez de adivinar
-(\emph{tipado fuerte}). Para preguntar por el tipo están \texttt{type(x)} e
+primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
+sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
+(\emph{tipado fuerte}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
 \texttt{isinstance(x, int)}; la segunda también acepta subclases.
 
 \subsection{Tipos simples}
@@ -25,7 +25,8 @@ convierte solo: \texttt{\textquotedbl{}3\textquotedbl{} + 4} lanza \texttt{TypeE
   \item \texttt{float}: números en coma flotante de doble precisión (IEEE~754, 64
         bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
         es \texttt{False}. Para compararlos se usa una tolerancia, como
-        \texttt{math.isclose}.
+        \texttt{math.isclose}; su tolerancia es relativa, así que para comparar con 0
+        hace falta darle \texttt{abs\_tol}.
   \item \texttt{bool}: \texttt{True} y \texttt{False}. Es una subclase de \texttt{int}:
         \texttt{True + True} vale 2.
   \item \texttt{str}: texto, una secuencia inmutable de caracteres Unicode.
@@ -57,7 +58,8 @@ Una lista no puede ser clave.
 \subsection{Mutables e inmutables}
 Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre
 para el \emph{mismo} objeto. Con un inmutable (\texttt{int}, \texttt{str},
-\texttt{tuple}) da igual, porque nadie lo puede cambiar. Con un mutable
+\texttt{tuple}) da igual, porque nadie lo puede cambiar (ojo: una tupla no cambia,
+pero si guarda una lista, esa lista sí puede cambiar). Con un mutable
 (\texttt{list}, \texttt{dict}, \texttt{set}), un cambio hecho por un nombre se ve por el
 otro, y lo mismo pasa con la lista que una función recibe como argumento. Para no
 sorprender a quien llama, una función puede devolver una colección nueva en vez de
