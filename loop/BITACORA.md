@@ -13,3 +13,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #3
 - PR: #11
 - Siguiente: rescatar la rama del PR #2 (`dot/ejemplos-ejecutados-20261211-1238`) y compilar el PDF en la puerta (#3, punto 3).
+
+## Loop 2 · PEDIDO · 2026-12-21
+- Qué: rescatada a `dev` la rama del PR #2: «Manipulación del DOM» en JavaScript con un ejemplo, el rótulo «CAPÍTULO» con tilde, «Listado» en vez de «Listing» y los paquetes de TeX Live en el README. Donde chocaba con `dev`, quedó la versión de `dev` (más completa y probada).
+- Por qué: el dueño pidió en #3 (punto 5) rescatar a `dev` las dos ramas y hacer entrar el PR #2 por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (69 pruebas); `latexmk -pdf -halt-on-error main.tex` → 15 páginas, sin errores, sin cajas desbordadas y sin fuentes Type 3 (`pdffonts`).
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (dos hallazgos corregidos: rótulo en fuente de mapa de bits y `defer` mal explicado)
+- Issues: Refs #3
+- PR: #12
+- Siguiente: compilar el PDF en la puerta (#3, punto 3), quitar las marcas «provisional» de LOOP.md y cerrar #3.
