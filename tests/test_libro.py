@@ -206,7 +206,7 @@ def _flotantes_con_titulo(entorno):
     for ruta in TEX:
         texto = "\n".join(l for _, l in lineas_de_codigo_tex(ruta))
         patron = r"\\begin\{" + entorno + r"\*?\}(.*?)\\end\{" + entorno + r"\*?\}"
-        total += sum(1 for m in re.finditer(patron, texto, re.S) if "\\caption" in m.group(1))
+        total += sum(1 for m in re.finditer(patron, texto, re.S) if re.search(r"\\caption\s*[[{]", m.group(1)))
     return total
 
 
