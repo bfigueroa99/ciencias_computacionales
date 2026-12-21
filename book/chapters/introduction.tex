@@ -1,3 +1,39 @@
 \chapter{Introducción}
 Este libro sirve como una guía de estudio personal para diversos lenguajes de programación y conceptos fundamentales de las ciencias de la computación.
 Aquí podrás agregar tus notas, ejemplos de código y explicaciones sobre lo que vayas aprendiendo.
+
+\section{Cómo está organizado}
+El libro tiene tres partes:
+\begin{itemize}
+  \item \textbf{Conceptos de Ciencias de la Computación}: lo que no depende del
+        lenguaje. Qué es un algoritmo, cómo se mide su costo con la notación $O$
+        (capítulo~\ref{chap:algoritmos}), algoritmos de ordenamiento y estructuras de
+        datos lineales.
+  \item \textbf{Python}: el lenguaje, sus tipos de datos y su sintaxis. Es el
+        lenguaje de los ejemplos del resto del libro.
+  \item \textbf{JavaScript}: el lenguaje de las páginas web y cómo se usa para
+        cambiar una página (el DOM).
+\end{itemize}
+Las partes se pueden leer en cualquier orden, aunque los conceptos de la primera
+ayudan a entender por qué un programa de las otras dos es rápido o lento.
+
+\section{Cómo leer los ejemplos}
+Los ejemplos de más de unas líneas no están copiados a mano en el libro: viven como
+archivos en la carpeta \path{book/code/}, cada uno con su prueba, y el libro los
+incluye tal cual. Así, el código que se lee es el mismo que pasa las pruebas. Para
+comprobarlo, desde la raíz del repositorio:
+\begin{center}\texttt{python3 -m pytest}\end{center}
+Cada listado lleva un número y un título (por ejemplo, «Listado 2.1»). Los fragmentos muy cortos, como un \emph{Hola, Mundo}, van
+escritos directamente en el texto.
+
+\section{Convenciones}
+\begin{itemize}
+  \item Los términos técnicos van en español, con el original en inglés entre
+        paréntesis la primera vez: pila (\emph{stack}), cola (\emph{queue}).
+  \item El \texttt{texto en máquina de escribir} es código: nombres de funciones,
+        órdenes y valores, tal como se escriben en el programa.
+  \item El costo de un algoritmo se da en notación $O$ y, salvo que se diga otra
+        cosa, en el peor caso.
+\end{itemize}
+
+Cómo compilar el PDF está en \path{book/README.md}.
