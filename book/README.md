@@ -8,7 +8,11 @@ están en `chapters/`, el preámbulo y la portada en `structure/`, y los ejemplo
 Hace falta una distribución de TeX (TeX Live o MiKTeX) con `latexmk`. En Debian o Ubuntu bastan los paquetes
 `latexmk texlive-latex-recommended texlive-latex-extra texlive-lang-spanish texlive-fonts-recommended
 texlive-fonts-extra` (este último trae `beramono`, la fuente del código); `python3 loop/loop.py entorno --instalar`
-los instala. La puerta del loop compila el libro en cada cambio. Desde esta carpeta (`book/`):
+los instala. La puerta del loop compila el libro en cada cambio.
+
+El preámbulo (`structure/preamble.tex`) usa estos paquetes de LaTeX, todos de TeX Live: `babel` (español),
+`inputenc`, `fontenc`, `mathpazo` (Palatino), `beramono` (la fuente del código), `geometry`, `fancyhdr`, `fncychap`,
+`parskip`, `xcolor`, `graphicx`, `tikz`, `listings`, `caption` y `hyperref`. Desde esta carpeta (`book/`):
 
 ```sh
 latexmk -pdf -halt-on-error main.tex   # compila las veces necesarias (índice, tablas, referencias)
@@ -25,12 +29,13 @@ Desde la raíz del repo, con Python 3 y pytest:
 python3 -m pytest
 ```
 
-Corre dos grupos de pruebas:
+Corre tres grupos de pruebas:
 
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
 - `tests/test_libro.py`: chequeos del `.tex` que no necesitan TeX: que cada `\input`, `\include` y
   `\lstinputlisting` apunte a un archivo que existe, que los entornos y las llaves cierren, que no se repitan
   etiquetas y que todo ejemplo de `code/` aparezca en el libro.
+- `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
 
 ## Agregar un ejemplo de código
 
