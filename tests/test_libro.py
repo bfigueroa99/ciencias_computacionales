@@ -172,3 +172,24 @@ def test_el_texto_del_codigo_se_lee_sobre_su_fondo(color):
     colores = _colores_rgb()
     razon = contraste(colores[color], colores["codeBackground"])
     assert razon >= 4.5, f"{color} {colores[color]} da {razon:.2f}:1 sobre codeBackground"
+
+
+# ------------------------------------------------------------ cómo abre el PDF
+
+def _hypersetup():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    m = re.search(r"\\hypersetup\{(.*?)\n\s*\}", texto, re.S)
+    assert m, "el preámbulo no trae \\hypersetup"
+    return "\n".join(sin_comentarios(l) for l in m.group(1).splitlines())
+
+
+def test_el_pdf_no_abre_a_pantalla_completa_y_muestra_los_marcadores():
+    # Hallazgo CIE-4 (issue #8): FullScreen desorienta; el índice lateral ayuda a navegar.
+    opciones = _hypersetup()
+    assert "FullScreen" not in opciones
+    assert re.search(r"pdfpagemode\s*=\s*UseOutlines", opciones)
+
+
+def test_el_pdf_declara_su_idioma():
+    # Un lector de pantalla necesita el idioma para pronunciar bien (CIE-4).
+    assert re.search(r"pdflang\s*=\s*\{?es", _hypersetup())
