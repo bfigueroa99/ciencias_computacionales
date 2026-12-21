@@ -101,3 +101,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #7
 - PR: #19
 - Siguiente: #8 (el PDF abre a pantalla completa) y #9 (índices de tablas y figuras vacíos).
+
+## Loop 10 · PEDIDO · 2026-12-21
+- Qué: el PDF deja de abrir a pantalla completa: abre con el panel de marcadores (numerados) a la vista, declara su idioma (`es-CL`) y su título es el del libro; dos pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: hallazgo CIE-4 (#8): `pdfpagemode=FullScreen` desorienta y el PDF no declaraba idioma.
+- Verificación: las dos pruebas vistas fallar antes del cambio; PDF leído con `pypdf`: `/PageMode /UseOutlines`, `/Lang (es-CL)`, marcadores «1 Introducción», «I Conceptos de Ciencias de la Computación»; `python3 loop/loop.py puerta` → VERDE con 90 pruebas (base 90) y `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores; una menor aplicada: la prueba acepta la llave final sangrada)
+- Issues: Refs #8
+- PR: #20
+- Siguiente: #9 (índices de tablas y figuras vacíos: el de figuras sigue vacío) y #10; etiquetar el PDF (tagpdf) queda pendiente de #8.
