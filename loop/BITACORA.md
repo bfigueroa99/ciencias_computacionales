@@ -57,3 +57,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #5
 - PR: #15
 - Siguiente: #5 sigue con la introducción del libro (dos líneas).
+
+## Loop 6 · PEDIDO · 2026-12-21
+- Qué: la introducción (dos líneas del dueño, conservadas) suma cómo está organizado el libro, cómo leer los ejemplos y sus convenciones.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): la introducción eran dos líneas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`; texto releído con `pdftotext`.
+- Rinde: producto
+- Skills: teach, verification-before-completion, revision-adversaria
+- Revisión: subagente (cuatro promesas que el libro no cumplía, corregidas: los ejemplos de JavaScript no tienen prueba, Python no es el lenguaje de todo el libro, la convención de términos en español no se cumple en todo, y el Hola Mundo sale como listado)
+- Issues: Refs #5
+- PR: #16
+- Siguiente: CORRECCION: traducir los términos que quedan en inglés (DOM, bytecode, hashables, JIT); sacar el ejemplo de JavaScript a `book/code/javascript/` si hay `node`.
