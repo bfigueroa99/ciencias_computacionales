@@ -97,10 +97,26 @@ def traer(cwd: Path | None = None) -> subprocess.CompletedProcess:
     El clon que adjunta la sesión (add_repo) es de una sola rama y superficial: `git fetch origin` no trae origin/dev
     ni las loop/N (sin ellas no hay ramas propias, varadas ni número libre), y sin historia la ancestría falla.
     """
-    args = ["fetch", "-q", "--prune", "origin", TODAS]
-    if git("rev-parse", "--is-shallow-repository", cwd=cwd).stdout.strip() == "true":
-        args.insert(2, "--unshallow")
-    return git(*args, cwd=cwd)
+    try:
+        # El clon queda con el refspec de todas las ramas: así `git push` también pone al día origin/loop/N (en uno de
+        # una sola rama no lo hace, y `cierre` diría que la rama no está empujada) y un `git fetch` suelto las trae.
+        if git("config", "--get-all", "remote.origin.fetch", cwd=cwd).stdout.split() != [TODAS]:
+            git("config", "--replace-all", "remote.origin.fetch", TODAS, cwd=cwd)
+        args = ["fetch", "-q", "--prune", "origin", TODAS]
+        if git("rev-parse", "--is-shallow-repository", cwd=cwd).stdout.strip() == "true":
+            args.insert(2, "--unshallow")
+        return git(*args, cwd=cwd)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(["git", "fetch"], 124, "", "git fetch: tiempo agotado (el remoto no responde)")
+
+
+def traer_o_avisar() -> bool:
+    """Trae, y si no puede lo dice: lo que sigue se decide con las ramas que ya tiene este clon."""
+    r = traer()
+    if r.returncode != 0:
+        print("aviso: no pude traer las ramas del remoto; decido con las que ya tiene este clon:",
+              (r.stderr or r.stdout).strip()[:200])
+    return r.returncode == 0
 
 
 def leer_remoto(ruta: str, cwd: Path | None = None) -> str:
@@ -302,7 +318,7 @@ def calcular_turno(a) -> tuple[str, str, list[str]]:
 
 
 def cmd_turno(a) -> int:
-    traer()
+    traer_o_avisar()
     modo, motivo, avisos = calcular_turno(a)
     print(f"{modo}: {motivo}")
     for x in avisos:
@@ -330,7 +346,7 @@ def cmd_issues(a) -> int:
 
 
 def cmd_contexto(a) -> int:
-    traer()
+    traer_o_avisar()
     modo, motivo, avisos = calcular_turno(a)
     print(f"Turno: {modo}: {motivo}")
     ramas = clasificar_ramas(a)
@@ -733,7 +749,7 @@ def cmd_cierre(a) -> int:
 
 
 def cmd_fusionada(a) -> int:
-    traer()
+    traer_o_avisar()
     for r in (f"origin/loop/{a.n}", f"loop/{a.n}"):
         sha = ref(r)
         if sha:

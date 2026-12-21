@@ -123,15 +123,23 @@ class Turno(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             w = Path(d)
             g(w, "init", "-q", "-b", "dev")
-            g(w, "commit", "-q", "--allow-empty", "-m", "inicio")
-            g(w, "commit", "-q", "--allow-empty", "-m", "Reorganiza la portada")  # ajeno, pero antes de la entrada
+            minutos = iter(range(60))
+
+            def c(*args):  # cada commit un minuto después del anterior, como en un repo de verdad
+                fecha = f"2026-12-14T11:{next(minutos):02d}:00Z"
+                r = subprocess.run(["git", *args], cwd=w, capture_output=True, text=True,
+                                   env=dict(ENV_GIT, GIT_COMMITTER_DATE=fecha, GIT_AUTHOR_DATE=fecha))
+                self.assertEqual(r.returncode, 0, r.stderr)
+
+            c("commit", "-q", "--allow-empty", "-m", "inicio")
+            c("commit", "-q", "--allow-empty", "-m", "Reorganiza la portada")  # ajeno, pero antes de la entrada
 
             def iteracion(n, titulo):
                 g(w, "checkout", "-q", "-b", f"loop/{n}")
                 for asunto in (f"loop {n}: reclamo", "Libro: un cambio", "Revisión: un arreglo", f"Bitácora: loop {n}"):
-                    g(w, "commit", "-q", "--allow-empty", "-m", asunto)
+                    c("commit", "-q", "--allow-empty", "-m", asunto)
                 g(w, "checkout", "-q", "dev")
-                g(w, "merge", "-q", "--no-ff", f"loop/{n}", "-m", titulo)
+                c("merge", "-q", "--no-ff", f"loop/{n}", "-m", titulo)
 
             iteracion(1, "Loop 1 · CORRECCION: algo (#5)")
             iteracion(2, "Merge pull request #6 from bfigueroa99/loop/2")
@@ -139,9 +147,9 @@ class Turno(unittest.TestCase):
             ent1 = entrada(1, "CONTENIDO", rinde="nada", fecha="2026-12-14")
             self.assertFalse(loop.cambios_ajenos_desde(ent1, cwd=w))
             g(w, "checkout", "-q", "-b", "dot/x")
-            g(w, "commit", "-q", "--allow-empty", "-m", "Libro: algo de otra sesión")
+            c("commit", "-q", "--allow-empty", "-m", "Libro: algo de otra sesión")
             g(w, "checkout", "-q", "dev")
-            g(w, "merge", "-q", "--no-ff", "dot/x", "-m", "Merge pull request #7 from bfigueroa99/dot/x")
+            c("merge", "-q", "--no-ff", "dot/x", "-m", "Merge pull request #7 from bfigueroa99/dot/x")
             g(w, "update-ref", "refs/remotes/origin/dev", "dev")
             self.assertTrue(loop.cambios_ajenos_desde(ent1, cwd=w))
             # Sin el merge de la entrada (otro título), se mira desde su día por la primera línea de padres
@@ -594,6 +602,47 @@ class InstalarTex(unittest.TestCase):
         self.assertIn("vuelve a llamar", out.getvalue())
 
 
+class LlamanATraer(unittest.TestCase):
+    """Cada orden que decide con las ramas del remoto las trae antes, y si no puede lo dice."""
+
+    def test_cada_orden_trae_antes_de_decidir(self):
+        class Traido(Exception):
+            pass
+
+        ordenes = (("cmd_turno", {}), ("cmd_contexto", {}), ("cmd_fusionada", {"n": 1}),
+                   ("cmd_entorno", {"instalar": False}), ("cmd_reclamar", {"modo": "CORRECCION", "repo": None}))
+        for nombre, extra in ordenes:
+            with self.subTest(orden=nombre), mock.patch.object(loop, "traer", side_effect=Traido), \
+                    mock.patch.dict(os.environ, {"LOOP_SESION": "s1"}), redirect_stdout(io.StringIO()):
+                with self.assertRaises(Traido):
+                    getattr(loop, nombre)(argparse.Namespace(ahora=AHORA, **extra))
+
+    def test_sin_remoto_el_turno_lo_dice(self):
+        fallo = subprocess.CompletedProcess(["git", "fetch"], 128, "", "fatal: unable to access")
+        for nombre in ("cmd_turno", "cmd_contexto"):
+            with self.subTest(orden=nombre), mock.patch.object(loop, "traer", return_value=fallo), \
+                    mock.patch.object(loop, "calcular_turno", return_value=("PEDIDO", "issue #1", [])), \
+                    mock.patch.object(loop, "clasificar_ramas", side_effect=RuntimeError("basta")), \
+                    redirect_stdout(io.StringIO()) as out:
+                try:
+                    getattr(loop, nombre)(argparse.Namespace(ahora=AHORA))
+                except RuntimeError:
+                    pass
+            self.assertIn("no pude traer las ramas del remoto", out.getvalue())
+            self.assertIn("unable to access", out.getvalue())
+
+    def test_un_remoto_que_no_responde_no_revienta(self):
+        def git(*args, cwd=None):
+            if args[0] == "fetch":
+                raise subprocess.TimeoutExpired(["git", *args], 120)
+            return subprocess.CompletedProcess(["git", *args], 0, "false\n", "")
+
+        with mock.patch.object(loop, "git", side_effect=git):
+            r = loop.traer()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("tiempo agotado", r.stderr)
+
+
 class Traer(unittest.TestCase):
     """El clon que adjunta la sesión es de una sola rama y superficial: sin traer(), no se ve origin/dev ni las loop/N."""
 
@@ -628,6 +677,10 @@ class Traer(unittest.TestCase):
                 self.assertEqual(ramas["varadas"], ["loop/2"])  # loop/1 está en dev: no es varada
                 self.assertEqual(loop.siguiente_numero(c), 3)
                 self.assertEqual(loop.traer(c).returncode, 0)  # en un clon completo, sin --unshallow
+                # El clon queda con el refspec de todas las ramas: un push pone al día origin/loop/N, y cierre lo ve
+                self.assertEqual(g(c, "config", "--get-all", "remote.origin.fetch"), loop.TODAS)
+                g(c, "push", "-q", "origin", "origin/dev:refs/heads/loop/3")
+                self.assertTrue(loop.ref("origin/loop/3", cwd=c))
 
 
 class Guardia(unittest.TestCase):
