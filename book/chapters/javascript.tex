@@ -13,7 +13,9 @@ encontrar nada; en ese caso \texttt{querySelector} devuelve \texttt{null}.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
 sin interpretarlo como HTML. Se puede probar en una página que tenga un botón
 con identificador \texttt{sumar} y una salida con identificador \texttt{total},
-cargando el script con \texttt{defer} o después de ambos elementos.
+cargando el código desde un archivo externo con \texttt{defer}
+(\texttt{<script src=\textquotedbl{}contador.js\textquotedbl{} defer>}) o poniendo el \texttt{<script>} después de
+ambos elementos: \texttt{defer} no tiene efecto en un script escrito dentro de la página.
 
 \begin{lstlisting}[language=JavaScript, caption=Contador de clics]
 const boton = document.querySelector("#sumar");
