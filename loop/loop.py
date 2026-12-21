@@ -55,7 +55,7 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
     """Corre una orden; si se pasa del tiempo mata su grupo entero (latexmk deja hijos como pdflatex)."""
     p = subprocess.Popen(list(args), cwd=cwd or RAIZ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         start_new_session=True)
+                         errors="replace", start_new_session=True)  # pdflatex escribe en latin-1 el texto que desborda
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:

@@ -421,6 +421,12 @@ class Pdf(unittest.TestCase):
         self.addCleanup(parche.stop)
         self.addCleanup(self.tmp.cleanup)
 
+    def test_una_salida_que_no_es_utf8_no_revienta(self):
+        # pdflatex copia en latin-1 el texto de la línea que desborda («á» es 0xe1): antes, el paso reventaba
+        r = loop.sh(sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'Overfull \\\\hbox ... est\\xe1')")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("Overfull", r.stdout)
+
     def test_una_caja_desbordada_mas_que_la_base_es_roja(self):
         # Loop 1 (4f876ab): una ruta en \texttt salía 25,97 pt del margen con la puerta en verde; la vio el revisor
         log = ("Overfull \\hbox (25.9655pt too wide) in paragraph at lines 15--18\n"
