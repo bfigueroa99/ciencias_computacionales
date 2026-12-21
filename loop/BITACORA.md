@@ -68,3 +68,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #5
 - PR: #16
 - Siguiente: CORRECCION: traducir los términos que quedan en inglés (DOM, bytecode, hashables, JIT); sacar el ejemplo de JavaScript a `book/code/javascript/` si hay `node`.
+
+## Loop 7 · PEDIDO · 2026-12-21
+- Qué: el capítulo «Algoritmos y Estructuras de Datos» pasa de `cs_concepts.tex` a `book/chapters/algoritmos.tex`; sin cambios de partes, capítulos ni orden.
+- Por qué: último punto del hallazgo CIE-1 (#5): el archivo tenía un nombre distinto al de su capítulo.
+- Verificación: `git grep cs_concepts` sin resultados; `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (sin hallazgos)
+- Issues: Refs #5
+- PR: #17
+- Siguiente: cerrar #5; siguen los hallazgos de UX #6 a #10.
