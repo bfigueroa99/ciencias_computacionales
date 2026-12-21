@@ -79,3 +79,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #5
 - PR: #17
 - Siguiente: cerrar #5; siguen los hallazgos de UX #6 a #10.
+
+## Loop 8 · PEDIDO · 2026-12-21
+- Qué: README.md nuevo en la raíz (qué es el libro, cómo compilarlo y probarlo, cómo crece) y la lista de paquetes de LaTeX del preámbulo en `book/README.md`.
+- Por qué: hallazgo CIE-2 (#6): el repo no explicaba cómo compilar ni qué paquetes hacen falta.
+- Verificación: `python3 -m pytest` desde la raíz → 126 passed; la lista coincide con los `\usepackage` del preámbulo; `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (dos menores corregidos: no todo el código del libro tiene prueba, y pytest corre tres grupos y no dos)
+- Issues: Refs #6
+- PR: #18
+- Siguiente: publicar el PDF en Releases es del dueño (tag sobre `main`): preguntado en #6 con `loop:necesita-humano`.
