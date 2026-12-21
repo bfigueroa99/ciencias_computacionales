@@ -46,3 +46,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #5
 - PR: #14
 - Siguiente: #5 sigue con la introducción (dos líneas) y «Conceptos Básicos» (una línea).
+
+## Loop 5 · PEDIDO · 2026-12-21
+- Qué: «Conceptos Básicos» pasa de una línea a una explicación: algoritmo y estructura de datos, costo y notación O con su definición, tabla de órdenes de crecimiento y búsqueda lineal frente a binaria con `book/code/python/busqueda.py` y su prueba.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): sección de una sola línea.
+- Verificación: `test_busqueda.py` visto fallar (ModuleNotFoundError) y luego en verde; `python3 loop/loop.py puerta` → VERDE con 82 pruebas (base 82) y `pdf: el PDF compila (20 páginas)`.
+- Rinde: producto
+- Skills: teach, test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores técnicos; tres menores corregidos: repetidos sin probar, la cota probada solo para un n, y la frase de cierre)
+- Issues: Refs #5
+- PR: #15
+- Siguiente: #5 sigue con la introducción del libro (dos líneas).
