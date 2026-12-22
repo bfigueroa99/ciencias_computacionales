@@ -11,17 +11,18 @@ if __name__ == "__main__":
     main()
 \end{lstlisting}
 
-Ese programa ya muestra lo esencial de la sintaxis de Python.
+Ese programa muestra parte de la sintaxis de Python; lo demás aparece en el listado
+de esta sección.
 
 \begin{itemize}
-  \item \textbf{La sangría es parte de la sintaxis.} No hay llaves: un bloque es el
-        grupo de líneas con la misma sangría (\emph{indentation}) después de una línea
-        que termina en dos puntos (\texttt{def}, \texttt{if}, \texttt{for},
-        \texttt{while}). Lo usual son cuatro espacios. Mezclar tabulaciones y espacios
+  \item \textbf{La sangría es parte de la sintaxis.} No hay llaves: un bloque (\emph{block}) es
+        el grupo de líneas que, después de una línea terminada en dos puntos, van con más
+        sangría (\emph{indentation}) que ella, todas con la misma (\texttt{def}, \texttt{if}, \texttt{for},
+        \texttt{while}). Lo usual son cuatro espacios. Mezclar tabulaciones (\emph{tabs}) y espacios
         de modo que el sentido dependa de cuánto mide una tabulación da
         \texttt{TabError}.
   \item \textbf{Se asigna sin declarar.} \texttt{total = 0} crea el nombre
-        \texttt{total} y lo apunta al valor \texttt{0}; no se dice el tipo (sección
+        \texttt{total} y lo hace apuntar al valor \texttt{0}; no se dice el tipo (sección
         siguiente). Lo que va después de un \texttt{\#} es un comentario.
   \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):} y
         devuelven con \texttt{return}; sin \texttt{return}, devuelven \texttt{None}.
@@ -39,10 +40,13 @@ Tres instrucciones deciden qué se ejecuta y cuántas veces:
         y ejecuta solo el primer bloque cuya condición sea verdadera; \texttt{elif}
         (\emph{else if}) puede repetirse, y \texttt{else} es opcional.
   \item \texttt{for x in secuencia:} recorre los elementos de cualquier secuencia
-        (una lista, un texto, un \texttt{range}) en su orden. Para repetir $n$ veces se
+        (una lista, un texto, un \texttt{range}) en su orden y, en general, de
+        cualquier colección que se pueda recorrer (\emph{iterable}), como un
+        \texttt{set} o un \texttt{dict}. Para repetir $n$ veces se
         usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
-  \item \texttt{while condición:} repite mientras la condición sea verdadera. Algo
-        dentro del bloque tiene que acercarla a falsa, o el ciclo no termina.
+  \item \texttt{while condición:} repite mientras la condición sea verdadera. Si nada
+        dentro del bloque la vuelve falsa en algún momento (ni lo corta un
+        \texttt{break} o un \texttt{return}), el ciclo (\emph{loop}) no termina.
 \end{itemize}
 
 \lstinputlisting[language=Python, caption={Sintaxis básica: \texttt{if}, \texttt{for}, \texttt{while} y \texttt{\_\_main\_\_}}]{code/python/sintaxis.py}

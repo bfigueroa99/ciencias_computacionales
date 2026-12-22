@@ -1,5 +1,5 @@
 def clasificar(n):
-    """if / elif / else: se prueba en orden y corre solo el primer bloque que calza."""
+    """if / elif / else: corre solo el primer bloque que calza."""
     if n < 0:
         return "negativo"
     elif n == 0:
@@ -20,7 +20,7 @@ def contar_vocales(texto):
 def suma_de_digitos(n):
     """while repite mientras la condición sea verdadera."""
     if n < 0:
-        raise ValueError("solo números naturales")
+        raise ValueError("no acepta negativos")
     suma = 0
     while n > 0:
         suma += n % 10  # el último dígito
