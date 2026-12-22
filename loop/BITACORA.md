@@ -239,3 +239,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #33
 - Siguiente: turno de la rotación como relevo de chatgpt-glock. #6 y #21 esperan al dueño.
+
+## Loop 23 · EJEMPLOS · 2026-12-22
+- Qué: la fila $O(2^n)$ de la tabla de órdenes gana su ejemplo: la subsección «Cuando el costo explota: todos los subconjuntos» con `book/code/python/subconjuntos.py` (los $2^n$ subconjuntos por máscara de bits y la suma exacta por fuerza bruta) y 12 pruebas en `test_subconjuntos.py`.
+- Por qué: la tabla nombraba «probar todos los subconjuntos» sin ejemplo ni explicación (tema sin ejemplo). Fuente de «NP-completo»: Wikipedia, *Subset sum problem* (Kleinberg y Tardos, p. 491).
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_subconjuntos.py` → 12 passed; `2**20` → 1048576 y `2**40` → 1099511627776; `>>` dentro de `\texttt` primero rompió la compilación (babel) y luego salió como «»» (ligadura), queda `\textgreater{}\textgreater{}` y `pdftotext` lee `>>`; 0 `Overfull`; páginas 9 y 10 renderizadas; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (25 páginas)` (antes 24).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: el resultado exacto de `suma_exacta`, que dejaba pasar la máscara al revés, el caso del conjunto completo, el bit contado desde la derecha, $2^n$ frente a $O(n \cdot 2^n)$, «por ejemplo» en el peor caso y «tiempo polinomial»)
+- Issues: sin pedidos
+- PR: #34
+- Siguiente: `>>` y `<<` en el texto (fuera de listados) se rompen con babel; una guarda en el paso `libro` lo evitaría (META o FORMATO). #6 y #21 esperan al dueño.
