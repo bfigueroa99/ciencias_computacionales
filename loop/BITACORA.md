@@ -155,3 +155,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; aplicados: la suma de copias con su final, la cota de CPython de unas nueve copias, prueba de la referencia soltada y comparación con índices negativos y al azar; queda el listado partido entre dos páginas)
 - Issues: sin pedidos
 - PR: #25
+
+## Loop 15 · CORRECCION · 2026-12-22
+- Qué: la primera frase de JavaScript deja de ser ambigua (la compilación JIT entre paréntesis, «en tiempo de ejecución», JS programa el comportamiento de la página) y da el inglés de sus términos; «una computadora» pasa a «un computador» en algoritmos.
+- Por qué: con la coma, «funciones de primera clase» parecía solo del caso compilado; la fuente (MDN en inglés y español, glosario JIT) pone la JIT entre paréntesis. «Computador» es el uso del resto del libro.
+- Verificación: `python3 loop/loop.py puerta` → VERDE con 103 pruebas (base 103) y `pdf: el PDF compila (22 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, ux-copy, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: «en tiempo de ejecución», «el comportamiento de las páginas», el inglés de «funciones de primera clase» movido a donde se explica)
+- Issues: sin pedidos
+- PR: #26
