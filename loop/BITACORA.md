@@ -272,3 +272,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #36
 - Siguiente: la tabla no tiene «Agregar al principio» (`insert(0, x)` $O(n)$, `appendleft` $O(1)$), que el texto de Listas sí nombra; la fila «Sacar del final» de la cola muestra un `pop()` que una cola no usa.
+
+## Loop 26 · META · 2026-12-22
+- Qué: `tests/test_libro.py` suma una guarda contra `<<` y `>>` fuera de los listados (también en las opciones de un `lstlisting`, en matemáticas y partidos entre dos líneas), que deja pasar `\verb`, `\lstinline`, `\path` y `\url`; 19 pruebas.
+- Por qué: con `babel` en español son las abreviaturas de « »; en el Loop 23 `\texttt{mascara >> i}` rompió la compilación y `>{}>` salió como «»». La guarda reemplaza la nota «Siguiente» de esa entrada.
+- Verificación: con un documento mínimo, `a >> b` y `\texttt{x << 2}` no compilan o salen como comillas y `\textgreater{}\textgreater{}` sale `>>`; la guarda vista fallar con el texto del primer intento del Loop 23 (`algoritmos.tex:61`) y con un caption `{Hola >> Mundo}` en `python.tex:6`; `python3 -m pytest -q book/code tests` → 183 passed; `python3 loop/loop.py puerta` → VERDE con 183 pruebas (base 183) y `pdf: el PDF compila (26 páginas)` (el libro no cambia).
+- Rinde: loop
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: las opciones del listado no se revisaban, el `>` partido entre líneas, `\verb`/`\lstinline`/`\path`/`\url` como falsos positivos, el mensaje con `\gg` y `\lstinline`; anotados: `\\%` y un literal de una sola línea)
+- Issues: sin pedidos
+- PR: #37
+- Siguiente: no toca `loop/loop.py` ni `loop/LECCIONES.md` por el borrador #21; si #21 entra, la lección puede anotarse ahí.
