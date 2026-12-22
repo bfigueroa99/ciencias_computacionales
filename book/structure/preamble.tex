@@ -55,6 +55,7 @@
 
 % --- Código Fuente ---
 \usepackage{listings}
+\usepackage{accsupp} % texto de reemplazo al copiar (flecha de línea partida)
 \addto\captionsspanish{\renewcommand{\lstlistingname}{Listado}}
 \usepackage{caption}
 
@@ -71,7 +72,8 @@
     breakatwhitespace=false,         
     breaklines=true,                 
     % una línea partida sigue tras una flecha: sin ella, en Python parece otra línea mal sangrada
-    postbreak=\mbox{\textcolor{primaryColor}{$\hookrightarrow$}\space},
+    % (accsupp: al copiar del PDF la flecha no se pega)
+    postbreak=\mbox{\BeginAccSupp{ActualText={}}\textcolor{primaryColor}{$\hookrightarrow$}\EndAccSupp{}\space},
     captionpos=t,                    
     keepspaces=true,                 
     numbers=left,                    
