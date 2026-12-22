@@ -123,3 +123,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #9
 - PR: #22
 - Siguiente: cerrar #9; sigue #10. Turno de la rotación como relevo de chatgpt-glock.
+
+## Loop 12 · PEDIDO · 2026-12-22
+- Qué: la portada queda con un título («Ciencias de la Computación y Programación», dos líneas con interlineado 35/42), un subtítulo («Notas de estudio personales y referencia técnica») y el autor con la fecha; tres pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: hallazgo CIE-6 (#10): la portada repetía «Ciencias de la Computación», decía dos veces casi lo mismo y la segunda línea del título usaba `\fontsize{35}{30}`.
+- Verificación: las tres pruebas vistas en rojo con la portada de `origin/dev` y en verde después (`python3 -m pytest -q tests/test_libro.py` → 34 passed); `python3 loop/loop.py puerta` → VERDE con 96 pruebas (base 96) y `pdf: el PDF compila (20 páginas)`; página 1 renderizada con `pdftoppm` y leída con `pdftotext`.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: la prueba de «guía de estudio» sin el artículo y el interlineado único por tamaño; anotado: el título quedó unos 2 cm más arriba)
+- Issues: Refs #10
+- PR: #23
+- Siguiente: cerrar #10 (su única casilla, CIE-6). #6 espera al dueño (`loop:necesita-humano`).
