@@ -207,3 +207,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; aplicados: solo la segunda pasada debe ser estable, «puede perderse», sentidos distintos con `reverse=True`, el resultado en el texto, la lista que se partía en el listado, la prueba inestable con resultado exacto)
 - Issues: sin pedidos
 - PR: #30
+
+## Loop 20 · CORRECCION · 2026-12-22
+- Qué: `casi_iguales` acepta `abs_tol` y el texto explica con números por qué `math.isclose` contra 0 solo acepta un 0 exacto (`0.1 + 0.2 - 0.3` ≈ 5,6 × 10⁻¹⁷ y aun así `False`).
+- Por qué: el libro decía que hace falta `abs_tol` para comparar con 0, pero su ejemplo no la dejaba pasar. Fuente: documentación de `math.isclose`.
+- Verificación: la prueba nueva vista fallar antes (`TypeError` por `abs_tol`); Python 3: `0.1+0.2-0.3` → `5.551115123125783e-17`, `isclose(d, 0.0)` → `False`, con `abs_tol=1e-9` → `True`; 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 151 pruebas (base 151) y `pdf: el PDF compila (23 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: el `rel_tol` por omisión y por qué contra 0 solo vale un 0 exacto, la prueba con `rel_tol=0.5`, el docstring que nombra la tolerancia absoluta)
+- Issues: sin pedidos
+- PR: #31
