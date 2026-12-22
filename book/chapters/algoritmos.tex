@@ -128,8 +128,8 @@ Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya orde
 como quien ordena las cartas que va recibiendo en la mano. Es cuadrático en el peor
 caso, pero muy rápido con listas pequeñas o casi ordenadas.
 
-La parte ordenada es el comienzo de la lista y crece de a un elemento. Con
-\mbox{\texttt{[5, 1, 4, 2]}}: el 1 se corre antes del 5 y queda
+La parte ordenada es el comienzo de la lista, y crece de a un elemento. Por
+ejemplo, con \mbox{\texttt{[5, 1, 4, 2]}}, el 1 se corre antes del 5 y queda
 \mbox{\texttt{[1, 5, 4, 2]}}; el 4 pasa antes del 5, \mbox{\texttt{[1, 4, 5, 2]}}; y
 el 2 pasa antes del 5 y del 4, \mbox{\texttt{[1, 2, 4, 5]}}. Para hacerle lugar al
 elemento \texttt{actual}, el código corre una posición a la derecha cada mayor que
