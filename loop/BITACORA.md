@@ -145,3 +145,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #24
 - Siguiente: el primer párrafo, del dueño, dice «justo-a-tiempo» con guiones y «scripting» sin traducir (CORRECCION); «Sintaxis Básica» de JavaScript y de Python siguen siendo solo un Hola Mundo.
+
+## Loop 14 · EJEMPLOS · 2026-12-22
+- Qué: «Listas» explica la capacidad, el crecimiento proporcional y el costo amortizado de `append`, con `book/code/python/arreglo.py` (un arreglo que duplica su capacidad y cuenta sus copias) y siete pruebas en `test_arreglo.py`.
+- Por qué: la sección afirmaba $O(1)$ amortizado sin ejemplo ni explicación (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y la de la referencia soltada vista fallar sin su línea; `sys.getsizeof` en CPython: capacidades 1100 → 1244 → … → 2016 (≈ 1,13×); `python3 loop/loop.py puerta` → VERDE con 103 pruebas (base 103) y `pdf: el PDF compila (22 páginas)` (antes 21).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: la suma de copias con su final, la cota de CPython de unas nueve copias, prueba de la referencia soltada y comparación con índices negativos y al azar; queda el listado partido entre dos páginas)
+- Issues: sin pedidos
+- PR: #25
