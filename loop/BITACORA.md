@@ -325,3 +325,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; aplicados: la prueba contaba 12 listados y no 18, el título 4.4 sin letra de código; anotados: el índice de tablas sigue en 2,3em y las pruebas del preámbulo leen texto exacto)
 - Issues: sin pedidos
 - PR: #41
+
+## Loop 31 · CONTENIDO · 2026-12-22
+- Qué: «Inserción» pasa de tres líneas a una explicación: una traza con `[5, 1, 4, 2]`, cómo se abre el hueco, el costo $O(n + I)$ (los corrimientos son las inversiones y las comparaciones, a lo más $n - 1$ más), el mejor y el peor caso, 7 comparaciones contra las 10 de la burbuja en `[2, 3, 4, 5, 1]`, por qué es estable y por qué Timsort usa una versión suya; «Comparación» gana la etiqueta `sec:comparacion`.
+- Por qué: la sección era de tres líneas (directiva 1); el Loop 27 dejó explicadas las inversiones.
+- Verificación: una traza en Python del mismo algoritmo: `[5, 1, 4, 2]` → 6 comparaciones y 4 corrimientos; ordenada de 5 → 4; al revés → 10 y 10; `[2, 3, 4, 5, 1]` → 7; un `Overfull \hbox` de 5,7pt del primer texto, reescrito (0 avisos); página 13 renderizada; `python3 loop/loop.py puerta` → VERDE con 194 pruebas (base 194) y `pdf: el PDF compila (29 páginas)`.
+- Rinde: producto
+- Skills: teach, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; comprobó la cota en todas las permutaciones hasta n = 7; aplicados: cuándo una comparación detiene el `while`, «corrimientos», «pasa antes», «memoria extra constante»)
+- Issues: sin pedidos
+- PR: #42

@@ -128,6 +128,33 @@ Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya orde
 como quien ordena las cartas que va recibiendo en la mano. Es cuadrático en el peor
 caso, pero muy rápido con listas pequeñas o casi ordenadas.
 
+La parte ordenada es el comienzo de la lista, y crece de a un elemento. Por
+ejemplo, con \mbox{\texttt{[5, 1, 4, 2]}}, el 1 pasa antes del 5 y queda
+\mbox{\texttt{[1, 5, 4, 2]}}; el 4 pasa antes del 5, \mbox{\texttt{[1, 4, 5, 2]}}; y
+el 2 pasa antes del 5 y del 4, \mbox{\texttt{[1, 2, 4, 5]}}. Para hacerle lugar al
+elemento \texttt{actual}, el código corre una posición a la derecha cada mayor que
+encuentra (\texttt{lista[j + 1] = lista[j]}) y lo escribe en el hueco que queda.
+
+\textbf{Costo.} Cada vez que el ciclo \texttt{while} corre un elemento deshace
+exactamente una inversión (un par que estaba al revés), así que los corrimientos
+(\texttt{lista[j + 1] = lista[j]}) son tantos como inversiones, igual que los intercambios de la burbuja: cuatro en el
+ejemplo. Y cada comparación de claves o corre un elemento o detiene el
+\texttt{while}, y esto último pasa a lo más una vez por cada elemento que se inserta
+(son $n - 1$, desde el segundo; si el \texttt{while} llega al principio, termina sin
+comparar). En total, a lo más $n - 1$ comparaciones más que
+inversiones: el costo es $O(n + I)$, donde $I$ es el número de inversiones. Con la
+lista ya ordenada, $I = 0$ y bastan $n - 1$ comparaciones; con la lista al revés,
+$I = n(n-1)/2$ y es $O(n^2)$. Por eso le va bien a una lista casi ordenada, sin el
+problema de la burbuja con un elemento chico al final: en
+\mbox{\texttt{[2, 3, 4, 5, 1]}} hace 7 comparaciones contra las 10 de la burbuja.
+
+Es \textbf{estable} porque solo corre los que son estrictamente mayores
+(\texttt{>}): un igual se queda antes que \texttt{actual}. Como además solo necesita
+memoria extra constante (salvo la copia que hace el ejemplo para no tocar la entrada) y su código
+es corto, es la que conviene para listas pequeñas; por eso Timsort usa una versión
+suya, con búsqueda binaria, para alargar los tramos cortos
+(sección~\ref{sec:comparacion}).
+
 \lstinputlisting[language=Python, caption={Ordenamiento por inserción}]{code/python/insercion.py}
 
 \subsection{Mezcla (\emph{merge sort})}
@@ -159,6 +186,7 @@ mezcla de arriba con un contador: lo único nuevo es la línea
 \lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
 
 \subsection{Comparación}
+\label{sec:comparacion}
 \begin{table}[htbp]
   \centering
   \caption{Costo de los algoritmos de ordenamiento ($n$ = número de elementos)}
