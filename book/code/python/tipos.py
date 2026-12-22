@@ -5,12 +5,13 @@ Los ejemplos del capítulo; los comprueba test_tipos.py.
 import math
 
 
-def casi_iguales(a, b):
+def casi_iguales(a, b, abs_tol=0.0):
     """Compara dos float con tolerancia relativa.
 
-    0.1 + 0.2 no da exactamente 0.3. Cerca de 0 hace falta abs_tol.
+    0.1 + 0.2 no da exactamente 0.3. Para comparar con 0 la tolerancia
+    relativa no alcanza: hay que darle una absoluta (abs_tol).
     """
-    return math.isclose(a, b)
+    return math.isclose(a, b, abs_tol=abs_tol)
 
 
 def agregar_sin_tocar(lista, elemento):
