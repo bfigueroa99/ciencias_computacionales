@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fcntl
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -44,7 +46,7 @@ PODRIDOS = (r"\btrig_\w+", r"\bsession_\w+", r"\bcron\b", r"cada \d+ ?h", r"\blo
 TOPE_PROMPT = 2500
 
 # Códigos de salida
-OK, ROJO, ENTORNO = 0, 1, 3
+OK, ROJO, ENTORNO, SIGUE = 0, 1, 3, 124
 RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 
 
@@ -53,7 +55,7 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
     """Corre una orden; si se pasa del tiempo mata su grupo entero (latexmk deja hijos como pdflatex)."""
     p = subprocess.Popen(list(args), cwd=cwd or RAIZ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         start_new_session=True)
+                         errors="replace", start_new_session=True)  # pdflatex escribe en latin-1 el texto que desborda
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -84,6 +86,37 @@ def ref(nombre: str, cwd: Path | None = None) -> str | None:
 
 def es_ancestro(a: str, b: str, cwd: Path | None = None) -> bool:
     return git("merge-base", "--is-ancestor", a, b, cwd=cwd).returncode == 0
+
+
+TODAS = "+refs/heads/*:refs/remotes/origin/*"
+
+
+def traer(cwd: Path | None = None) -> subprocess.CompletedProcess:
+    """Trae todas las ramas del remoto, con su historia entera.
+
+    El clon que adjunta la sesión (add_repo) es de una sola rama y superficial: `git fetch origin` no trae origin/dev
+    ni las loop/N (sin ellas no hay ramas propias, varadas ni número libre), y sin historia la ancestría falla.
+    """
+    try:
+        # El clon queda con el refspec de todas las ramas: así `git push` también pone al día origin/loop/N (en uno de
+        # una sola rama no lo hace, y `cierre` diría que la rama no está empujada) y un `git fetch` suelto las trae.
+        if git("config", "--get-all", "remote.origin.fetch", cwd=cwd).stdout.split() != [TODAS]:
+            git("config", "--replace-all", "remote.origin.fetch", TODAS, cwd=cwd)
+        args = ["fetch", "-q", "--prune", "origin", TODAS]
+        if git("rev-parse", "--is-shallow-repository", cwd=cwd).stdout.strip() == "true":
+            args.insert(2, "--unshallow")
+        return git(*args, cwd=cwd)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(["git", "fetch"], 124, "", "git fetch: tiempo agotado (el remoto no responde)")
+
+
+def traer_o_avisar() -> bool:
+    """Trae, y si no puede lo dice: lo que sigue se decide con las ramas que ya tiene este clon."""
+    r = traer()
+    if r.returncode != 0:
+        print("aviso: no pude traer las ramas del remoto; decido con las que ya tiene este clon:",
+              (r.stderr or r.stdout).strip()[:200])
+    return r.returncode == 0
 
 
 def leer_remoto(ruta: str, cwd: Path | None = None) -> str:
@@ -246,8 +279,23 @@ def sesion_actual() -> str:
     return os.environ.get("LOOP_SESION") or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
 
 
-def cambios_ajenos_desde(fecha: str, cwd: Path | None = None) -> bool:
-    r = git("log", "--format=%s", f"--since={fecha}T00:00:00Z", f"origin/{INTEGRACION}", cwd=cwd)
+def cambios_ajenos_desde(ent: dict, cwd: Path | None = None) -> bool:
+    """¿dev recibió algo ajeno al loop desde que se fusionó la entrada `ent`?
+
+    Solo cuenta la primera línea de padres de dev (los merges y lo que entró directo): los commits de una rama loop/N
+    fusionada («Bitácora: loop N», el cambio, la revisión) son del loop aunque su asunto no lo diga. Contarlos dejaba
+    el reposo inalcanzable: cada iteración traía los suyos. Se recorre desde la punta hasta el merge de `ent`; si ese
+    merge no aparece (otro título, squash), se mira desde el día de la entrada.
+    """
+    n = ent["n"]
+    del_n = re.compile(rf"^(Loop {n}\b|Merge (pull request #\d+ from \S+/)?(branch ')?loop/{n}\b)")
+    r = git("log", "--first-parent", "--format=%s", f"origin/{INTEGRACION}", cwd=cwd)
+    vistos = []
+    for asunto in r.stdout.splitlines():
+        if del_n.match(asunto):
+            return any(not es_del_loop(s) for s in vistos)
+        vistos.append(asunto)
+    r = git("log", "--first-parent", "--format=%s", f"--since={ent['fecha']}T00:00:00Z", f"origin/{INTEGRACION}", cwd=cwd)
     return any(not es_del_loop(s) for s in r.stdout.splitlines())
 
 
@@ -264,12 +312,13 @@ def calcular_turno(a) -> tuple[str, str, list[str]]:
     if issues is None:
         avisos.append(f"issues: no comprobado ({err})")
         issues = []
-    ajenos = cambios_ajenos_desde(ents[-2]["fecha"]) if len(ents) >= 2 else True
+    ajenos = cambios_ajenos_desde(ents[-2]) if len(ents) >= 2 else True
     modo, motivo = elegir_modo(ents, ramas["propias"] + ramas["varadas"], pedidos_abiertos(issues), ajenos)
     return modo, motivo, avisos
 
 
 def cmd_turno(a) -> int:
+    traer_o_avisar()
     modo, motivo, avisos = calcular_turno(a)
     print(f"{modo}: {motivo}")
     for x in avisos:
@@ -297,7 +346,7 @@ def cmd_issues(a) -> int:
 
 
 def cmd_contexto(a) -> int:
-    git("fetch", "-q", "--prune", "origin")
+    traer_o_avisar()
     modo, motivo, avisos = calcular_turno(a)
     print(f"Turno: {modo}: {motivo}")
     ramas = clasificar_ramas(a)
@@ -346,7 +395,7 @@ def cmd_reclamar(a) -> int:
     if not yo:
         print("reclamar: falta la sesión (CLAUDE_CODE_SESSION_ID o LOOP_SESION)")
         return ENTORNO
-    f = git("fetch", "-q", "--prune", "origin", cwd=cwd)
+    f = traer(cwd)
     if f.returncode != 0:
         print("reclamar: sin remoto:", f.stderr.strip()[:200])
         return SIN_REMOTO
@@ -376,7 +425,7 @@ def cmd_reclamar(a) -> int:
         if not re.search(r"rejected|already exists|fetch first|stale", err, re.I):
             print("reclamar: sin remoto:", err.strip()[:200])
             return SIN_REMOTO
-        git("fetch", "-q", "origin", cwd=cwd)
+        traer(cwd)
     print("reclamar: Ocupada (tres choques seguidos)")
     return OCUPADA
 
@@ -535,11 +584,20 @@ PAQUETES_TEX = ("latexmk", "texlive-latex-recommended", "texlive-latex-extra", "
 TOPE_PDF_S = 600
 
 
-def paso_pdf(libro: Path | None = None) -> tuple[str, str]:
-    """Compila book/main.tex en un directorio aparte (no ensucia book/). Pedido del dueño en el issue #3."""
+DESBORDE = re.compile(r"^(Overfull \\[hv]box .*)$", re.M)
+
+
+def paso_pdf(libro: Path | None = None, base: dict | None = None) -> tuple[str, str]:
+    """Compila book/main.tex en un directorio aparte (no ensucia book/). Pedido del dueño en el issue #3.
+
+    Una caja desbordada es texto que se sale del margen en el PDF (una ruta larga, una línea de código): la cantidad no
+    sube de la base (`cajas_desbordadas` en loop/puerta_base.json), igual que las pruebas.
+    """
     libro = libro or RAIZ / "book"
     if not shutil.which("latexmk"):
         return "entorno", "no hay latexmk (python3 loop/loop.py entorno --instalar)"
+    if instalando(dir_instalacion()):
+        return "entorno", "TeX Live todavía se instala (python3 loop/loop.py entorno --instalar)"
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         try:
@@ -556,7 +614,13 @@ def paso_pdf(libro: Path | None = None) -> tuple[str, str]:
         if sueltas or "There were undefined references" in texto:
             return "rojo", "referencias sin definir (salen «??» en el PDF): " + (", ".join(sueltas) or "ver main.log")
         m = re.search(r"Output written on \S+ \((\d+) pages?", texto)
-        return "verde", f"el PDF compila ({m.group(1)} páginas)" if m else "el PDF compila"
+        paginas = f"{m.group(1)} páginas" if m else "sin el número de páginas"
+        desbordes = DESBORDE.findall(texto)
+        tope = (base or {}).get("cajas_desbordadas", 0)
+        if len(desbordes) > tope:
+            return "rojo", (f"{len(desbordes)} cajas desbordadas, más que la base ({tope}): texto que se sale del margen\n"
+                            + "\n".join(desbordes[:20]))
+        return "verde", f"el PDF compila ({paginas}, {len(desbordes)} cajas desbordadas, base {tope})"
 
 
 SECRETOS = re.compile(r"(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -623,7 +687,7 @@ def cmd_puerta(a) -> int:
         print(f"puerta: no pude leer {BASE_PUERTA}: {e}")
         return ROJO
     pasos = [("loop", paso_loop), ("check", paso_check), ("pruebas", lambda: paso_pruebas(base)),
-             ("libro", paso_libro), ("pdf", paso_pdf), ("secretos", paso_secretos), ("frontera", paso_frontera)]
+             ("libro", paso_libro), ("pdf", lambda: paso_pdf(base=base)), ("secretos", paso_secretos), ("frontera", paso_frontera)]
     peor = OK
     for nombre, fn in pasos:
         try:
@@ -685,7 +749,7 @@ def cmd_cierre(a) -> int:
 
 
 def cmd_fusionada(a) -> int:
-    git("fetch", "-q", "origin")
+    traer_o_avisar()
     for r in (f"origin/loop/{a.n}", f"loop/{a.n}"):
         sha = ref(r)
         if sha:
@@ -784,6 +848,113 @@ def cmd_check(a) -> int:
 
 # ---------------------------------------------------------------- entorno
 
+# La instalación de TeX Live tarda más de lo que dura una llamada de shell (la herramienta corta a los 600 s en
+# primer plano) y cortarla deja dpkg a medias: corre desacoplada, en su propia sesión, y `entorno --instalar` la espera
+# en tramos. Si vuelve con SIGUE (124), la llamada siguiente se engancha a la misma instalación (crear-loop §7).
+TRAMO_S = 540
+INSTALACION = "loop-tex"
+
+
+def dir_instalacion() -> Path:
+    """En el directorio git común: no ensucia el árbol y la ven todos los worktrees del clon."""
+    r = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=RAIZ, capture_output=True, text=True, timeout=60)
+    d = Path(r.stdout.strip() or ".git")
+    return (d if d.is_absolute() else RAIZ / d) / INSTALACION
+
+
+def orden_instalar_tex() -> list[str]:
+    pre = "" if os.geteuid() == 0 else ("sudo -n " if shutil.which("sudo") else "")
+    return ["sh", "-c", f"export DEBIAN_FRONTEND=noninteractive; "
+            f"{pre}dpkg --configure -a; "  # una instalación cortada a la mitad deja dpkg interrumpido
+            f"{pre}apt-get update -qq || echo 'aviso: apt-get update falló'; "
+            f"exec {pre}apt-get install -y -qq --no-install-recommends {' '.join(PAQUETES_TEX)}"]
+
+
+def boot_id() -> str:
+    try:
+        return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except OSError:
+        return ""
+
+
+def vivo(pid: int, boot: str) -> bool:
+    """Un PID que existe, no es zombi y es de este arranque de la máquina (otro arranque pudo reusar el número)."""
+    if not pid or (boot and boot != boot_id()):
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
+
+
+def leer_archivo(p: Path) -> str:
+    return p.read_text(errors="replace").strip() if p.exists() else ""
+
+
+# Lanza la orden en una sesión nueva, anota su PID y sale: la orden queda huérfana y nadie la deja zombi.
+LANZADOR = ("import os, subprocess, sys; "
+            "p = subprocess.Popen(sys.argv[2:], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, "
+            "stderr=subprocess.DEVNULL, start_new_session=True); "
+            "open(sys.argv[1], 'w').write(str(p.pid) + chr(10)); os._exit(0)")
+
+
+def instalando(d: Path) -> int:
+    """El PID de una instalación que todavía corre, o 0. Con dpkg a medias, `latexmk` puede existir sin que TeX sirva."""
+    pid = int(leer_archivo(d / "pid") or 0)
+    return pid if pid and not (d / "fin").exists() and vivo(pid, leer_archivo(d / "boot")) else 0
+
+
+def instalar_tex(d: Path, orden: list[str], tramo: float = TRAMO_S) -> int:
+    """Lanza la orden desacoplada, o se engancha a la que ya corre, y la espera hasta `tramo` segundos.
+
+    0 o el código con que terminó; SIGUE si todavía corre (se vuelve a llamar). El código queda en `d/fin`, que lo
+    escribe la propia sesión desacoplada, así que vale aunque nadie la esté esperando cuando termina.
+    """
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / "candado", "w") as candado:
+        fcntl.flock(candado, fcntl.LOCK_EX)  # dos llamadas a la vez no lanzan dos instalaciones
+        pid = instalando(d)
+        if pid:
+            print(f"TeX Live: enganchada a la instalación en curso (pid {pid})")
+        else:
+            pid = int(leer_archivo(d / "pid") or 0)
+            if pid and not (d / "fin").exists():
+                print(f"TeX Live: la instalación anterior (pid {pid}) murió sin terminar; la lanzo de nuevo")
+            for nombre in ("fin", "pid", "log"):
+                (d / nombre).unlink(missing_ok=True)
+            guion = f'{{ "$@"; }} > "{d}/log" 2>&1 < /dev/null; echo $? > "{d}/fin.tmp"; mv "{d}/fin.tmp" "{d}/fin"'
+            (d / "boot").write_text(boot_id() + "\n")
+            subprocess.run([sys.executable, "-c", LANZADOR, str(d / "pid"), "sh", "-c", guion, "sh", *orden],
+                           check=True, timeout=60)
+            pid = int(leer_archivo(d / "pid") or 0)
+            print(f"TeX Live: instalación lanzada aparte (pid {pid}); se espera hasta {tramo:g} s por llamada")
+    limite = time.monotonic() + tramo
+    while not (d / "fin").exists():
+        if not vivo(pid, leer_archivo(d / "boot")):
+            if (d / "fin").exists():
+                break
+            print(f"TeX Live: la instalación (pid {pid}) murió sin terminar; vuelve a llamar para lanzarla de nuevo")
+            return ROJO
+        if time.monotonic() >= limite:
+            print(f"TeX Live: sigue instalándose (pid {pid}); el registro está en {d / 'log'}")
+            return SIGUE
+        time.sleep(1)
+    codigo = int(leer_archivo(d / "fin") or 1)
+    if codigo != 0:
+        print(f"TeX Live: la instalación terminó con {codigo}:")
+        for linea in leer_archivo(d / "log").splitlines()[-15:]:
+            print("   ", linea)
+        return ROJO if codigo == SIGUE else codigo
+    print("TeX Live: instalado")
+    return OK
+
+
 def faltas_entorno() -> list[str]:
     f = []
     if not shutil.which("git"):
@@ -792,33 +963,32 @@ def faltas_entorno() -> list[str]:
         f.append("no hay pytest (python3 loop/loop.py entorno --instalar)")
     if not shutil.which("latexmk"):
         f.append("no hay latexmk (python3 loop/loop.py entorno --instalar)")
+    elif instalando(dir_instalacion()):
+        f.append("TeX Live todavía se instala (python3 loop/loop.py entorno --instalar)")
     if not ref(f"origin/{INTEGRACION}"):
-        f.append(f"no hay origin/{INTEGRACION} (git fetch origin {INTEGRACION})")
+        f.append(f"no hay origin/{INTEGRACION} (python3 loop/loop.py entorno: trae todas las ramas)")
     return f
 
 
 def cmd_entorno(a) -> int:
+    inicio = time.monotonic()
+    t = traer()
+    if t.returncode != 0:
+        print("aviso: no pude traer las ramas del remoto:", (t.stderr or t.stdout).strip()[:200])
     if a.instalar and not hay_pytest():
         try:
             r = sh(sys.executable, "-m", "pip", "install", "-q", "pytest", timeout=300)
             print("pip install pytest:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
         except subprocess.TimeoutExpired:
             print("pip install pytest: tiempo agotado")
-    if a.instalar and not shutil.which("latexmk"):
+    if a.instalar and (not shutil.which("latexmk") or instalando(dir_instalacion())):
         if shutil.which("apt-get"):
-            env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
-            pre = [] if os.geteuid() == 0 else (["sudo", "-n"] if shutil.which("sudo") else [])
-            try:
-                # Una instalación cortada a la mitad deja dpkg interrumpido: se termina antes de seguir.
-                subprocess.run([*pre, "dpkg", "--configure", "-a"], capture_output=True, text=True, timeout=600, env=env)
-                u = subprocess.run([*pre, "apt-get", "update", "-qq"], capture_output=True, text=True, timeout=600, env=env)
-                if u.returncode != 0:
-                    print("apt-get update falló:", (u.stderr or u.stdout)[-300:])
-                r = subprocess.run([*pre, "apt-get", "install", "-y", "-qq", "--no-install-recommends", *PAQUETES_TEX],
-                                   capture_output=True, text=True, timeout=1800, env=env)
-                print("apt-get install TeX Live:", "ok" if r.returncode == 0 else (r.stderr or r.stdout)[-500:])
-            except subprocess.TimeoutExpired:
-                print("apt-get install TeX Live: tiempo agotado")
+            # Lo que esta llamada ya gastó (traer, pip) sale del tramo, para que la llamada entera quepa en la del shell.
+            tramo = max(30.0, TRAMO_S - (time.monotonic() - inicio))
+            codigo = instalar_tex(dir_instalacion(), orden_instalar_tex(), tramo)
+            if codigo == SIGUE:
+                print("TeX Live sigue instalándose aparte: vuelve a llamar `python3 loop/loop.py entorno --instalar`")
+                return SIGUE
         else:
             print("aviso: no hay apt-get; instala TeX Live con latexmk a mano (book/README.md)")
     if ref(f"origin/{INTEGRACION}"):
@@ -854,7 +1024,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("n", type=int)
     p.set_defaults(fn=cmd_fusionada)
     sub.add_parser("check", help="el validador del loop").set_defaults(fn=cmd_check)
-    p = sub.add_parser("entorno", help="LISTO o qué falta (--instalar instala pytest y TeX Live)")
+    p = sub.add_parser("entorno", help="trae las ramas; LISTO o qué falta (--instalar instala pytest y TeX Live; 124: sigue, vuelve a llamar)")
     p.add_argument("--instalar", action="store_true")
     p.set_defaults(fn=cmd_entorno)
     a = ap.parse_args(argv)

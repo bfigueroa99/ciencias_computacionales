@@ -26,8 +26,11 @@ Salen de skillsf99 (`ENLACE.md`); sin el clon a mano, sigue sin ellas y anótalo
 
 ```sh
 cd <clon de bfigueroa99/ciencias_computacionales>
-git fetch -q origin
+git fetch -q origin dev:refs/remotes/origin/dev
 ```
+
+El clon que adjunta la sesión puede ser de una sola rama: ahí `git fetch origin dev` no crea `origin/dev`, y
+`entorno` trae después todas las ramas y la historia entera (sin eso no se ven las `loop/N`).
 
 Si el clon está en una rama `loop/*` o tiene cambios sin commitear, no lo toques: trabaja en un worktree propio
 (`git worktree add -B loop-base $(mktemp -d)/w origin/dev`). Si no, `git checkout -q -B loop-base origin/dev`.
@@ -38,9 +41,10 @@ python3 loop/loop.py entorno --instalar
 python3 loop/loop.py contexto
 ```
 
-`entorno --instalar` instala pytest y, con `apt-get`, TeX Live: la primera vez tarda varios minutos, así que córrelo
-con un tiempo de espera de unos 30 minutos (cortarlo a la mitad deja `dpkg` a medio configurar). Termina en `LISTO` o en
-`FALTA …`; lo que falta no tumba la iteración, pero una puerta con el entorno
+`entorno --instalar` instala pytest y, con `apt-get`, TeX Live, que tarda más que una llamada de shell: lo instala
+aparte y lo espera en tramos que caben en una llamada (dale a la llamada 600000 ms). Si sale 124, TeX Live sigue
+instalándose: vuelve a llamar `entorno --instalar`, que se engancha a la misma instalación; nunca la mandes a segundo
+plano ni la cortes. Termina en `LISTO` o en `FALTA …`; lo que falta no tumba la iteración, pero una puerta con el entorno
 incompleto no aprueba. `contexto` da el turno con su motivo, las ramas, los PR contra `dev`, la última entrada y el
 «Siguiente» del modo. Si el turno es **REPOSO**, termina ahí: sin reclamo, sin commit, con una línea que dice qué lo
 despertaría. Si la rotación te pasó trabajo que el proyecto arrastra (CI rojo, PR viejos), eso va primero.
