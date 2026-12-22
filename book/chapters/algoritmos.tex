@@ -294,6 +294,20 @@ otra pila: cada acción se apila y deshacer saca la última.
 
 \lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
 
+\textbf{Recursión o pila explícita.} Una función recursiva usa la pila de llamadas sin
+nombrarla: cada llamada pendiente es un marco apilado. Para aplanar una lista anidada,
+como \mbox{\texttt{[1, [2, [3]], 4]}} en \mbox{\texttt{[1, 2, 3, 4]}}, la versión
+recursiva se llama a sí misma con cada sublista (el caso recursivo) y agrega los
+elementos sueltos (el caso base), así que necesita una llamada viva por cada nivel de
+anidamiento. Con 5000 niveles pasa el límite de Python y lanza \texttt{RecursionError}.
+La otra versión hace lo mismo con una \texttt{Pila} propia: saca un elemento, y si es
+una lista apila sus elementos (al revés, para que el primero salga primero); si no, lo
+agrega al resultado. Su pila vive en la memoria del programa y no tiene ese límite: la
+prueba la hace aplanar 100\,000 niveles. Todo algoritmo recursivo se puede reescribir
+así, a cambio de llevar a mano lo que antes llevaba Python.
+
+\lstinputlisting[language=Python, caption={Aplanar una lista: con recursión y con una pila explícita}]{code/python/aplanar.py}
+
 \subsection{Colas}
 Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
