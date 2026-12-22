@@ -186,3 +186,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #28
 - Siguiente: que el dueño decida #21; CONTENIDO tiene «Sintaxis Básica» de Python y de JavaScript, que hoy son solo un Hola Mundo.
+
+## Loop 18 · CONTENIDO · 2026-12-22
+- Qué: «Sintaxis Básica» de Python pasa del Hola Mundo a explicar la sangría como sintaxis, la asignación, las funciones y `__name__ == "__main__"`, y una subsección «Control de flujo» (`if`/`elif`/`else`, `for`, `while`), con `book/code/python/sintaxis.py` y 18 pruebas.
+- Por qué: la sección era solo un listado (directiva 1). Fuente: documentación de Python (tutorial de control de flujo, análisis léxico, `__main__`).
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_sintaxis.py` → 18 passed; un primer intento dejó un `Overfull \hbox` de 19pt cuyo aviso en latin-1 reventó el paso `pdf` (`UnicodeDecodeError`), corregido reescribiendo la línea (0 `Overfull`); `python3 loop/loop.py puerta` → VERDE con 123 pruebas (base 123) y `pdf: el PDF compila (23 páginas)` (antes 22).
+- Rinde: producto
+- Skills: teach, source-driven-development, test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: qué es un bloque, cuándo no termina un `while`, `for` sobre iterables, términos en inglés, el docstring que se partía en el listado)
+- Issues: sin pedidos
+- PR: #29
+- Siguiente: la puerta revienta si pdflatex escribe un aviso en latin-1; el arreglo está en #21 (espera al dueño). «Sintaxis Básica» de JavaScript sigue siendo solo un Hola Mundo.
