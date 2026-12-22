@@ -52,9 +52,12 @@ def test_no_modifica_la_entrada():
 
 
 def test_suma_exacta_encuentra():
-    sub, revisados = suma_exacta([3, 34, 4, 12, 5, 2], 9)
-    assert sum(sub) == 9
-    assert 1 <= revisados <= 2 ** 6
+    # La máscara 20 = 0b010100 es [4, 5]: la primera que suma 9.
+    assert suma_exacta([3, 34, 4, 12, 5, 2], 9) == ([4, 5], 21)
+
+
+def test_suma_exacta_solo_sirve_el_conjunto_completo():
+    assert suma_exacta([1, 2], 3) == ([1, 2], 4)
 
 
 def test_suma_exacta_sin_solucion_revisa_todos():

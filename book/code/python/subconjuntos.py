@@ -1,4 +1,4 @@
-"""Todos los subconjuntos de una lista: un algoritmo O(2^n).
+"""Todos los subconjuntos de una lista: 2^n de ellos, O(n * 2^n) en total.
 
 Cada subconjunto corresponde a un número de n bits: el bit i dice si
 el elemento i entra. Contar de 0 a 2^n - 1 los recorre todos.
