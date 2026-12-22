@@ -52,6 +52,30 @@ elementos, a lo más 20, contra el millón de la lineal en el peor caso.
 Cómo están guardados los datos decidió el costo: si la lista se mantiene ordenada, se
 puede buscar en $O(\log n)$; si no, no queda más que la lineal.
 
+\subsection{Cuando el costo explota: todos los subconjuntos}
+La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
+subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
+elemento, y con $n$ elementos, $2 \cdot 2 \cdots 2 = 2^n$ subconjuntos. Para
+recorrerlos basta contar: el número \texttt{mascara}, de $0$ a $2^n - 1$, escrito en
+binario con $n$ bits, dice con su bit $i$ (contando desde 0 por la derecha) si el
+elemento $i$ entra (\texttt{mascara \textgreater{}\textgreater{} i \& 1}; el
+desplazamiento se evalúa antes que el \texttt{\&}). Con \texttt{[1, 2, 3]} salen, en
+orden, \texttt{[]}, \texttt{[1]}, \texttt{[2]}, \texttt{[1, 2]}, \texttt{[3]}\dots{}
+La tabla cuenta los $2^n$ subconjuntos; como armar cada uno toma hasta $n$ pasos,
+listarlos todos cuesta $O(n \cdot 2^n)$.
+
+Sirve, por ejemplo, para el problema de la \textbf{suma exacta} (\emph{subset sum}):
+¿hay un subconjunto que sume justo un objetivo? Probarlos todos responde siempre, pero
+en el peor caso (por ejemplo, cuando no hay solución) revisa los $2^n$, y cada uno se
+suma en $O(n)$: $O(n \cdot 2^n)$. Agregar un elemento duplica el trabajo. Con 20
+elementos son $2^{20} = 1\,048\,576$ subconjuntos; con 40, más de un billón
+($\approx 1{,}1 \times 10^{12}$). Para este problema no se conoce un algoritmo de
+tiempo polinomial (que crezca como $n^k$) para cualquier entrada: es NP-completo. Con
+números pequeños hay métodos mejores, pero la búsqueda exhaustiva solo es práctica
+cuando $n$ es chico.
+
+\lstinputlisting[language=Python, caption={Todos los subconjuntos y la suma exacta por fuerza bruta}]{code/python/subconjuntos.py}
+
 \section{Algoritmos de Ordenamiento}
 Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
 número mismo, el largo de una palabra, la fecha de un registro\ldots). Los tres
