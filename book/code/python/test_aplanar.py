@@ -1,5 +1,6 @@
 """Pruebas de book/code/python/aplanar.py: recursión y pila explícita."""
 import random
+import sys
 
 import pytest
 from aplanar import aplanar_con_pila, aplanar_recursivo
@@ -52,8 +53,23 @@ def test_no_modifica_la_entrada(aplanar):
 
 
 def test_la_recursion_revienta_con_mucho_anidamiento():
-    with pytest.raises(RecursionError):
-        aplanar_recursivo(_anidada(5000))
+    # Con el límite por omisión (1000), como dice el libro; se restaura al final.
+    viejo = sys.getrecursionlimit()
+    sys.setrecursionlimit(1000)
+    try:
+        with pytest.raises(RecursionError):
+            aplanar_recursivo(_anidada(5000))
+    finally:
+        sys.setrecursionlimit(viejo)
+
+
+@pytest.mark.parametrize("aplanar", AMBAS)
+def test_una_escalera_sale_en_orden(aplanar):
+    # [1, [2, [3, ...]]]: un elemento suelto y una sublista en cada nivel.
+    escalera = [900]
+    for i in range(899, 0, -1):
+        escalera = [i, escalera]
+    assert aplanar(escalera) == list(range(1, 901))
 
 
 def test_la_pila_explicita_no():

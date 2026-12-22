@@ -7,13 +7,21 @@ from pila import Pila
 
 
 def aplanar_recursivo(datos):
-    """Cada lista se aplana llamándose a sí misma: un nivel, una llamada."""
+    """Cada sublista se aplana llamándose a sí misma: una llamada por lista.
+
+    Agrega todo a un solo resultado, sin copiar sublistas: O(n).
+    Solo se abren las listas; tuplas y textos quedan como elementos.
+    """
     resultado = []
-    for x in datos:
-        if isinstance(x, list):
-            resultado.extend(aplanar_recursivo(x))  # caso recursivo
-        else:
-            resultado.append(x)  # caso base: un elemento suelto
+
+    def agregar(lista):
+        for x in lista:
+            if isinstance(x, list):
+                agregar(x)  # caso recursivo: una llamada más en la pila
+            else:
+                resultado.append(x)  # caso base: un elemento suelto
+
+    agregar(datos)
     return resultado
 
 
