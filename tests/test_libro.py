@@ -418,11 +418,13 @@ def test_el_libro_trae_un_indice_de_listados():
     # Cada listado lleva número y título («Listado 2.1»); el índice los hace hallables.
     pedido = [l for _, l in lineas_de_codigo_tex(MAIN) if "\\lstlistoflistings" in l]
     assert pedido, "falta \\lstlistoflistings en main.tex"
-    en_linea = sum(
-        len(re.findall(r"\\begin\{lstlisting\}\s*\[[^\]]*caption", r.read_text(encoding="utf-8")))
-        for r in TEX
-    )
-    assert en_linea >= 1 and _listados_con_titulo() > en_linea
+    def contar(patron):
+        return sum(len(re.findall(patron, r.read_text(encoding="utf-8"))) for r in TEX)
+
+    en_linea = contar(r"\\begin\{lstlisting\}\s*\[[^\]]*caption")
+    de_archivo = contar(r"\\lstinputlisting\s*\[[^\]]*caption")
+    assert en_linea >= 1 and de_archivo >= 1
+    assert _listados_con_titulo() == en_linea + de_archivo
 
 
 def test_el_indice_de_listados_se_titula_en_espanol():
