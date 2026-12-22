@@ -88,7 +88,7 @@ const doble = (x) => x * 2;
 \end{lstlisting}
 Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of} da los \emph{valores}, y \texttt{for\ldots in} da los
 nombres de las propiedades (\emph{properties}), que en un arreglo son los índices, y como texto:
-\begin{lstlisting}[language=JavaScript, caption=for...of da los valores; for...in da los índices como texto]
+\begin{lstlisting}[language=JavaScript, caption={\texttt{for...of} da los valores; \texttt{for...in} da los índices como texto}]
 for (const nombre of ["Ana", "Beto"]) console.log(nombre); // Ana, Beto
 for (const i in ["Ana", "Beto"]) console.log(i, typeof i); // 0 string, 1 string
 \end{lstlisting}

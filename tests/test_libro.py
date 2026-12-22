@@ -403,9 +403,11 @@ MAIN = LIBRO / "main.tex"
 
 def _listados_con_titulo():
     """Listados del libro que llevan caption (y entran al índice de listados)."""
+    # Se lee el texto crudo: lineas_de_codigo_tex corta las opciones de un
+    # \begin{lstlisting}[...], y ahí va el caption de los listados en línea.
     total = 0
     for ruta in TEX:
-        for _, linea in lineas_de_codigo_tex(ruta):
+        for linea in map(sin_comentarios, ruta.read_text(encoding="utf-8").splitlines()):
             m = re.search(r"\\(?:lstinputlisting|begin\{lstlisting\})\s*\[([^\]]*)\]", linea)
             if m and re.search(r"(?<!\w)caption\s*=", m.group(1)):
                 total += 1
@@ -416,7 +418,11 @@ def test_el_libro_trae_un_indice_de_listados():
     # Cada listado lleva número y título («Listado 2.1»); el índice los hace hallables.
     pedido = [l for _, l in lineas_de_codigo_tex(MAIN) if "\\lstlistoflistings" in l]
     assert pedido, "falta \\lstlistoflistings en main.tex"
-    assert _listados_con_titulo() >= 2
+    en_linea = sum(
+        len(re.findall(r"\\begin\{lstlisting\}\s*\[[^\]]*caption", r.read_text(encoding="utf-8")))
+        for r in TEX
+    )
+    assert en_linea >= 1 and _listados_con_titulo() > en_linea
 
 
 def test_el_indice_de_listados_se_titula_en_espanol():
