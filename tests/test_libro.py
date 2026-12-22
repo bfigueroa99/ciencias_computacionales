@@ -293,3 +293,22 @@ def test_el_encabezado_tiene_su_alto():
     alto = _opciones_geometry().get("headheight", "")
     medida = re.fullmatch(r"([\d.]+)\s*(pt|bp|mm|cm|in)", alto)
     assert medida and float(medida.group(1)) * PT[medida.group(2)] >= 15.4, alto
+
+
+# ------------------------------------------------- líneas de código partidas
+
+def _estilo_del_codigo():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    m = re.search(r"\\lstdefinestyle\{beautifulStyle\}\{(.*?)\n\}", texto, re.S)
+    assert m, "el preámbulo no trae el estilo beautifulStyle"
+    return "\n".join(sin_comentarios(l) for l in m.group(1).splitlines())
+
+
+def test_una_linea_de_codigo_partida_se_marca():
+    # Con breaklines, una línea larga sigue en la siguiente sin aviso: en Python, donde la
+    # sangría es sintaxis, parece otra línea mal sangrada. postbreak la marca con una flecha.
+    estilo = _estilo_del_codigo()
+    assert re.search(r"breaklines\s*=\s*true", estilo)
+    m = re.search(r"postbreak\s*=\s*(.+)", estilo)
+    assert m, "breaklines sin postbreak: la continuación no se distingue"
+    assert "hookrightarrow" in m.group(1)
