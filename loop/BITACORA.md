@@ -228,3 +228,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #32
 - Siguiente: el código de JavaScript sigue en `lstlisting`, sin archivo ni prueba (hay `node` en la nube, pero no en `entorno --instalar`); #6 y #21 esperan al dueño.
+
+## Loop 22 · FORMATO · 2026-12-22
+- Qué: los listados marcan una línea partida con una flecha ↪ azul (`postbreak`), que `accsupp` deja fuera al copiar del PDF; una prueba en `tests/test_libro.py` lo exige.
+- Por qué: con `breaklines` la continuación salía sin marca y en Python se leía como otra línea mal sangrada. Hoy ningún listado se parte: el PDF sale igual y el cambio cuida lo que venga.
+- Verificación: la prueba vista fallar antes; un documento de prueba con una línea larga de Python: la flecha se ve en el PNG y `pdftotext` ya no copia `,→`; el libro antes y después con texto idéntico y el mismo único aviso (Underfull \vbox); `python3 loop/loop.py puerta` → VERDE con 152 pruebas (base 152) y `pdf: el PDF compila (24 páginas)`.
+- Rinde: borde
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: la flecha se copiaba como «,→»; quedan menores: la prueba es estática y la continuación no se alinea con la sangría de la línea)
+- Issues: sin pedidos
+- PR: #33
+- Siguiente: turno de la rotación como relevo de chatgpt-glock. #6 y #21 esperan al dueño.
