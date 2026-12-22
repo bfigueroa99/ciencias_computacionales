@@ -1,15 +1,110 @@
 \chapter{Python}
 \section{Introducción a Python}
-Python es un lenguaje de programación interpretado cuya filosofía hace hincapié en la legibilidad de su código. Se trata de un lenguaje de programación multiparadigma, ya que soporta parcialmente la orientación a objetos, programación imperativa y, en menor medida, programación funcional.
+Python es un lenguaje de programación de alto nivel cuya filosofía hace hincapié en la legibilidad de su código. Es multiparadigma: soporta la programación imperativa, la orientada a objetos (en Python todo valor es un objeto, con clases, herencia y métodos especiales) y, en menor medida, la funcional (funciones de primera clase, \texttt{lambda}, comprensiones, \texttt{map} y \texttt{filter}). Tiene tipado dinámico y fuerte, y su implementación de referencia, CPython, compila el código a \emph{bytecode} que luego interpreta una máquina virtual.
 
 \section{Sintaxis Básica}
 \begin{lstlisting}[language=Python, caption=Hola Mundo en Python]
 def main():
-    print("Hola, Mundo!")
+    print("¡Hola, Mundo!")
 
 if __name__ == "__main__":
     main()
 \end{lstlisting}
 
+Ese programa muestra parte de la sintaxis de Python; lo demás aparece en el listado
+de esta sección.
+
+\begin{itemize}
+  \item \textbf{La sangría es parte de la sintaxis.} No hay llaves: un bloque (\emph{block}) es
+        el grupo de líneas que, después de una línea terminada en dos puntos, van con más
+        sangría (\emph{indentation}) que ella, todas con la misma (\texttt{def}, \texttt{if}, \texttt{for},
+        \texttt{while}). Lo usual son cuatro espacios. Mezclar tabulaciones (\emph{tabs}) y espacios
+        de modo que el sentido dependa de cuánto mide una tabulación da
+        \texttt{TabError}.
+  \item \textbf{Se asigna sin declarar.} \texttt{total = 0} crea el nombre
+        \texttt{total} y lo hace apuntar al valor \texttt{0}; no se dice el tipo (sección
+        siguiente). Lo que va después de un \texttt{\#} es un comentario.
+  \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):} y
+        devuelven con \texttt{return}; sin \texttt{return}, devuelven \texttt{None}.
+  \item \textbf{\texttt{\_\_name\_\_}}: cada módulo (archivo \texttt{.py}) tiene esa
+        variable. Al importarlo vale el nombre del módulo, y al correrlo como programa
+        vale \texttt{\textquotedbl{}\_\_main\_\_\textquotedbl{}}.
+        Por eso lo que va dentro de \texttt{if \_\_name\_\_ == \textquotedbl{}\_\_main\_\_\textquotedbl{}:}
+        corre al ejecutar el archivo y no al importarlo desde otro.
+\end{itemize}
+
+\subsection{Control de flujo}
+Tres instrucciones deciden qué se ejecuta y cuántas veces:
+\begin{itemize}
+  \item \texttt{if} / \texttt{elif} / \texttt{else}: prueba las condiciones en orden
+        y ejecuta solo el primer bloque cuya condición sea verdadera; \texttt{elif}
+        (\emph{else if}) puede repetirse, y \texttt{else} es opcional.
+  \item \texttt{for x in secuencia:} recorre los elementos de cualquier secuencia
+        (una lista, un texto, un \texttt{range}) en su orden y, en general, de
+        cualquier colección que se pueda recorrer (\emph{iterable}), como un
+        \texttt{set} o un \texttt{dict}. Para repetir $n$ veces se
+        usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
+  \item \texttt{while condición:} repite mientras la condición sea verdadera. Si nada
+        dentro del bloque la vuelve falsa en algún momento (ni lo corta un
+        \texttt{break} o un \texttt{return}), el ciclo (\emph{loop}) no termina.
+\end{itemize}
+
+\lstinputlisting[language=Python, caption={Sintaxis básica: \texttt{if}, \texttt{for}, \texttt{while} y \texttt{\_\_main\_\_}}]{code/python/sintaxis.py}
+
 \section{Tipos de Datos}
-% Agrega aquí tus notas sobre tipos de datos en Python
+En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
+primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
+sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
+(\emph{tipado fuerte}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
+\texttt{isinstance(x, int)}; la segunda también acepta subclases.
+
+\subsection{Tipos simples}
+\begin{itemize}
+  \item \texttt{int}: enteros de \emph{precisión arbitraria}. No se desbordan:
+        \texttt{2**100} da el número exacto, con sus 31 cifras.
+  \item \texttt{float}: números en coma flotante de doble precisión (IEEE~754, 64
+        bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
+        es \texttt{False}. Para compararlos se usa una tolerancia, como
+        \texttt{math.isclose}. Su tolerancia es relativa al tamaño de los números (por
+        omisión, \texttt{rel\_tol=1e-9}), así que contra 0 solo acepta un 0 exacto: \texttt{0.1 + 0.2 - 0.3} da unos $5{,}6 \times 10^{-17}$, y aun así
+        \texttt{math.isclose(0.1 + 0.2 - 0.3, 0)} es \texttt{False}. Para eso hay que
+        darle también una tolerancia absoluta, \texttt{abs\_tol}.
+  \item \texttt{bool}: \texttt{True} y \texttt{False}. Es una subclase de \texttt{int}:
+        \texttt{True + True} vale 2.
+  \item \texttt{str}: texto, una secuencia inmutable de caracteres Unicode.
+  \item \texttt{None}: el valor que significa «nada», único de su tipo
+        (\texttt{NoneType}). Es lo que devuelve una función sin \texttt{return}.
+\end{itemize}
+
+\subsection{Colecciones}
+\begin{table}[htbp]
+  \centering
+  \caption{Las colecciones de Python}
+  \label{tab:colecciones}
+  \begin{tabular}{llll}
+    \hline
+    Tipo & Ejemplo & ¿Se puede cambiar? & Orden \\
+    \hline
+    \texttt{list} & \texttt{[1, 2, 2]} & Sí & El de los elementos \\
+    \texttt{tuple} & \texttt{(1, 2, 2)} & No & El de los elementos \\
+    \texttt{dict} & \texttt{\{\textquotedbl{}a\textquotedbl{}: 1\}} & Sí & El de inserción de las claves \\
+    \texttt{set} & \texttt{\{1, 2\}} & Sí & Sin orden; no repite \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
+\emph{hashables}: en la práctica, inmutables (números, textos, tuplas de inmutables).
+Una lista no puede ser clave.
+
+\subsection{Mutables e inmutables}
+Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre
+para el \emph{mismo} objeto. Con un inmutable (\texttt{int}, \texttt{str},
+\texttt{tuple}) da igual, porque nadie lo puede cambiar (ojo: una tupla no cambia,
+pero si guarda una lista, esa lista sí puede cambiar). Con un mutable
+(\texttt{list}, \texttt{dict}, \texttt{set}), un cambio hecho por un nombre se ve por el
+otro, y lo mismo pasa con la lista que una función recibe como argumento. Para no
+sorprender a quien llama, una función puede devolver una colección nueva en vez de
+modificar la que recibe.
+
+\lstinputlisting[language=Python, caption={Tipos de datos: comparar \texttt{float}, copiar o modificar listas, quitar repetidos}]{code/python/tipos.py}

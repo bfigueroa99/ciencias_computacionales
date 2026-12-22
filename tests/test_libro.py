@@ -1,0 +1,442 @@
+"""Chequeos estáticos del libro LaTeX que corren sin TeX instalado.
+
+No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
+archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
+etiquetas repetidas y código de ejemplo que el libro ya no muestra.
+
+Correr desde la raíz del repo:  python3 -m pytest
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+LIBRO = Path(__file__).resolve().parent.parent / "book"
+TEX = sorted(LIBRO.rglob("*.tex"))
+CODIGO = LIBRO / "code"
+
+# Entornos cuyo contenido es literal: dentro no se cuentan llaves ni entornos.
+LITERALES = ("lstlisting", "verbatim", "minted")
+
+
+def sin_comentarios(linea):
+    # Un % sin barra invertida antes inicia un comentario.
+    return re.split(r"(?<!\\)%", linea, maxsplit=1)[0]
+
+
+def lineas_de_codigo_tex(ruta):
+    """Líneas de un .tex sin comentarios ni el interior de entornos literales."""
+    dentro = None
+    for numero, linea in enumerate(ruta.read_text(encoding="utf-8").splitlines(), 1):
+        if dentro:
+            if re.search(r"\\end\{" + dentro + r"\}", linea):
+                dentro = None
+                yield numero, linea[linea.index("\\end{") :]
+            continue
+        linea = sin_comentarios(linea)
+        abre = re.search(r"\\begin\{(" + "|".join(LITERALES) + r")\}", linea)
+        if abre and not re.search(r"\\end\{" + abre.group(1) + r"\}", linea):
+            dentro = abre.group(1)
+            yield numero, linea[: abre.end()]
+            continue
+        yield numero, linea
+
+
+def comandos(nombre):
+    """(archivo, línea, argumento) de cada \\nombre{...} o \\nombre[...]{...} del libro."""
+    patron = re.compile(r"\\" + re.escape(nombre) + r"(?:\[[^\]]*\])?\{([^}]*)\}")
+    for ruta in TEX:
+        for numero, linea in lineas_de_codigo_tex(ruta):
+            for m in patron.finditer(linea):
+                yield ruta, numero, m.group(1)
+
+
+def test_hay_archivos_tex():
+    assert (LIBRO / "main.tex").is_file()
+    assert len(TEX) > 1
+
+
+@pytest.mark.parametrize("comando", ["input", "include"])
+def test_input_e_include_apuntan_a_archivos_existentes(comando):
+    faltan = []
+    for ruta, numero, destino in comandos(comando):
+        archivo = LIBRO / destino
+        if archivo.suffix != ".tex":
+            archivo = archivo.with_name(archivo.name + ".tex")
+        if not archivo.is_file():
+            faltan.append(f"{ruta.relative_to(LIBRO)}:{numero} -> {destino}")
+    assert not faltan, "No existen: " + ", ".join(faltan)
+
+
+def test_lstinputlisting_apunta_a_archivos_existentes():
+    faltan = [
+        f"{ruta.relative_to(LIBRO)}:{numero} -> {destino}"
+        for ruta, numero, destino in comandos("lstinputlisting")
+        if not (LIBRO / destino).is_file()
+    ]
+    assert not faltan, "No existen: " + ", ".join(faltan)
+
+
+def test_todo_ejemplo_de_codigo_aparece_en_el_libro():
+    """Cada archivo de ejemplo (no de prueba) en book/code se muestra con \\lstinputlisting."""
+    mostrados = {(LIBRO / destino).resolve() for _, _, destino in comandos("lstinputlisting")}
+    ejemplos = [
+        p
+        for p in CODIGO.rglob("*")
+        if p.is_file()
+        and p.suffix in {".py", ".js", ".mjs"}
+        and not p.name.startswith("test_")
+        and ".test." not in p.name
+        and "__pycache__" not in p.parts
+    ]
+    huerfanos = [str(p.relative_to(LIBRO)) for p in ejemplos if p.resolve() not in mostrados]
+    assert not huerfanos, "Ejemplos que el libro no muestra: " + ", ".join(huerfanos)
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda p: str(p.relative_to(LIBRO)))
+def test_entornos_begin_end_balanceados(ruta):
+    pila = []
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        for m in re.finditer(r"\\(begin|end)\{([^}]*)\}", linea):
+            tipo, entorno = m.groups()
+            if tipo == "begin":
+                pila.append((entorno, numero))
+            else:
+                assert pila, f"línea {numero}: \\end{{{entorno}}} sin \\begin"
+                abierto, linea_abierto = pila.pop()
+                assert abierto == entorno, (
+                    f"línea {numero}: \\end{{{entorno}}} cierra \\begin{{{abierto}}} "
+                    f"de la línea {linea_abierto}"
+                )
+    assert not pila, f"entornos sin cerrar: {pila}"
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda p: str(p.relative_to(LIBRO)))
+def test_llaves_balanceadas(ruta):
+    nivel = 0
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        linea = linea.replace("\\\\", "").replace("\\{", "").replace("\\}", "")
+        for caracter in linea:
+            if caracter == "{":
+                nivel += 1
+            elif caracter == "}":
+                nivel -= 1
+                assert nivel >= 0, f"línea {numero}: '}}' de más"
+    assert nivel == 0, f"quedan {nivel} llaves sin cerrar"
+
+
+def test_etiquetas_no_repetidas():
+    vistas = {}
+    repetidas = []
+    for ruta, numero, etiqueta in comandos("label"):
+        lugar = f"{ruta.relative_to(LIBRO)}:{numero}"
+        if etiqueta in vistas:
+            repetidas.append(f"{etiqueta} ({vistas[etiqueta]} y {lugar})")
+        vistas.setdefault(etiqueta, lugar)
+    assert not repetidas, "Etiquetas repetidas: " + ", ".join(repetidas)
+
+
+# ------------------------------------------------------------ contraste del código
+
+def _colores_rgb():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    return {
+        nombre: tuple(int(x) for x in valores.split(","))
+        for nombre, valores in re.findall(r"\\definecolor\{(\w+)\}\{RGB\}\{([\d,\s]+)\}", texto)
+    }
+
+
+def _luminancia(rgb):
+    def canal(c):
+        c = c / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (canal(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contraste(a, b):
+    """Razón de contraste de WCAG 2.x entre dos colores RGB (de 1 a 21)."""
+    claro, oscuro = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+def test_contraste_conocido():
+    assert round(contraste((0, 0, 0), (255, 255, 255)), 2) == 21.0
+    assert round(contraste((80, 161, 79), (245, 245, 245)), 2) == 2.94  # el verde del hallazgo CIE-3
+
+
+@pytest.mark.parametrize("color", ["codeComment", "codeKeyword", "codeString", "codeNumber", "secondaryColor"])
+def test_el_texto_del_codigo_se_lee_sobre_su_fondo(color):
+    # WCAG 1.4.3: texto normal con al menos 4,5:1 contra su fondo (hallazgo CIE-3, issue #7).
+    colores = _colores_rgb()
+    razon = contraste(colores[color], colores["codeBackground"])
+    assert razon >= 4.5, f"{color} {colores[color]} da {razon:.2f}:1 sobre codeBackground"
+
+
+# ------------------------------------------------------------ cómo abre el PDF
+
+def _hypersetup():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    m = re.search(r"\\hypersetup\{(.*?)\n\s*\}", texto, re.S)
+    assert m, "el preámbulo no trae \\hypersetup"
+    return "\n".join(sin_comentarios(l) for l in m.group(1).splitlines())
+
+
+def test_el_pdf_no_abre_a_pantalla_completa_y_muestra_los_marcadores():
+    # Hallazgo CIE-4 (issue #8): FullScreen desorienta; el índice lateral ayuda a navegar.
+    opciones = _hypersetup()
+    assert "FullScreen" not in opciones
+    assert re.search(r"pdfpagemode\s*=\s*UseOutlines", opciones)
+
+
+def test_el_pdf_declara_su_idioma():
+    # Un lector de pantalla necesita el idioma para pronunciar bien (CIE-4).
+    assert re.search(r"pdflang\s*=\s*\{?es", _hypersetup())
+
+
+# ------------------------------------------------- índices de tablas y figuras
+
+_LISTAS = {"listoftables": "table", "listoffigures": "figure"}
+
+
+def _flotantes_con_titulo(entorno):
+    """Cuántos entornos `entorno` (o `entorno*`) del libro traen \\caption."""
+    total = 0
+    for ruta in TEX:
+        texto = "\n".join(l for _, l in lineas_de_codigo_tex(ruta))
+        patron = r"\\begin\{" + entorno + r"\*?\}(.*?)\\end\{" + entorno + r"\*?\}"
+        total += sum(1 for m in re.finditer(patron, texto, re.S) if re.search(r"\\caption\s*[\[{]", m.group(1)))
+    return total
+
+
+@pytest.mark.parametrize("lista", sorted(_LISTAS))
+def test_un_indice_de_tablas_o_figuras_solo_si_hay_que_listar(lista):
+    # Hallazgo CIE-5 (issue #9): un índice sin entradas es una página vacía con título.
+    pedidas = [n for r in TEX for n, l in lineas_de_codigo_tex(r) if re.search(r"\\" + lista + r"\b", l)]
+    if pedidas:
+        assert _flotantes_con_titulo(_LISTAS[lista]) > 0, f"\\{lista} imprime un índice vacío"
+
+
+def test_los_indices_compilados_no_se_versionan():
+    # CIE-5: main.lof y main.lot son auxiliares de la compilación, como el PDF.
+    ignorados = (LIBRO / ".gitignore").read_text(encoding="utf-8").split()
+    assert "*.lof" in ignorados and "*.lot" in ignorados
+
+
+# Portada (hallazgo CIE-6, issue #10): un título, un subtítulo y el autor.
+PORTADA = LIBRO / "structure" / "titlepage.tex"
+
+
+def _texto_portada():
+    return "\n".join(l for _, l in lineas_de_codigo_tex(PORTADA))
+
+
+def test_la_portada_no_repite_el_titulo():
+    assert _texto_portada().count("Ciencias de la Computación") == 1
+
+
+def test_la_portada_no_repite_notas_de_estudio_y_guia():
+    texto = _texto_portada().lower()
+    assert not ("notas de estudio" in texto and "guía de estudio" in texto)
+
+
+def test_el_interlineado_de_la_portada_no_aprieta_el_titulo():
+    # \fontsize{tamaño}{interlineado}: el interlineado no aprieta y, por tamaño, es uno solo.
+    medidas = re.findall(r"\\fontsize\{([\d.]+)\}\{([\d.]+)\}", _texto_portada())
+    assert medidas
+    for tamano, interlineado in medidas:
+        assert float(interlineado) >= 1.2 * float(tamano), (tamano, interlineado)
+    por_tamano = {}
+    for tamano, interlineado in medidas:
+        por_tamano.setdefault(tamano, set()).add(interlineado)
+    assert all(len(v) == 1 for v in por_tamano.values()), por_tamano
+
+
+# Diseño de página: geometry sin medidas que se pisen y con lugar para el encabezado.
+PREAMBULO = LIBRO / "structure" / "preamble.tex"
+PT = {"pt": 1, "bp": 72.27 / 72, "mm": 72.27 / 25.4, "cm": 72.27 / 2.54, "in": 72.27}
+
+
+def _opciones_geometry():
+    texto = "\n".join(l for _, l in lineas_de_codigo_tex(PREAMBULO))
+    crudas = re.findall(r"\\usepackage\[((?:[^\[\]]|\{[^{}]*\})*)\]\{geometry\}", texto)
+    crudas += re.findall(r"\\geometry\s*\{((?:[^{}]|\{[^{}]*\})*)\}", texto)
+    assert crudas, "geometry no tiene opciones"
+    opciones = {}
+    for parte in re.split(r",(?![^{]*\})", ",".join(crudas)):
+        if "=" in parte:
+            clave, valor = parte.split("=", 1)
+            opciones[clave.strip()] = valor.strip()
+    return opciones
+
+
+def _ambos_lados(opciones, lado_a, lado_b, ejes):
+    if ({"margin"} | ejes) & opciones.keys():
+        return True
+    return bool({lado_a, f"{lado_a[0]}margin"} & opciones.keys()) and bool(
+        {lado_b, f"{lado_b[0]}margin"} & opciones.keys()
+    )
+
+
+def test_geometry_no_sobreespecifica_la_pagina():
+    # Con los dos márgenes de un eje fijados, el ancho (o alto) sobra y geometry lo ignora con un aviso.
+    o = _opciones_geometry()
+    if _ambos_lados(o, "left", "right", {"hmargin"}):
+        assert not {"total", "body", "text", "width", "textwidth", "hscale"} & o.keys()
+    if _ambos_lados(o, "top", "bottom", {"vmargin"}):
+        assert not {"total", "body", "text", "height", "textheight", "vscale"} & o.keys()
+
+
+def test_el_encabezado_tiene_su_alto():
+    # fancyhdr pide al menos 15,35pt con letra de 12pt; con 12pt (por omisión) avisa en cada página.
+    alto = _opciones_geometry().get("headheight", "")
+    medida = re.fullmatch(r"([\d.]+)\s*(pt|bp|mm|cm|in)", alto)
+    assert medida and float(medida.group(1)) * PT[medida.group(2)] >= 15.4, alto
+
+
+# ------------------------------------------------- líneas de código partidas
+
+def _estilo_del_codigo():
+    texto = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    m = re.search(r"\\lstdefinestyle\{beautifulStyle\}\{(.*?)\n\}", texto, re.S)
+    assert m, "el preámbulo no trae el estilo beautifulStyle"
+    return "\n".join(sin_comentarios(l) for l in m.group(1).splitlines())
+
+
+def test_una_linea_de_codigo_partida_se_marca():
+    # Con breaklines, una línea larga sigue en la siguiente sin aviso: en Python, donde la
+    # sangría es sintaxis, parece otra línea mal sangrada. postbreak la marca con una flecha.
+    estilo = _estilo_del_codigo()
+    assert re.search(r"breaklines\s*=\s*true", estilo)
+    m = re.search(r"postbreak\s*=\s*(.+)", estilo)
+    assert m, "breaklines sin postbreak: la continuación no se distingue"
+    assert "hookrightarrow" in m.group(1)
+
+
+# Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de
+# \texttt salen como comillas y en el texto rompen la compilación (Loop 23:
+# «\begin{document} ended by \end{quoting}»). Un {} en medio no alcanza, y el
+# atajo también corre en las opciones de un listado y en matemáticas.
+_DOBLES_ANGULOS = re.compile(r"<\s*(?:\{\})?\s*<|>\s*(?:\{\})?\s*>")
+# Lo que se escribe tal cual: ahí >> no es atajo de babel.
+_TAL_CUAL = re.compile(
+    r"\\(?:verb|lstinline)\*?([^\w\s{]).*?\1|\\(?:path|url)\{[^}]*\}"
+)
+_OPCIONES = re.compile(r"\[[^\]]*\]")
+
+
+def _texto_revisable(ruta):
+    """(línea, texto) fuera de lo literal, con las opciones de cada listado."""
+    crudas = ruta.read_text(encoding="utf-8").splitlines()
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        abre = re.search(r"\\begin\{(?:" + "|".join(LITERALES) + r")\}$", linea)
+        if abre:
+            cruda = sin_comentarios(crudas[numero - 1])
+            resto = cruda[cruda.index(abre.group(0)) + len(abre.group(0)) :]
+            opciones = _OPCIONES.match(resto)
+            linea += opciones.group(0) if opciones else ""
+        yield numero, _TAL_CUAL.sub("", linea)
+
+
+def dobles_angulos(lineas):
+    """Líneas con << o >>, también partidos entre una línea y la siguiente."""
+    malas = []
+    anterior = None
+    for numero, texto in lineas:
+        if _DOBLES_ANGULOS.search(texto):
+            malas.append((numero, texto.strip()))
+        elif anterior is not None and _DOBLES_ANGULOS.search(
+            anterior[1].rstrip()[-1:] + texto.lstrip()[:1]
+        ):
+            malas.append((anterior[0], anterior[1].strip() + " / " + texto.strip()))
+        if texto.strip():
+            anterior = (numero, texto)
+    return malas
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda r: r.name)
+def test_sin_dobles_angulos_fuera_de_los_listados(ruta):
+    malas = [f"{ruta.name}:{n}: {t}" for n, t in dobles_angulos(_texto_revisable(ruta))]
+    assert not malas, (
+        "<< o >> fuera de un listado: babel los vuelve comillas « ». En el texto "
+        "usa \\textgreater{}\\textgreater{} (o \\textless), en matemáticas \\gg o "
+        "\\ll, para código \\lstinline|a >> b|, o escribe « » directo:\n"
+        + "\n".join(malas)
+    )
+
+
+@pytest.mark.parametrize(
+    "lineas, mala",
+    [
+        ([r"(\texttt{mascara >> i \& 1})"], True),
+        ([r"\texttt{x << 2}"], True),
+        ([r"\texttt{x >{}> 2}"], True),
+        ([r"$x >> y$"], True),
+        ([r"\texttt{a >", r"> b}"], True),
+        ([r"\texttt{mascara \textgreater{}\textgreater{} i}"], False),
+        ([r"si $a > b$ y $b > c$"], False),
+        ([r"«entre comillas»"], False),
+        ([r"\verb|a >> b| y \lstinline|x << 1|"], False),
+        ([r"\path{a>>b}"], False),
+        ([r"si $a >", r"b$"], False),
+    ],
+)
+def test_la_guarda_de_dobles_angulos(lineas, mala):
+    numeradas = [(n, _TAL_CUAL.sub("", t)) for n, t in enumerate(lineas, 1)]
+    assert bool(dobles_angulos(numeradas)) == mala
+
+
+def test_la_guarda_lee_las_opciones_de_un_listado(tmp_path):
+    ruta = tmp_path / "c.tex"
+    ruta.write_text(
+        "\\begin{lstlisting}[caption={a >> b}]\nx >> 1\n\\end{lstlisting}\n",
+        encoding="utf-8",
+    )
+    assert [n for n, _ in dobles_angulos(_texto_revisable(ruta))] == [1]
+
+
+# ------------------------------------------------------- índice de listados
+
+MAIN = LIBRO / "main.tex"
+
+
+def _listados_con_titulo():
+    """Listados del libro que llevan caption (y entran al índice de listados)."""
+    # Se lee el texto crudo: lineas_de_codigo_tex corta las opciones de un
+    # \begin{lstlisting}[...], y ahí va el caption de los listados en línea.
+    total = 0
+    for ruta in TEX:
+        for linea in map(sin_comentarios, ruta.read_text(encoding="utf-8").splitlines()):
+            m = re.search(r"\\(?:lstinputlisting|begin\{lstlisting\})\s*\[([^\]]*)\]", linea)
+            if m and re.search(r"(?<!\w)caption\s*=", m.group(1)):
+                total += 1
+    return total
+
+
+def test_el_libro_trae_un_indice_de_listados():
+    # Cada listado lleva número y título («Listado 2.1»); el índice los hace hallables.
+    pedido = [l for _, l in lineas_de_codigo_tex(MAIN) if "\\lstlistoflistings" in l]
+    assert pedido, "falta \\lstlistoflistings en main.tex"
+    def contar(patron):
+        return sum(len(re.findall(patron, r.read_text(encoding="utf-8"))) for r in TEX)
+
+    en_linea = contar(r"\\begin\{lstlisting\}\s*\[[^\]]*caption")
+    de_archivo = contar(r"\\lstinputlisting\s*\[[^\]]*caption")
+    assert en_linea >= 1 and de_archivo >= 1
+    assert _listados_con_titulo() == en_linea + de_archivo
+
+
+def test_el_indice_de_listados_se_titula_en_espanol():
+    # Sin esto, listings lo titula «Listings».
+    texto = PREAMBULO.read_text(encoding="utf-8")
+    assert re.search(r"\\renewcommand\{\\lstlistlistingname\}\{Índice de listados\}", texto)
+
+
+def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
+    # «2.10.» con los 2,3em de listings toca el título (Loop 30, visto en el PDF).
+    m = re.search(
+        r"\\renewcommand\*?\{\\l@lstlisting\}\{\\@dottedtocline\{1\}\{[\d.]+em\}\{([\d.]+)em\}\}",
+        PREAMBULO.read_text(encoding="utf-8"),
+    )
+    assert m and float(m.group(1)) >= 2.8

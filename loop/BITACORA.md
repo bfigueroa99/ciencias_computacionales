@@ -1,0 +1,348 @@
+# Bitácora del loop de ciencias_computacionales
+
+Una entrada por iteración, al final, sin reescribir las de antes. Se lee por la cola (`tail -n 60`), nunca entera.
+Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.md §6.
+
+## Loop 1 · PEDIDO · 2026-12-21
+- Qué: rescatada a `dev` la rama `claude/loop5-2026-12-11`: ordenamiento (burbuja, inserción, mezcla), pila y cola con código probado, mapa `literate` para tildes en listings, README de `book/` y `tests/test_libro.py`. La bitácora vieja queda en `loop/BITACORA-PREVIA.md`.
+- Por qué: el dueño respondió en #3 (punto 5) que se rescaten las dos ramas anteriores a `dev`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (69 pruebas, base 69); `latexmk -pdf main.tex` con TeX Live instalado en la sesión → 15 páginas, sin errores ni cajas desbordadas tras la revisión.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (dos hallazgos menores corregidos: ruta que desbordaba el margen y `undefined` entre las palabras reservadas de JavaScript)
+- Issues: Refs #3
+- PR: #11
+- Siguiente: rescatar la rama del PR #2 (`dot/ejemplos-ejecutados-20261211-1238`) y compilar el PDF en la puerta (#3, punto 3).
+
+## Loop 2 · PEDIDO · 2026-12-21
+- Qué: rescatada a `dev` la rama del PR #2: «Manipulación del DOM» en JavaScript con un ejemplo, el rótulo «CAPÍTULO» con tilde, «Listado» en vez de «Listing» y los paquetes de TeX Live en el README. Donde chocaba con `dev`, quedó la versión de `dev` (más completa y probada).
+- Por qué: el dueño pidió en #3 (punto 5) rescatar a `dev` las dos ramas y hacer entrar el PR #2 por el loop.
+- Verificación: `python3 loop/loop.py puerta` → VERDE (69 pruebas); `latexmk -pdf -halt-on-error main.tex` → 15 páginas, sin errores, sin cajas desbordadas y sin fuentes Type 3 (`pdffonts`).
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (dos hallazgos corregidos: rótulo en fuente de mapa de bits y `defer` mal explicado)
+- Issues: Refs #3
+- PR: #12
+- Siguiente: compilar el PDF en la puerta (#3, punto 3), quitar las marcas «provisional» de LOOP.md y cerrar #3.
+
+## Loop 3 · PEDIDO · 2026-12-21
+- Qué: la puerta suma el paso `pdf`, que compila `book/main.tex` con `latexmk` en un directorio aparte (rojo con error de LaTeX o referencias sin definir; sin TeX no aprueba), y `entorno --instalar` instala TeX Live con `apt-get`. LOOP.md deja de marcar como provisionales las decisiones que el dueño confirmó.
+- Por qué: el dueño pidió en #3 (punto 3) que el loop instale TeX y compile el PDF en la puerta.
+- Verificación: pruebas `Pdf` vistas fallar antes del código (AttributeError) y en verde después; la de tiempo agotado falla con el `sh` viejo (el hijo sigue vivo). `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (15 páginas)`, 44 pruebas del loop.
+- Rinde: loop
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (seis hallazgos: pdflatex vivo tras el tiempo agotado, referencias sueltas en verde, dpkg cortado, apt-get update ignorado, pruebas que no miraban la orden, frase vieja en LOOP.md; todos corregidos)
+- Issues: Refs #3
+- PR: #13
+- Siguiente: cerrar #3 con un comentario que resuma lo hecho; luego los hallazgos de UX #5 a #10.
+
+## Loop 4 · PEDIDO · 2026-12-21
+- Qué: la sección «Tipos de Datos» de Python (antes un comentario vacío) explica tipado dinámico y fuerte, los tipos simples, una tabla de colecciones y mutables frente a inmutables, con `book/code/python/tipos.py` y su prueba.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): secciones con solo comentarios.
+- Verificación: `test_tipos.py` visto fallar (ModuleNotFoundError) y luego 7 pruebas en verde; `python3 loop/loop.py puerta` → VERDE con 76 pruebas (base 76) y `pdf: el PDF compila (17 páginas)`; texto releído con `pdftotext`.
+- Rinde: producto
+- Skills: teach, test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (cinco hallazgos corregidos: «el tipo no se convierte solo» era falso para números, tuplas que guardan listas, `abs_tol` cerca de 0, una expresión cortada entre líneas y docstrings que se partían en el listado)
+- Issues: Refs #5
+- PR: #14
+- Siguiente: #5 sigue con la introducción (dos líneas) y «Conceptos Básicos» (una línea).
+
+## Loop 5 · PEDIDO · 2026-12-21
+- Qué: «Conceptos Básicos» pasa de una línea a una explicación: algoritmo y estructura de datos, costo y notación O con su definición, tabla de órdenes de crecimiento y búsqueda lineal frente a binaria con `book/code/python/busqueda.py` y su prueba.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): sección de una sola línea.
+- Verificación: `test_busqueda.py` visto fallar (ModuleNotFoundError) y luego en verde; `python3 loop/loop.py puerta` → VERDE con 82 pruebas (base 82) y `pdf: el PDF compila (20 páginas)`.
+- Rinde: producto
+- Skills: teach, test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores técnicos; tres menores corregidos: repetidos sin probar, la cota probada solo para un n, y la frase de cierre)
+- Issues: Refs #5
+- PR: #15
+- Siguiente: #5 sigue con la introducción del libro (dos líneas).
+
+## Loop 6 · PEDIDO · 2026-12-21
+- Qué: la introducción (dos líneas del dueño, conservadas) suma cómo está organizado el libro, cómo leer los ejemplos y sus convenciones.
+- Por qué: hallazgo CIE-1 del estudio de UX (#5): la introducción eran dos líneas.
+- Verificación: `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`; texto releído con `pdftotext`.
+- Rinde: producto
+- Skills: teach, verification-before-completion, revision-adversaria
+- Revisión: subagente (cuatro promesas que el libro no cumplía, corregidas: los ejemplos de JavaScript no tienen prueba, Python no es el lenguaje de todo el libro, la convención de términos en español no se cumple en todo, y el Hola Mundo sale como listado)
+- Issues: Refs #5
+- PR: #16
+- Siguiente: CORRECCION: traducir los términos que quedan en inglés (DOM, bytecode, hashables, JIT); sacar el ejemplo de JavaScript a `book/code/javascript/` si hay `node`.
+
+## Loop 7 · PEDIDO · 2026-12-21
+- Qué: el capítulo «Algoritmos y Estructuras de Datos» pasa de `cs_concepts.tex` a `book/chapters/algoritmos.tex`; sin cambios de partes, capítulos ni orden.
+- Por qué: último punto del hallazgo CIE-1 (#5): el archivo tenía un nombre distinto al de su capítulo.
+- Verificación: `git grep cs_concepts` sin resultados; `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (sin hallazgos)
+- Issues: Refs #5
+- PR: #17
+- Siguiente: cerrar #5; siguen los hallazgos de UX #6 a #10.
+
+## Loop 8 · PEDIDO · 2026-12-21
+- Qué: README.md nuevo en la raíz (qué es el libro, cómo compilarlo y probarlo, cómo crece) y la lista de paquetes de LaTeX del preámbulo en `book/README.md`.
+- Por qué: hallazgo CIE-2 (#6): el repo no explicaba cómo compilar ni qué paquetes hacen falta.
+- Verificación: `python3 -m pytest` desde la raíz → 126 passed; la lista coincide con los `\usepackage` del preámbulo; `python3 loop/loop.py puerta` → VERDE, `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (dos menores corregidos: no todo el código del libro tiene prueba, y pytest corre tres grupos y no dos)
+- Issues: Refs #6
+- PR: #18
+- Siguiente: publicar el PDF en Releases es del dueño (tag sobre `main`): preguntado en #6 con `loop:necesita-humano`.
+
+## Loop 9 · PEDIDO · 2026-12-21
+- Qué: comentarios del código en verde oscuro (5,8:1), cadenas en rojo oscuro (7,2:1) y números en ocre (5,8:1) sobre el fondo de los listados; guarda en `tests/test_libro.py` que exige 4,5:1 a cada color de texto del código.
+- Por qué: hallazgo CIE-3 (#7): el verde de comentarios y cadenas daba 2,94:1, bajo WCAG 1.4.3.
+- Verificación: la guarda vista en rojo con los colores viejos (2,94 y 4,46) y en verde después; `python3 loop/loop.py puerta` → VERDE con 88 pruebas (base 88) y `pdf: el PDF compila (21 páginas)`; PDF renderizado con `pdftoppm`: hay colores nuevos y ningún píxel del verde viejo.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores; observó que `codeNumber` no lo usa ningún estilo, ya dicho en el PR)
+- Issues: Refs #7
+- PR: #19
+- Siguiente: #8 (el PDF abre a pantalla completa) y #9 (índices de tablas y figuras vacíos).
+
+## Loop 10 · PEDIDO · 2026-12-21
+- Qué: el PDF deja de abrir a pantalla completa: abre con el panel de marcadores (numerados) a la vista, declara su idioma (`es-CL`) y su título es el del libro; dos pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: hallazgo CIE-4 (#8): `pdfpagemode=FullScreen` desorienta y el PDF no declaraba idioma.
+- Verificación: las dos pruebas vistas fallar antes del cambio; PDF leído con `pypdf`: `/PageMode /UseOutlines`, `/Lang (es-CL)`, marcadores «1 Introducción», «I Conceptos de Ciencias de la Computación»; `python3 loop/loop.py puerta` → VERDE con 90 pruebas (base 90) y `pdf: el PDF compila (21 páginas)`.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin errores; una menor aplicada: la prueba acepta la llave final sangrada)
+- Issues: Refs #8
+- PR: #20
+- Siguiente: #9 (índices de tablas y figuras vacíos: el de figuras sigue vacío) y #10; etiquetar el PDF (tagpdf) queda pendiente de #8.
+
+## Loop 11 · PEDIDO · 2026-12-21
+- Qué: el PDF ya no imprime el «Índice de figuras» vacío (el libro no tiene figuras); el de tablas se queda (lista cuatro). Guarda en `tests/test_libro.py`: un índice de tablas o figuras solo si hay un flotante de ese tipo con `\caption`, y `*.lof`/`*.lot` siguen ignorados.
+- Por qué: hallazgo CIE-5 (#9): dos índices vacíos tras el índice. `main.lof` y `main.lot` ya no estaban versionados.
+- Verificación: la guarda vista en rojo con `\listoffigures`; `python3 -m pytest -q tests/test_libro.py` → 31 passed; `pdftotext` del PDF: 0 «Índice de figuras», sigue «Índice de tablas»; `python3 loop/loop.py puerta` → VERDE con 93 pruebas (base 93) y `pdf: el PDF compila (20 páginas)` (antes 21).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: `\caption*`, `\captionsetup` y `\captionof` ya no cuentan como entrada; queda que `longtable` no se ve, hoy sin uso)
+- Issues: Refs #9
+- PR: #22
+- Siguiente: cerrar #9; sigue #10. Turno de la rotación como relevo de chatgpt-glock.
+
+## Loop 12 · PEDIDO · 2026-12-22
+- Qué: la portada queda con un título («Ciencias de la Computación y Programación», dos líneas con interlineado 35/42), un subtítulo («Notas de estudio personales y referencia técnica») y el autor con la fecha; tres pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: hallazgo CIE-6 (#10): la portada repetía «Ciencias de la Computación», decía dos veces casi lo mismo y la segunda línea del título usaba `\fontsize{35}{30}`.
+- Verificación: las tres pruebas vistas en rojo con la portada de `origin/dev` y en verde después (`python3 -m pytest -q tests/test_libro.py` → 34 passed); `python3 loop/loop.py puerta` → VERDE con 96 pruebas (base 96) y `pdf: el PDF compila (20 páginas)`; página 1 renderizada con `pdftoppm` y leída con `pdftotext`.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: la prueba de «guía de estudio» sin el artículo y el interlineado único por tamaño; anotado: el título quedó unos 2 cm más arriba)
+- Issues: Refs #10
+- PR: #23
+- Siguiente: cerrar #10 (su única casilla, CIE-6). #6 espera al dueño (`loop:necesita-humano`).
+
+## Loop 13 · CONTENIDO · 2026-12-22
+- Qué: «Introducción a JavaScript» pasa de una línea a una explicación: funciones de primera clase, el lenguaje (ECMAScript) y su entorno (navegador o Node.js), la coerción de tipos comparada con Python y el bucle de eventos con un fragmento de tres líneas y su costo; la sección del DOM gana `\label{sec:dom}`.
+- Por qué: la sección era de una línea (directiva 1, contenido). Fuente: MDN (JavaScript, JavaScript technologies overview, Execution model).
+- Verificación: `node` (v22): `"3"+4` → `34`, `"3"*4` → `12`, el fragmento imprime `uno`, `dos`, `tres`; `python3 loop/loop.py puerta` → VERDE con 96 pruebas (base 96) y `pdf: el PDF compila (21 páginas)` (antes 20).
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (tres errores corregidos: `console.log` es del anfitrión, un hilo por programa y no por lenguaje, la función entra a la cola cuando ocurre el evento; más seis menores de precisión y términos en inglés)
+- Issues: sin pedidos
+- PR: #24
+- Siguiente: el primer párrafo, del dueño, dice «justo-a-tiempo» con guiones y «scripting» sin traducir (CORRECCION); «Sintaxis Básica» de JavaScript y de Python siguen siendo solo un Hola Mundo.
+
+## Loop 14 · EJEMPLOS · 2026-12-22
+- Qué: «Listas» explica la capacidad, el crecimiento proporcional y el costo amortizado de `append`, con `book/code/python/arreglo.py` (un arreglo que duplica su capacidad y cuenta sus copias) y siete pruebas en `test_arreglo.py`.
+- Por qué: la sección afirmaba $O(1)$ amortizado sin ejemplo ni explicación (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y la de la referencia soltada vista fallar sin su línea; `sys.getsizeof` en CPython: capacidades 1100 → 1244 → … → 2016 (≈ 1,13×); `python3 loop/loop.py puerta` → VERDE con 103 pruebas (base 103) y `pdf: el PDF compila (22 páginas)` (antes 21).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: la suma de copias con su final, la cota de CPython de unas nueve copias, prueba de la referencia soltada y comparación con índices negativos y al azar; queda el listado partido entre dos páginas)
+- Issues: sin pedidos
+- PR: #25
+
+## Loop 15 · CORRECCION · 2026-12-22
+- Qué: la primera frase de JavaScript deja de ser ambigua (la compilación JIT entre paréntesis, «en tiempo de ejecución», JS programa el comportamiento de la página) y da el inglés de sus términos; «una computadora» pasa a «un computador» en algoritmos.
+- Por qué: con la coma, «funciones de primera clase» parecía solo del caso compilado; la fuente (MDN en inglés y español, glosario JIT) pone la JIT entre paréntesis. «Computador» es el uso del resto del libro.
+- Verificación: `python3 loop/loop.py puerta` → VERDE con 103 pruebas (base 103) y `pdf: el PDF compila (22 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, ux-copy, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: «en tiempo de ejecución», «el comportamiento de las páginas», el inglés de «funciones de primera clase» movido a donde se explica)
+- Issues: sin pedidos
+- PR: #26
+
+## Loop 16 · FORMATO · 2026-12-22
+- Qué: `geometry` lleva `headheight=16pt` y deja de dar `total={170mm,257mm}`, que los cuatro márgenes ya fijaban; dos pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: la compilación daba 14 avisos: 12 de fancyhdr (`\headheight is too small (12.0pt)`, pide 15,35pt) y 2 de geometry (`Over-specification`, ignoraba `width` y `height`).
+- Verificación: `latexmk` antes y después: 14 avisos → 0, 22 páginas; el texto de las páginas 1, 5, 10, 15 y 20 idéntico con `pdftotext`, y la página 5 renderizada igual; las pruebas vistas fallar antes y con mutaciones (`width=`, `margin=` + `total`, `headheight=12pt`); `python3 loop/loop.py puerta` → VERDE con 105 pruebas (base 105) y `pdf: el PDF compila (22 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; midió la caja de texto igual en las dos versiones y el encabezado 2,49pt más arriba, dentro del papel; aplicados: sobreespecificación por eje, unidades en `headheight`, opciones leídas con llaves balanceadas)
+- Issues: sin pedidos
+- PR: #27
+
+## Loop 17 · META · 2026-12-22
+- Qué: nada; el modo cede.
+- Por qué: lo que META tiene a mano (las lecciones L-1 y L-2 superadas por el issue #3, el reposo alcanzable, el clon de una sola rama, las cajas desbordadas) ya está en el PR #21 (`claude/mejora-loop-2026-12-21`), borrador que espera al dueño; otro cambio al loop chocaría con él. No hay lección vista dos veces en `loop/LECCIONES.md`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE con 105 pruebas (base 105) y `pdf: el PDF compila (22 páginas)`; `gh api …/pulls/21/files` → toca `LOOP.md`, `loop/LECCIONES.md`, `loop/loop.py`, `loop/test_loop.py`, `loop/puerta_base.json` y la skill.
+- Rinde: nada (lo de META espera en #21)
+- Skills: ninguna
+- Revisión: propia
+- Issues: sin pedidos
+- PR: #28
+- Siguiente: que el dueño decida #21; CONTENIDO tiene «Sintaxis Básica» de Python y de JavaScript, que hoy son solo un Hola Mundo.
+
+## Loop 18 · CONTENIDO · 2026-12-22
+- Qué: «Sintaxis Básica» de Python pasa del Hola Mundo a explicar la sangría como sintaxis, la asignación, las funciones y `__name__ == "__main__"`, y una subsección «Control de flujo» (`if`/`elif`/`else`, `for`, `while`), con `book/code/python/sintaxis.py` y 18 pruebas.
+- Por qué: la sección era solo un listado (directiva 1). Fuente: documentación de Python (tutorial de control de flujo, análisis léxico, `__main__`).
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_sintaxis.py` → 18 passed; un primer intento dejó un `Overfull \hbox` de 19pt cuyo aviso en latin-1 reventó el paso `pdf` (`UnicodeDecodeError`), corregido reescribiendo la línea (0 `Overfull`); `python3 loop/loop.py puerta` → VERDE con 123 pruebas (base 123) y `pdf: el PDF compila (23 páginas)` (antes 22).
+- Rinde: producto
+- Skills: teach, source-driven-development, test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: qué es un bloque, cuándo no termina un `while`, `for` sobre iterables, términos en inglés, el docstring que se partía en el listado)
+- Issues: sin pedidos
+- PR: #29
+- Siguiente: la puerta revienta si pdflatex escribe un aviso en latin-1; el arreglo está en #21 (espera al dueño). «Sintaxis Básica» de JavaScript sigue siendo solo un Hola Mundo.
+
+## Loop 19 · EJEMPLOS · 2026-12-22
+- Qué: «Comparación» explica y muestra para qué sirve la estabilidad: ordenar por curso y nombre en dos pasadas (`book/code/python/estabilidad.py`), cuándo conviene frente a la tupla y por qué `[::-1]` no sirve; 27 pruebas en `test_estabilidad.py`.
+- Por qué: el capítulo afirmaba que la estabilidad importa al ordenar por dos criterios sin un ejemplo.
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_estabilidad.py` → 27 passed (los tres algoritmos y `sorted`, 5 semillas al azar contra la tupla, bordes, la original intacta, el resultado exacto con un orden inestable); `python3 loop/loop.py puerta` → VERDE con 150 pruebas (base 150) y `pdf: el PDF compila (23 páginas)`.
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: solo la segunda pasada debe ser estable, «puede perderse», sentidos distintos con `reverse=True`, el resultado en el texto, la lista que se partía en el listado, la prueba inestable con resultado exacto)
+- Issues: sin pedidos
+- PR: #30
+
+## Loop 20 · CORRECCION · 2026-12-22
+- Qué: `casi_iguales` acepta `abs_tol` y el texto explica con números por qué `math.isclose` contra 0 solo acepta un 0 exacto (`0.1 + 0.2 - 0.3` ≈ 5,6 × 10⁻¹⁷ y aun así `False`).
+- Por qué: el libro decía que hace falta `abs_tol` para comparar con 0, pero su ejemplo no la dejaba pasar. Fuente: documentación de `math.isclose`.
+- Verificación: la prueba nueva vista fallar antes (`TypeError` por `abs_tol`); Python 3: `0.1+0.2-0.3` → `5.551115123125783e-17`, `isclose(d, 0.0)` → `False`, con `abs_tol=1e-9` → `True`; 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 151 pruebas (base 151) y `pdf: el PDF compila (23 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: el `rel_tol` por omisión y por qué contra 0 solo vale un 0 exacto, la prueba con `rel_tol=0.5`, el docstring que nombra la tolerancia absoluta)
+- Issues: sin pedidos
+- PR: #31
+
+## Loop 21 · CONTENIDO · 2026-12-22
+- Qué: «Sintaxis Básica» de JavaScript pasa del Hola Mundo a explicar llaves, comentarios, el punto y coma y cuándo la ASI no lo pone, `const`/`let`/`var` y su alcance, las dos formas de función y `for…of` frente a `for…in`, con dos fragmentos cortos.
+- Por qué: la sección era solo un listado (directiva 1). Fuente: MDN (Grammar and types, Loops and iteration, Lexical grammar, Arrow functions).
+- Verificación: con `node` (v22): `const` reasignado → `TypeError` y `push` funciona; `let` fuera de su bloque → `undefined` con `typeof`, `var` sigue visible; `for…in` → `0 string`, `1 string`; una línea que empieza con `(` se une a la anterior (`typeof c` → `number`); 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 151 pruebas (base 151) y `pdf: el PDF compila (24 páginas)` (antes 23).
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (un error corregido: la ASI no inserta el punto y coma en todo salto de línea; más ocho menores: qué fija `const`, `var` fuera de funciones, `this` en la función flecha, `else if`, el comentario del listado)
+- Issues: sin pedidos
+- PR: #32
+- Siguiente: el código de JavaScript sigue en `lstlisting`, sin archivo ni prueba (hay `node` en la nube, pero no en `entorno --instalar`); #6 y #21 esperan al dueño.
+
+## Loop 22 · FORMATO · 2026-12-22
+- Qué: los listados marcan una línea partida con una flecha ↪ azul (`postbreak`), que `accsupp` deja fuera al copiar del PDF; una prueba en `tests/test_libro.py` lo exige.
+- Por qué: con `breaklines` la continuación salía sin marca y en Python se leía como otra línea mal sangrada. Hoy ningún listado se parte: el PDF sale igual y el cambio cuida lo que venga.
+- Verificación: la prueba vista fallar antes; un documento de prueba con una línea larga de Python: la flecha se ve en el PNG y `pdftotext` ya no copia `,→`; el libro antes y después con texto idéntico y el mismo único aviso (Underfull \vbox); `python3 loop/loop.py puerta` → VERDE con 152 pruebas (base 152) y `pdf: el PDF compila (24 páginas)`.
+- Rinde: borde
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicado: la flecha se copiaba como «,→»; quedan menores: la prueba es estática y la continuación no se alinea con la sangría de la línea)
+- Issues: sin pedidos
+- PR: #33
+- Siguiente: turno de la rotación como relevo de chatgpt-glock. #6 y #21 esperan al dueño.
+
+## Loop 23 · EJEMPLOS · 2026-12-22
+- Qué: la fila $O(2^n)$ de la tabla de órdenes gana su ejemplo: la subsección «Cuando el costo explota: todos los subconjuntos» con `book/code/python/subconjuntos.py` (los $2^n$ subconjuntos por máscara de bits y la suma exacta por fuerza bruta) y 12 pruebas en `test_subconjuntos.py`.
+- Por qué: la tabla nombraba «probar todos los subconjuntos» sin ejemplo ni explicación (tema sin ejemplo). Fuente de «NP-completo»: Wikipedia, *Subset sum problem* (Kleinberg y Tardos, p. 491).
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_subconjuntos.py` → 12 passed; `2**20` → 1048576 y `2**40` → 1099511627776; `>>` dentro de `\texttt` primero rompió la compilación (babel) y luego salió como «»» (ligadura), queda `\textgreater{}\textgreater{}` y `pdftotext` lee `>>`; 0 `Overfull`; páginas 9 y 10 renderizadas; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (25 páginas)` (antes 24).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: el resultado exacto de `suma_exacta`, que dejaba pasar la máscara al revés, el caso del conjunto completo, el bit contado desde la derecha, $2^n$ frente a $O(n \cdot 2^n)$, «por ejemplo» en el peor caso y «tiempo polinomial»)
+- Issues: sin pedidos
+- PR: #34
+- Siguiente: `>>` y `<<` en el texto (fuera de listados) se rompen con babel; una guarda en el paso `libro` lo evitaría (META o FORMATO). #6 y #21 esperan al dueño.
+
+## Loop 24 · CONTENIDO · 2026-12-22
+- Qué: «Pilas» pasa de tres líneas a una explicación: la cima y las cuatro operaciones con su costo, la pila vacía, la lista como pila (y `queue.LifoQueue`, para hilos), la revisión de paréntesis paso a paso con sus tres fallas, y la pila de llamadas con el marco y el `RecursionError`.
+- Por qué: la sección era de tres líneas (directiva 1). Fuentes: tutorial de Python §5.1.1 «Using Lists as Stacks», documentación de `queue` y de `sys.getrecursionlimit`.
+- Verificación: `parentesis_balanceados` con `([)]`, `((` y `())` → `False`; `[].pop()` → `IndexError`; `sys.getrecursionlimit()` → 1000 y una recursión sin caso base llega a 999 en Python 3.13; 0 `Overfull`; página 15 renderizada; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (26 páginas)` (antes 25).
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: «Python no trae pila» era falso por `queue.LifoQueue`, el guion bajo no impide leer, el cierre con la pila vacía, el marco y qué cuenta el límite de recursión, el costo de las operaciones)
+- Issues: sin pedidos
+- PR: #35
+- Siguiente: la nota de la tabla `tab:lineales` dice «hay que agrandar el arreglo» también para sacar del final, donde se achica (CORRECCION). «Burbuja» e «Inserción» siguen en tres líneas sin su costo.
+
+## Loop 25 · CORRECCION · 2026-12-22
+- Qué: la tabla de estructuras lineales precisa dos cosas: el asterisco de «amortizado» cubre también sacar del final («o, al sacar, achicarlo») y el acceso por índice de `deque` es $O(n)$ en el medio pero $O(1)$ en los extremos (nota †). En «Pilas», desapilar también es amortizado.
+- Por qué: la nota solo hablaba de agrandar; CPython achica la lista al sacar cuando baja de la mitad de su capacidad (`list_resize` en `Objects/listobject.c`, 3.13, llamada desde `list_pop_impl`). La documentación de `collections.deque`: «Indexed access is O(1) at both ends but slows to O(n) in the middle».
+- Verificación: página 17 renderizada: con la nota en una línea se ensanchaba la columna de la cola, en dos queda como antes; 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (26 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; confirmó las dos notas contra las fuentes; aplicado: desapilar amortizado en «Pilas»)
+- Issues: sin pedidos
+- PR: #36
+- Siguiente: la tabla no tiene «Agregar al principio» (`insert(0, x)` $O(n)$, `appendleft` $O(1)$), que el texto de Listas sí nombra; la fila «Sacar del final» de la cola muestra un `pop()` que una cola no usa.
+
+## Loop 26 · META · 2026-12-22
+- Qué: `tests/test_libro.py` suma una guarda contra `<<` y `>>` fuera de los listados (también en las opciones de un `lstlisting`, en matemáticas y partidos entre dos líneas), que deja pasar `\verb`, `\lstinline`, `\path` y `\url`; 19 pruebas.
+- Por qué: con `babel` en español son las abreviaturas de « »; en el Loop 23 `\texttt{mascara >> i}` rompió la compilación y `>{}>` salió como «»». La guarda reemplaza la nota «Siguiente» de esa entrada.
+- Verificación: con un documento mínimo, `a >> b` y `\texttt{x << 2}` no compilan o salen como comillas y `\textgreater{}\textgreater{}` sale `>>`; la guarda vista fallar con el texto del primer intento del Loop 23 (`algoritmos.tex:61`) y con un caption `{Hola >> Mundo}` en `python.tex:6`; `python3 -m pytest -q book/code tests` → 183 passed; `python3 loop/loop.py puerta` → VERDE con 183 pruebas (base 183) y `pdf: el PDF compila (26 páginas)` (el libro no cambia).
+- Rinde: loop
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: las opciones del listado no se revisaban, el `>` partido entre líneas, `\verb`/`\lstinline`/`\path`/`\url` como falsos positivos, el mensaje con `\gg` y `\lstinline`; anotados: `\\%` y un literal de una sola línea)
+- Issues: sin pedidos
+- PR: #37
+- Siguiente: no toca `loop/loop.py` ni `loop/LECCIONES.md` por el borrador #21; si #21 entra, la lección puede anotarse ahí.
+
+## Loop 27 · CONTENIDO · 2026-12-22
+- Qué: «Burbuja» pasa de tres líneas a una explicación: una traza con `[5, 1, 4, 2]`, el costo con la cuenta de comparaciones en el peor y el mejor caso, intercambios = inversiones, por qué pocas inversiones no aseguran pocas pasadas (`[2, 3, 4, 5, 1]`) y por eso la inserción suele ganar, y por qué es estable.
+- Por qué: la sección era de tres líneas (directiva 1). Fuente: Wikipedia, «Bubble sort».
+- Verificación: una traza en Python del mismo algoritmo: `[5, 1, 4, 2]` → 3 pasadas, 6 comparaciones, 4 intercambios = 4 inversiones; al revés de 5 → 10; `[2, 3, 4, 5, 1]` → 4 pasadas y 10 comparaciones, la inserción 7; intercambios = inversiones y la cota de la inserción en 500 listas al azar; 0 `Overfull`; página 11 renderizada (una lista partida entre líneas quedó en `\mbox`); `python3 loop/loop.py puerta` → VERDE con 183 pruebas (base 183) y `pdf: el PDF compila (26 páginas)`.
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (un error corregido: «con pocas inversiones termina rápido» es falso para la burbuja; más cinco menores: qué avanza en una pasada, por qué gana la inserción, qué vecinos cambia, «por ejemplo» en el peor caso, las inversiones como pares)
+- Issues: sin pedidos
+- PR: #38
+- Siguiente: «Inserción» sigue en tres líneas; su costo es $O(n + \text{inversiones})$, que ahora se puede explicar con lo de la burbuja.
+
+## Loop 28 · EJEMPLOS · 2026-12-22
+- Qué: después de la mezcla, «Contar inversiones al mezclar» con `book/code/python/inversiones.py` (la mezcla de arriba con un contador de cruzadas) y 8 pruebas en `test_inversiones.py`; la traza de `[5, 1, 4, 2]` da $1 + 1 + 2 = 4$, los cuatro intercambios de la burbuja.
+- Por qué: el Loop 27 explicó que la burbuja hace un intercambio por inversión, pero el libro no mostraba cómo contarlas sin revisar todos los pares (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y con la mutación `cruzadas += 1` (4 fallan); `python3 -m pytest -q book/code tests` → 191 passed; 0 `Overfull`; páginas 13 y 14 renderizadas (dos fragmentos que se partían quedaron en `\mbox`); `python3 loop/loop.py puerta` → VERDE con 191 pruebas (base 191) y `pdf: el PDF compila (27 páginas)` (antes 26).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; nueve mutaciones atrapadas, tres sobreviven y son equivalentes; aplicados: por qué `derecha[j]` es menor que todos los que quedan, qué hace el `<=`, que el código es la mezcla con un contador, «cuántos intercambios» en vez de «cuánto trabajo»)
+- Issues: sin pedidos
+- PR: #39
+- Siguiente: «Inserción» sigue en tres líneas; con las inversiones ya explicadas, su costo $O(n + \text{inversiones})$ cabe en una iteración CONTENIDO.
+
+## Loop 29 · CORRECCION · 2026-12-22
+- Qué: el párrafo de Timsort deja de decir solo «mezcla + inserción»: explica que es un ordenamiento por mezcla adaptativo (tramos ascendentes o descendentes, alargados hasta *minrun* con inserción binaria, mezclados de a dos vecinos), que desde Python 3.11 ordena las mezclas con la regla de Powersort, y que con una lista ordenada o estrictamente decreciente le bastan $n - 1$ comparaciones.
+- Por qué: «mezcla + inserción» quedaba incompleto y no recogía el cambio de 3.11. Fuentes: `Objects/listsort.txt` de CPython 3.13, `MAX_MINRUN` en `Objects/listobject.c` y `Misc/NEWS.d/3.11.0a1.rst`.
+- Verificación: Python 3.13, `sorted` con `__lt__` contado: 1000 elementos ordenados → 999 comparaciones, 1000 decrecientes → 999; 0 `Overfull`; página 14 renderizada; `python3 loop/loop.py puerta` → VERDE con 191 pruebas (base 191) y `pdf: el PDF compila (28 páginas)` (antes 27, por el flujo del texto).
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; confirmó cada afirmación contra las fuentes; aplicados: tramos descendentes, qué es *minrun*, qué hace la búsqueda binaria, tramos vecinos, «un ordenamiento por mezcla»; anotado: con repetidos una lista decreciente cuesta más que $n - 1$)
+- Issues: sin pedidos
+- PR: #40
+
+## Loop 30 · FORMATO · 2026-12-22
+- Qué: el libro suma un «Índice de listados» (página 5) después del de tablas, con el número ensanchado a 2,8em para que «2.10.» no toque su título; el título del listado 4.4 pone `for...of` y `for...in` en letra de código. Tres pruebas en `tests/test_libro.py`.
+- Por qué: el libro numera 18 listados y la introducción los nombra por número, pero no había dónde buscarlos. No cambia partes ni capítulos (LOOP.md §1).
+- Verificación: la hoja de las 28 páginas revisada antes (sin avisos `Overfull` ni `Underfull`); página 5 renderizada con 2,3em («2.10.Cola» pegado) y con 2,8em (separado); página 29 con el título 4.4; las pruebas del preámbulo vistas fallar con el de `origin/dev` y la del conteo con el lector viejo (12 contra 18); `python3 loop/loop.py puerta` → VERDE con 194 pruebas (base 194) y `pdf: el PDF compila (29 páginas)` (antes 28).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: la prueba contaba 12 listados y no 18, el título 4.4 sin letra de código; anotados: el índice de tablas sigue en 2,3em y las pruebas del preámbulo leen texto exacto)
+- Issues: sin pedidos
+- PR: #41
+
+## Loop 31 · CONTENIDO · 2026-12-22
+- Qué: «Inserción» pasa de tres líneas a una explicación: una traza con `[5, 1, 4, 2]`, cómo se abre el hueco, el costo $O(n + I)$ (los corrimientos son las inversiones y las comparaciones, a lo más $n - 1$ más), el mejor y el peor caso, 7 comparaciones contra las 10 de la burbuja en `[2, 3, 4, 5, 1]`, por qué es estable y por qué Timsort usa una versión suya; «Comparación» gana la etiqueta `sec:comparacion`.
+- Por qué: la sección era de tres líneas (directiva 1); el Loop 27 dejó explicadas las inversiones.
+- Verificación: una traza en Python del mismo algoritmo: `[5, 1, 4, 2]` → 6 comparaciones y 4 corrimientos; ordenada de 5 → 4; al revés → 10 y 10; `[2, 3, 4, 5, 1]` → 7; un `Overfull \hbox` de 5,7pt del primer texto, reescrito (0 avisos); página 13 renderizada; `python3 loop/loop.py puerta` → VERDE con 194 pruebas (base 194) y `pdf: el PDF compila (29 páginas)`.
+- Rinde: producto
+- Skills: teach, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; comprobó la cota en todas las permutaciones hasta n = 7; aplicados: cuándo una comparación detiene el `while`, «corrimientos», «pasa antes», «memoria extra constante»)
+- Issues: sin pedidos
+- PR: #42
+
+## Loop 32 · EJEMPLOS · 2026-12-22
+- Qué: después del listado de la pila, «Recursión o pila explícita» con `book/code/python/aplanar.py`: aplanar una lista anidada con recursión y con la `Pila` del libro; 19 pruebas en `test_aplanar.py` (las dos coinciden, la recursiva revienta con 5000 niveles y el límite en 1000, la de la pila aplana 100 000).
+- Por qué: «Pilas» explicaba la pila de llamadas, el caso base y el `RecursionError` sin código (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y con la mutación sin `reversed` (3 fallan); `python3 -m pytest -q book/code tests` → 213 passed; un `Overfull \hbox` de 19pt por `\texttt{sys.getrecursionlimit()}` hizo reventar el paso `pdf` con `UnicodeDecodeError` (el arreglo de la puerta espera en #21), reescrito (0 avisos); página 19 renderizada; `python3 loop/loop.py puerta` → VERDE con 213 pruebas (base 213) y `pdf: el PDF compila (30 páginas)` (antes 29).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; seis mutaciones atrapadas; aplicados: la recursiva copiaba sublistas con `extend` (O(n·d)) y ahora agrega a un solo resultado, la prueba fija el límite y lo restaura, llamadas hechas frente a vivas, la pila explícita como lista sin tope, reescribir una recursión a veces exige guardar en qué paso iba)
+- Issues: sin pedidos
+- PR: #43
+- Siguiente: la puerta sigue expuesta a avisos en latin-1 hasta que entre #21; #6 espera al dueño.

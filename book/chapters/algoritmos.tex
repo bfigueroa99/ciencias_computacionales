@@ -1,0 +1,342 @@
+\chapter{Algoritmos y Estructuras de Datos}
+\label{chap:algoritmos}
+\section{Conceptos Básicos}
+Las estructuras de datos son formas de organizar y almacenar datos en un computador para que puedan ser utilizados de manera eficiente.
+
+Un \textbf{algoritmo} es una receta finita y precisa para resolver un problema: recibe
+una entrada, sigue pasos sin ambigüedad y termina con una salida. Una
+\textbf{estructura de datos} es la forma en que el algoritmo guarda lo que trabaja.
+Las dos se eligen juntas: el mismo problema puede ser lento o rápido según cómo estén
+guardados los datos.
+
+\subsection{Cuánto cuesta un algoritmo}
+Medir en segundos depende del computador. Por eso se cuenta otra cosa: cuántos pasos
+básicos da el algoritmo (comparaciones, sumas, accesos) en función del tamaño $n$ de
+la entrada, y cómo \emph{crece} ese número cuando $n$ crece.
+
+La \textbf{notación $O$} (\emph{big O}) resume ese crecimiento quedándose con el
+término dominante y sin constantes: un algoritmo que da $3n^2 + 5n + 2$ pasos es
+$O(n^2)$, porque para $n$ grande el $n^2$ manda. Formalmente, $f(n)$ es $O(g(n))$ si
+existen constantes $c > 0$ y $n_0$ tales que $f(n) \le c \cdot g(n)$ para todo
+$n \ge n_0$: $O$ es una cota superior. Salvo que se diga otra cosa, se habla del
+\emph{peor caso}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Órdenes de crecimiento frecuentes}
+  \label{tab:ordenes}
+  \begin{tabular}{lll}
+    \hline
+    Orden & Nombre & Ejemplo \\
+    \hline
+    $O(1)$ & constante & leer \texttt{lista[i]} \\
+    $O(\log n)$ & logarítmico & búsqueda binaria \\
+    $O(n)$ & lineal & búsqueda lineal \\
+    $O(n \log n)$ & cuasilineal & ordenamiento por mezcla \\
+    $O(n^2)$ & cuadrático & ordenamiento por burbuja \\
+    $O(2^n)$ & exponencial & probar todos los subconjuntos \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Un ejemplo: buscar en una lista}
+La \textbf{búsqueda lineal} mira los elementos de a uno hasta encontrar el buscado: en
+el peor caso los mira todos, $O(n)$. La \textbf{búsqueda binaria} exige que la lista
+esté ordenada y, a cambio, mira el elemento del medio y descarta la mitad donde el
+buscado no puede estar; repite con la mitad que queda. Como cada mirada parte el
+problema en dos, le bastan $\lfloor \log_2 n \rfloor + 1$ miradas: con un millón de
+elementos, a lo más 20, contra el millón de la lineal en el peor caso.
+
+\lstinputlisting[language=Python, caption={Búsqueda lineal y binaria, contando cuántos elementos miran}]{code/python/busqueda.py}
+
+Cómo están guardados los datos decidió el costo: si la lista se mantiene ordenada, se
+puede buscar en $O(\log n)$; si no, no queda más que la lineal.
+
+\subsection{Cuando el costo explota: todos los subconjuntos}
+La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
+subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
+elemento, y con $n$ elementos, $2 \cdot 2 \cdots 2 = 2^n$ subconjuntos. Para
+recorrerlos basta contar: el número \texttt{mascara}, de $0$ a $2^n - 1$, escrito en
+binario con $n$ bits, dice con su bit $i$ (contando desde 0 por la derecha) si el
+elemento $i$ entra (\texttt{mascara \textgreater{}\textgreater{} i \& 1}; el
+desplazamiento se evalúa antes que el \texttt{\&}). Con \texttt{[1, 2, 3]} salen, en
+orden, \texttt{[]}, \texttt{[1]}, \texttt{[2]}, \texttt{[1, 2]}, \texttt{[3]}\dots{}
+La tabla cuenta los $2^n$ subconjuntos; como armar cada uno toma hasta $n$ pasos,
+listarlos todos cuesta $O(n \cdot 2^n)$.
+
+Sirve, por ejemplo, para el problema de la \textbf{suma exacta} (\emph{subset sum}):
+¿hay un subconjunto que sume justo un objetivo? Probarlos todos responde siempre, pero
+en el peor caso (por ejemplo, cuando no hay solución) revisa los $2^n$, y cada uno se
+suma en $O(n)$: $O(n \cdot 2^n)$. Agregar un elemento duplica el trabajo. Con 20
+elementos son $2^{20} = 1\,048\,576$ subconjuntos; con 40, más de un billón
+($\approx 1{,}1 \times 10^{12}$). Para este problema no se conoce un algoritmo de
+tiempo polinomial (que crezca como $n^k$) para cualquier entrada: es NP-completo. Con
+números pequeños hay métodos mejores, pero la búsqueda exhaustiva solo es práctica
+cuando $n$ es chico.
+
+\lstinputlisting[language=Python, caption={Todos los subconjuntos y la suma exacta por fuerza bruta}]{code/python/subconjuntos.py}
+
+\section{Algoritmos de Ordenamiento}
+Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
+número mismo, el largo de una palabra, la fecha de un registro\ldots). Los tres
+algoritmos de esta sección reciben una lista y una función \texttt{clave}, y devuelven
+una lista \emph{nueva}: no modifican la original.
+
+Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
+quedan en el mismo orden relativo que tenían en la entrada. Importa cuando se ordena
+por un criterio y luego por otro (por ejemplo, primero por nombre y después por curso).
+
+Los ejemplos están en \path{book/code/python/} y se prueban con la orden
+\begin{center}\texttt{python3 -m pytest book/code}\end{center}
+El código que aparece aquí es el mismo que pasa las pruebas.
+
+\subsection{Burbuja (\emph{bubble sort})}
+Recorre la lista comparando vecinos y los intercambia si están al revés. Tras cada
+pasada, el mayor de lo que queda «sube» al final, como una burbuja. Si una
+pasada no intercambia nada, la lista ya está ordenada y se puede parar.
+
+Con \mbox{\texttt{[5, 1, 4, 2]}}, la primera pasada compara 5 y 1 (los cambia), 5 y 4 (los
+cambia) y 5 y 2 (los cambia): queda \mbox{\texttt{[1, 4, 2, 5]}}, con el 5 ya en su
+lugar. La segunda deja \mbox{\texttt{[1, 2, 4, 5]}} y la tercera no cambia nada, así
+que el algoritmo para. Por eso cada pasada mira un elemento menos: el final ya está
+listo.
+
+\textbf{Costo.} En el peor caso (por ejemplo, la lista al revés) hacen falta $n - 1$
+pasadas, con $(n-1) + (n-2) + \dots + 1 = n(n-1)/2$ comparaciones: $O(n^2)$. En el
+mejor caso (la lista ya ordenada) basta una pasada sin intercambios: $n - 1$
+comparaciones, $O(n)$. Cada intercambio de vecinos arregla exactamente un par que
+estaba al revés (una \textbf{inversión}), así que la burbuja hace tantos intercambios
+como inversiones tiene la entrada: \mbox{\texttt{[5, 1, 4, 2]}} tiene cuatro, (5,\,1),
+(5,\,4), (5,\,2) y (4,\,2), y la burbuja hace cuatro intercambios.
+
+Pocas inversiones significan pocos intercambios, pero no siempre pocas pasadas. En
+una pasada un elemento puede avanzar muchas posiciones (el mayor de lo que queda
+llega hasta el final), pero retrocede a lo más una. En \mbox{\texttt{[2, 3, 4, 5, 1]}},
+casi ordenada, con solo cuatro inversiones, el 1 necesita cuatro pasadas para llegar
+al principio: son 10 comparaciones, las mismas del peor caso. La inserción, con el
+mismo costo en notación $O$, hace un movimiento por inversión y a lo más $n - 1$
+comparaciones más (en total, 7 con esta lista), y por eso en la práctica suele ser más rápida.
+
+Es \textbf{estable} porque solo intercambia dos vecinos cuando el de la izquierda
+tiene clave estrictamente mayor (\texttt{>}): dos elementos con la misma clave nunca
+se cruzan.
+
+\lstinputlisting[language=Python, caption={Ordenamiento por burbuja}]{code/python/burbuja.py}
+
+\subsection{Inserción (\emph{insertion sort})}
+Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya ordenada,
+como quien ordena las cartas que va recibiendo en la mano. Es cuadrático en el peor
+caso, pero muy rápido con listas pequeñas o casi ordenadas.
+
+La parte ordenada es el comienzo de la lista, y crece de a un elemento. Por
+ejemplo, con \mbox{\texttt{[5, 1, 4, 2]}}, el 1 pasa antes del 5 y queda
+\mbox{\texttt{[1, 5, 4, 2]}}; el 4 pasa antes del 5, \mbox{\texttt{[1, 4, 5, 2]}}; y
+el 2 pasa antes del 5 y del 4, \mbox{\texttt{[1, 2, 4, 5]}}. Para hacerle lugar al
+elemento \texttt{actual}, el código corre una posición a la derecha cada mayor que
+encuentra (\texttt{lista[j + 1] = lista[j]}) y lo escribe en el hueco que queda.
+
+\textbf{Costo.} Cada vez que el ciclo \texttt{while} corre un elemento deshace
+exactamente una inversión (un par que estaba al revés), así que los corrimientos
+(\texttt{lista[j + 1] = lista[j]}) son tantos como inversiones, igual que los intercambios de la burbuja: cuatro en el
+ejemplo. Y cada comparación de claves o corre un elemento o detiene el
+\texttt{while}, y esto último pasa a lo más una vez por cada elemento que se inserta
+(son $n - 1$, desde el segundo; si el \texttt{while} llega al principio, termina sin
+comparar). En total, a lo más $n - 1$ comparaciones más que
+inversiones: el costo es $O(n + I)$, donde $I$ es el número de inversiones. Con la
+lista ya ordenada, $I = 0$ y bastan $n - 1$ comparaciones; con la lista al revés,
+$I = n(n-1)/2$ y es $O(n^2)$. Por eso le va bien a una lista casi ordenada, sin el
+problema de la burbuja con un elemento chico al final: en
+\mbox{\texttt{[2, 3, 4, 5, 1]}} hace 7 comparaciones contra las 10 de la burbuja.
+
+Es \textbf{estable} porque solo corre los que son estrictamente mayores
+(\texttt{>}): un igual se queda antes que \texttt{actual}. Como además solo necesita
+memoria extra constante (salvo la copia que hace el ejemplo para no tocar la entrada) y su código
+es corto, es la que conviene para listas pequeñas; por eso Timsort usa una versión
+suya, con búsqueda binaria, para alargar los tramos cortos
+(sección~\ref{sec:comparacion}).
+
+\lstinputlisting[language=Python, caption={Ordenamiento por inserción}]{code/python/insercion.py}
+
+\subsection{Mezcla (\emph{merge sort})}
+Aplica \emph{divide y vencerás}: parte la lista por la mitad, ordena cada mitad
+(recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
+$O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
+
+\lstinputlisting[language=Python, caption={Ordenamiento por mezcla}]{code/python/mezcla.py}
+
+\textbf{Contar inversiones al mezclar.} La burbuja hace un intercambio por cada
+inversión, así que contarlas dice cuántos intercambios hará la burbuja, y también
+qué tan desordenada está una lista. Revisar todos los pares cuesta $O(n^2)$; la
+mezcla las cuenta en $O(n \log n)$ mientras ordena. Una inversión tiene sus dos
+elementos en la misma mitad (y la cuenta la llamada recursiva) o uno en cada mitad.
+Las de este segundo tipo aparecen al mezclar: cuando el que sale primero es
+\texttt{derecha[j]}, es menor que \texttt{izquierda[i]} y, como la izquierda ya está
+ordenada, también que cada uno de los \mbox{\texttt{len(izquierda) - i}} que quedan ahí; y
+todos estaban antes que él en la lista. En un empate sale primero el de la izquierda
+(\texttt{<=}): así la mezcla sigue siendo estable y dos iguales no cuentan como
+inversión. Con
+\mbox{\texttt{[5, 1, 4, 2]}}, la mitad \mbox{\texttt{[5, 1]}} tiene una inversión y
+queda \mbox{\texttt{[1, 5]}}; la mitad \mbox{\texttt{[4, 2]}} tiene otra y queda
+\mbox{\texttt{[2, 4]}}. Al mezclar sale el 1; luego el 2 y el 4 salen antes que el 5,
+que sigue a la izquierda: dos cruzadas más. En total, $1 + 1 + 2 = 4$, las mismas
+cuatro inversiones (y los cuatro intercambios) de la burbuja. El código es la misma
+mezcla de arriba con un contador: lo único nuevo es la línea
+\mbox{\texttt{cruzadas += len(izquierda) - i}}.
+
+\lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
+
+\subsection{Comparación}
+\label{sec:comparacion}
+\begin{table}[htbp]
+  \centering
+  \caption{Costo de los algoritmos de ordenamiento ($n$ = número de elementos)}
+  \label{tab:ordenamiento}
+  \begin{tabular}{lcccc}
+    \hline
+    Algoritmo & Mejor caso & Promedio & Peor caso & Estable \\
+    \hline
+    Burbuja (con corte) & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
+    Inserción & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
+    Mezcla & $O(n \log n)$ & $O(n \log n)$ & $O(n \log n)$ & Sí \\
+    \hline
+  \end{tabular}
+\end{table}
+
+En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
+\texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
+aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
+(\emph{runs}), ascendentes o descendentes (estos los da vuelta). Los tramos más cortos
+que un mínimo (\emph{minrun}, a lo más 64) los alarga con una inserción que busca el
+lugar con búsqueda binaria: menos comparaciones, los mismos movimientos. Con menos de
+64 elementos, eso ordena la lista entera. Después mezcla dos tramos vecinos a la vez;
+desde Python~3.11, el orden de esas mezclas sigue la regla de \emph{Powersort}. Es
+estable, toma $O(n \log n)$ en el peor caso y, con una lista ya ordenada (o
+estrictamente decreciente), le bastan $n - 1$ comparaciones.
+
+La columna «Estable» importa cuando se ordena por dos criterios. Para ordenar alumnos
+por curso y, dentro de cada curso, por nombre, basta con ordenar primero por el
+criterio \emph{secundario} (el nombre) y después, con un algoritmo estable, por el
+\emph{principal} (el curso). La segunda pasada no desordena a los del mismo curso,
+así que quedan por nombre: Ana, Carla y Diego en 1A, y Beto y Elisa en 1B. Con un
+algoritmo que no sea estable, el orden por nombre puede perderse. En Python da lo
+mismo ordenar una vez por la tupla \texttt{(curso, nombre)}; las dos pasadas sirven
+cuando los criterios van en sentidos distintos, por ejemplo el curso de mayor a
+menor y el nombre de la A a la Z: se ordena por nombre y después con
+\texttt{sorted(..., reverse=True)} por curso, que sigue siendo estable. (Invertir el
+resultado con \texttt{[::-1]}, en cambio, invierte también los empates.)
+
+\lstinputlisting[language=Python, caption={Ordenar por curso y nombre con dos pasadas estables}]{code/python/estabilidad.py}
+
+\section{Estructuras de Datos Lineales}
+Una estructura \textbf{lineal} guarda sus elementos en secuencia: cada uno tiene, a lo
+más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se agregan y
+se sacan elementos, y cuánto cuesta cada operación.
+
+\subsection{Listas}
+La \texttt{list} de Python es un \emph{arreglo dinámico}: los elementos están contiguos
+en memoria. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
+\emph{final} (\texttt{append}, \texttt{pop()}) cuesta $O(1)$ amortizado. Insertar o
+sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$,
+porque hay que correr todos los demás.
+
+¿Cómo puede costar $O(1)$ agregar al final si el bloque de memoria tiene un tamaño
+fijo? Porque el arreglo reserva más lugar del que usa (su \emph{capacidad}). Mientras
+quede lugar, agregar es escribir en la siguiente casilla. Cuando se llena, pide un
+bloque más grande, copia todo y sigue: esa vez cuesta $O(n)$. El truco está en
+agrandar en \emph{proporción} a lo que ya hay y no de a una casilla. El ejemplo duplica
+la capacidad: para agregar $n$ elementos copia $1 + 2 + 4 + \dots + 2^k$, donde $2^k$
+es la última capacidad que se llenó ($2^k < n$); esa suma es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
+\emph{amortizado}: alguna vez es caro, pero repartido entre todos es constante. CPython
+agranda su \texttt{list} en algo más de un octavo en vez del doble: la cota cambia
+(unas nueve copias por agregar en vez de dos), pero con cualquier crecimiento
+proporcional sigue siendo una constante.
+
+\lstinputlisting[language=Python, caption={Arreglo dinámico que duplica su capacidad y cuenta sus copias}]{code/python/arreglo.py}
+
+\subsection{Pilas}
+Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
+\emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
+para la pila de llamadas de un programa y para revisar paréntesis.
+
+Como con los platos, solo se trabaja con el de arriba, la \textbf{cima} (\emph{top}).
+Una pila tiene cuatro operaciones: \textbf{apilar} (\emph{push}) pone un elemento en la
+cima, \textbf{desapilar} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}
+(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$ (apilar y desapilar, amortizado). Desapilar o mirar
+una pila vacía es un error: el ejemplo lanza \texttt{IndexError}, igual que
+\texttt{[].pop()} en Python.
+
+Para el uso común no hace falta una clase de pila porque la lista ya sirve:
+\texttt{append} apila y \texttt{pop()} sin índice desapila, las dos al final y en
+$O(1)$ amortizado (la columna «Pila» de la tabla~\ref{tab:lineales}). La biblioteca
+estándar trae \texttt{queue.LifoQueue}, pero está pensada para pasar datos entre hilos.
+La clase \texttt{Pila} del ejemplo envuelve una lista para que se use solo como pila:
+la lista queda en \texttt{\_datos}, y el guion bajo avisa que no se toca desde afuera.
+
+La pila sirve cuando \emph{lo último que se abrió es lo primero que hay que cerrar}.
+Para revisar paréntesis, se recorre el texto: cada apertura se apila y cada cierre
+tiene que corresponder a la cima, que se desapila. En \texttt{([)]} se apilan
+\texttt{(} y \texttt{[}; llega \texttt{)}, pero la cima es \texttt{[}: no está
+balanceado. Si llega un cierre con la pila vacía, como el último \texttt{)} de
+\texttt{())}, sobra un cierre. Y al final la pila tiene que quedar vacía: en
+\texttt{((} sobran dos aperturas. Se mira cada carácter una vez, así que cuesta $O(n)$, y en el peor caso
+(todo aperturas) la pila guarda los $n$.
+
+La \textbf{pila de llamadas} (\emph{call stack}) funciona igual: cada vez que se
+llama a una función se apila un \textbf{marco} (\emph{frame}) con su estado (sus
+variables y dónde seguir), y cuando termina se desapila y el programa vuelve a quien
+la llamó. Por eso una función recursiva que nunca llega a su caso base haría crecer la
+pila sin fin: Python la corta antes, con un \texttt{RecursionError}, cuando hay más
+llamadas activas que \texttt{sys.getrecursionlimit()} (1000 si no se cambia, en el
+Python 3.13 con que se probó). El límite cuenta todas las llamadas activas, no solo
+las de esa función, y existe para que el programa falle con un mensaje y no se caiga
+por agotar la pila de verdad. Deshacer en un editor es
+otra pila: cada acción se apila y deshacer saca la última.
+
+\lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
+
+\textbf{Recursión o pila explícita.} Una función recursiva usa la pila de llamadas sin
+nombrarla: cada llamada pendiente es un marco apilado. Para aplanar una lista anidada,
+como \mbox{\texttt{[1, [2, [3]], 4]}} en \mbox{\texttt{[1, 2, 3, 4]}}, la versión
+recursiva se llama a sí misma con cada sublista (el caso recursivo) y agrega los
+elementos sueltos (el caso base): hace una llamada por sublista y, en el peor momento,
+tiene vivas tantas como niveles de anidamiento. Con 5000 niveles pasa el límite de
+llamadas que vimos arriba (\texttt{sys.getrecursionlimit()}, 1000 si no se cambia) y
+lanza \texttt{RecursionError}.
+La otra versión hace lo mismo con una \texttt{Pila} propia: saca un elemento, y si es
+una lista apila sus elementos (al revés, para que el primero salga primero); si no, lo
+agrega al resultado. Su pila es una lista común: no tiene ese tope y crece mientras
+haya memoria; la prueba la hace aplanar 100\,000 niveles. Todo algoritmo recursivo se
+puede reescribir con una pila explícita, aunque a veces hay que guardar en ella más que
+los datos pendientes: también en qué paso iba cada llamada (la mezcla, por ejemplo,
+todavía tiene que mezclar cuando vuelven sus dos llamadas). Es llevar a mano lo que
+antes llevaba Python.
+
+\lstinputlisting[language=Python, caption={Aplanar una lista: con recursión y con una pila explícita}]{code/python/aplanar.py}
+
+\subsection{Colas}
+Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
+\emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
+orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
+\texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
+
+\lstinputlisting[language=Python, caption={Cola con \texttt{collections.deque}}]{code/python/cola.py}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Costo de las operaciones en estructuras lineales de Python}
+  \label{tab:lineales}
+  \begin{tabular}{lccc}
+    \hline
+    Operación & \texttt{list} & Pila (\texttt{list}) & Cola (\texttt{deque}) \\
+    \hline
+    Agregar al final & $O(1)$* & $O(1)$* & $O(1)$ \\
+    Sacar del final & $O(1)$* & $O(1)$* & $O(1)$ \\
+    Sacar del principio & $O(n)$ & --- & $O(1)$ \\
+    Acceso por índice & $O(1)$ & --- & $O(n)$\textsuperscript{\dag} \\
+    \hline
+    \multicolumn{4}{l}{\footnotesize * amortizado: alguna vez hay que agrandar el arreglo}\\
+    \multicolumn{4}{l}{\footnotesize \phantom{*} (o, al sacar, achicarlo).}\\
+    \multicolumn{4}{l}{\footnotesize \dag\ en el medio; en los extremos (\texttt{d[0]}, \texttt{d[-1]}) es $O(1)$.}
+  \end{tabular}
+\end{table}
+
