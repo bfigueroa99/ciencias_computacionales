@@ -316,34 +316,81 @@ def test_una_linea_de_codigo_partida_se_marca():
 
 # Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de
 # \texttt salen como comillas y en el texto rompen la compilación (Loop 23:
-# «\begin{document} ended by \end{quoting}»). Un {} en medio no alcanza.
+# «\begin{document} ended by \end{quoting}»). Un {} en medio no alcanza, y el
+# atajo también corre en las opciones de un listado y en matemáticas.
 _DOBLES_ANGULOS = re.compile(r"<\s*(?:\{\})?\s*<|>\s*(?:\{\})?\s*>")
+# Lo que se escribe tal cual: ahí >> no es atajo de babel.
+_TAL_CUAL = re.compile(
+    r"\\(?:verb|lstinline)\*?([^\w\s{]).*?\1|\\(?:path|url)\{[^}]*\}"
+)
+_OPCIONES = re.compile(r"\[[^\]]*\]")
+
+
+def _texto_revisable(ruta):
+    """(línea, texto) fuera de lo literal, con las opciones de cada listado."""
+    crudas = ruta.read_text(encoding="utf-8").splitlines()
+    for numero, linea in lineas_de_codigo_tex(ruta):
+        abre = re.search(r"\\begin\{(?:" + "|".join(LITERALES) + r")\}$", linea)
+        if abre:
+            cruda = sin_comentarios(crudas[numero - 1])
+            resto = cruda[cruda.index(abre.group(0)) + len(abre.group(0)) :]
+            opciones = _OPCIONES.match(resto)
+            linea += opciones.group(0) if opciones else ""
+        yield numero, _TAL_CUAL.sub("", linea)
+
+
+def dobles_angulos(lineas):
+    """Líneas con << o >>, también partidos entre una línea y la siguiente."""
+    malas = []
+    anterior = None
+    for numero, texto in lineas:
+        if _DOBLES_ANGULOS.search(texto):
+            malas.append((numero, texto.strip()))
+        elif anterior is not None and _DOBLES_ANGULOS.search(
+            anterior[1].rstrip()[-1:] + texto.lstrip()[:1]
+        ):
+            malas.append((anterior[0], anterior[1].strip() + " / " + texto.strip()))
+        if texto.strip():
+            anterior = (numero, texto)
+    return malas
 
 
 @pytest.mark.parametrize("ruta", TEX, ids=lambda r: r.name)
 def test_sin_dobles_angulos_fuera_de_los_listados(ruta):
-    malas = [
-        f"{ruta.name}:{numero}: {linea.strip()}"
-        for numero, linea in lineas_de_codigo_tex(ruta)
-        if _DOBLES_ANGULOS.search(linea)
-    ]
+    malas = [f"{ruta.name}:{n}: {t}" for n, t in dobles_angulos(_texto_revisable(ruta))]
     assert not malas, (
-        "<< o >> fuera de un listado: babel los vuelve comillas. Usa "
-        "\\textgreater{}\\textgreater{} (o \\textless) o escribe « » directo:\n"
+        "<< o >> fuera de un listado: babel los vuelve comillas « ». En el texto "
+        "usa \\textgreater{}\\textgreater{} (o \\textless), en matemáticas \\gg o "
+        "\\ll, para código \\lstinline|a >> b|, o escribe « » directo:\n"
         + "\n".join(malas)
     )
 
 
 @pytest.mark.parametrize(
-    "linea, mala",
+    "lineas, mala",
     [
-        (r"(\texttt{mascara >> i \& 1})", True),
-        (r"\texttt{x << 2}", True),
-        (r"\texttt{x >{}> 2}", True),
-        (r"\texttt{mascara \textgreater{}\textgreater{} i}", False),
-        (r"si $a > b$ y $b > c$", False),
-        (r"«entre comillas»", False),
+        ([r"(\texttt{mascara >> i \& 1})"], True),
+        ([r"\texttt{x << 2}"], True),
+        ([r"\texttt{x >{}> 2}"], True),
+        ([r"$x >> y$"], True),
+        ([r"\texttt{a >", r"> b}"], True),
+        ([r"\texttt{mascara \textgreater{}\textgreater{} i}"], False),
+        ([r"si $a > b$ y $b > c$"], False),
+        ([r"«entre comillas»"], False),
+        ([r"\verb|a >> b| y \lstinline|x << 1|"], False),
+        ([r"\path{a>>b}"], False),
+        ([r"si $a >", r"b$"], False),
     ],
 )
-def test_la_guarda_de_dobles_angulos(linea, mala):
-    assert bool(_DOBLES_ANGULOS.search(linea)) == mala
+def test_la_guarda_de_dobles_angulos(lineas, mala):
+    numeradas = [(n, _TAL_CUAL.sub("", t)) for n, t in enumerate(lineas, 1)]
+    assert bool(dobles_angulos(numeradas)) == mala
+
+
+def test_la_guarda_lee_las_opciones_de_un_listado(tmp_path):
+    ruta = tmp_path / "c.tex"
+    ruta.write_text(
+        "\\begin{lstlisting}[caption={a >> b}]\nx >> 1\n\\end{lstlisting}\n",
+        encoding="utf-8",
+    )
+    assert [n for n, _ in dobles_angulos(_texto_revisable(ruta))] == [1]
