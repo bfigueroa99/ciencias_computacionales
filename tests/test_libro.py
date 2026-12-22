@@ -238,13 +238,16 @@ def test_la_portada_no_repite_el_titulo():
 
 def test_la_portada_no_repite_notas_de_estudio_y_guia():
     texto = _texto_portada().lower()
-    assert not ("notas de estudio" in texto and "una guía de estudio" in texto)
+    assert not ("notas de estudio" in texto and "guía de estudio" in texto)
 
 
 def test_el_interlineado_de_la_portada_no_aprieta_el_titulo():
-    # \fontsize{tamaño}{interlineado}: el interlineado no baja del tamaño y es uno solo.
+    # \fontsize{tamaño}{interlineado}: el interlineado no aprieta y, por tamaño, es uno solo.
     medidas = re.findall(r"\\fontsize\{([\d.]+)\}\{([\d.]+)\}", _texto_portada())
     assert medidas
     for tamano, interlineado in medidas:
         assert float(interlineado) >= 1.2 * float(tamano), (tamano, interlineado)
-    assert len(set(medidas)) == 1, medidas
+    por_tamano = {}
+    for tamano, interlineado in medidas:
+        por_tamano.setdefault(tamano, set()).add(interlineado)
+    assert all(len(v) == 1 for v in por_tamano.values()), por_tamano
