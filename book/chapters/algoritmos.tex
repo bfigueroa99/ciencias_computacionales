@@ -318,6 +318,11 @@ Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
 orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
 \texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
+Una cola usa solo dos extremos: encola al final (\texttt{append}) y desencola del
+principio (\texttt{popleft}), las dos en $O(1)$. El \texttt{deque} (\emph{double-ended
+queue}) puede más: también agrega al principio (\texttt{appendleft}) y saca del final
+(\texttt{pop()}) en $O(1)$, pero si se usan esas, ya no es una cola. Por eso la
+columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo que una cola no hace.
 
 \lstinputlisting[language=Python, caption={Cola con \texttt{collections.deque}}]{code/python/cola.py}
 
@@ -330,7 +335,8 @@ orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
     Operación & \texttt{list} & Pila (\texttt{list}) & Cola (\texttt{deque}) \\
     \hline
     Agregar al final & $O(1)$* & $O(1)$* & $O(1)$ \\
-    Sacar del final & $O(1)$* & $O(1)$* & $O(1)$ \\
+    Agregar al principio & $O(n)$ & --- & --- \\
+    Sacar del final & $O(1)$* & $O(1)$* & --- \\
     Sacar del principio & $O(n)$ & --- & $O(1)$ \\
     Acceso por índice & $O(1)$ & --- & $O(n)$\textsuperscript{\dag} \\
     \hline
