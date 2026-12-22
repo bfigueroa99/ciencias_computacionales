@@ -2,12 +2,56 @@
 \section{Introducción a JavaScript}
 JavaScript (JS) es un lenguaje de programación ligero, interpretado, o compilado justo-a-tiempo (JIT) con funciones de primera clase. Es conocido como el lenguaje de scripting para páginas web.
 
+Que tenga \emph{funciones de primera clase} quiere decir que una función es un valor
+más: se guarda en una variable, se pasa como argumento y se devuelve, igual que en
+Python. Pese al nombre, no tiene que ver con Java: la sintaxis se parece, pero el
+lenguaje es otro.
+
+\subsection{El lenguaje y su entorno}
+Lo que se llama «JavaScript» en un navegador son dos cosas. Una es el
+\textbf{lenguaje} en sí, estandarizado con el nombre de ECMAScript (la norma
+ECMA-262, que el comité TC39 de Ecma International publica una vez al año): sus
+tipos, su sintaxis, sus funciones y objetos de base. La otra es lo que pone el
+\textbf{entorno anfitrión} (\emph{host}) donde corre el programa: en el navegador,
+las API web, entre ellas el DOM (sección~\ref{sec:dom}); fuera del navegador, un
+entorno como Node.js, que trae archivos y red en vez de páginas. Por eso
+\texttt{console.log} funciona en los dos, pero \texttt{document} existe solo en una
+página.
+
+\subsection{Tipos dinámicos que se convierten solos}
+Como en Python, el tipo es del valor y no de la variable (\emph{tipado dinámico}).
+La diferencia está en qué pasa al mezclar tipos: Python lanza \texttt{TypeError} con
+\mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}}, y JavaScript, en cambio, convierte
+uno de los dos por su cuenta (\emph{coerción}). El \texttt{+} con un texto pega
+textos, así que \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} da
+\texttt{\textquotedbl{}34\textquotedbl{}}; el \texttt{*} solo sabe de números, así que
+\mbox{\texttt{\textquotedbl{}3\textquotedbl{} * 4}} da \texttt{12}. Para comparar sin
+conversiones se usa \texttt{===}, no \texttt{==}.
+
+\subsection{Un solo hilo y el bucle de eventos}
+JavaScript ejecuta una instrucción a la vez, en un solo hilo. Lo que tiene que
+esperar (un clic, un temporizador, una respuesta de la red) no detiene el programa:
+se deja una función (\emph{callback}) que se pone en una cola y corre cuando termina
+lo que se está ejecutando. Ese ciclo de sacar el siguiente trabajo de la cola es el
+\textbf{bucle de eventos} (\emph{event loop}), y cada trabajo corre hasta el final
+antes de que empiece otro. Por eso este fragmento escribe \texttt{uno}, \texttt{dos}
+y recién después \texttt{tres}, aunque el temporizador sea de 0 milisegundos:
+\begin{lstlisting}[language=JavaScript, caption=El temporizador espera a que termine lo que corre]
+console.log("uno");
+setTimeout(() => console.log("tres"), 0);
+console.log("dos");
+\end{lstlisting}
+El costo de este modelo: un cálculo largo bloquea todo lo demás. Mientras corre,
+la página no atiende clics ni se redibuja, así que el trabajo pesado se parte en
+pedazos o se manda a otro hilo (un \emph{web worker}).
+
 \section{Sintaxis Básica}
 \begin{lstlisting}[language=JavaScript, caption=Hola Mundo en JavaScript]
 console.log("¡Hola, Mundo!");
 \end{lstlisting}
 
 \section{Manipulación del DOM}
+\label{sec:dom}
 El DOM representa los elementos de una página como objetos. Un selector puede no
 encontrar nada; en ese caso \texttt{querySelector} devuelve \texttt{null}.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
