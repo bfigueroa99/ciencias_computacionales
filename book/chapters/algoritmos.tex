@@ -179,7 +179,7 @@ para la pila de llamadas de un programa y para revisar paréntesis.
 Como con los platos, solo se trabaja con el de arriba, la \textbf{cima} (\emph{top}).
 Una pila tiene cuatro operaciones: \textbf{apilar} (\emph{push}) pone un elemento en la
 cima, \textbf{desapilar} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}
-(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$. Desapilar o mirar
+(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$ (apilar, amortizado). Desapilar o mirar
 una pila vacía es un error: el ejemplo lanza \texttt{IndexError}, igual que
 \texttt{[].pop()} en Python.
 
