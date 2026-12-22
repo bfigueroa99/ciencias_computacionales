@@ -197,3 +197,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #29
 - Siguiente: la puerta revienta si pdflatex escribe un aviso en latin-1; el arreglo está en #21 (espera al dueño). «Sintaxis Básica» de JavaScript sigue siendo solo un Hola Mundo.
+
+## Loop 19 · EJEMPLOS · 2026-12-22
+- Qué: «Comparación» explica y muestra para qué sirve la estabilidad: ordenar por curso y nombre en dos pasadas (`book/code/python/estabilidad.py`), cuándo conviene frente a la tupla y por qué `[::-1]` no sirve; 27 pruebas en `test_estabilidad.py`.
+- Por qué: el capítulo afirmaba que la estabilidad importa al ordenar por dos criterios sin un ejemplo.
+- Verificación: las pruebas vistas fallar sin el módulo; `python3 -m pytest -q book/code/python/test_estabilidad.py` → 27 passed (los tres algoritmos y `sorted`, 5 semillas al azar contra la tupla, bordes, la original intacta, el resultado exacto con un orden inestable); `python3 loop/loop.py puerta` → VERDE con 150 pruebas (base 150) y `pdf: el PDF compila (23 páginas)`.
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: solo la segunda pasada debe ser estable, «puede perderse», sentidos distintos con `reverse=True`, el resultado en el texto, la lista que se partía en el listado, la prueba inestable con resultado exacto)
+- Issues: sin pedidos
+- PR: #30

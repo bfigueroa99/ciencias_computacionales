@@ -107,6 +107,20 @@ En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
 \texttt{list.sort()} de Python usan \emph{Timsort} (mezcla + inserción), que es
 estable y toma $O(n \log n)$ en el peor caso.
 
+La columna «Estable» importa cuando se ordena por dos criterios. Para ordenar alumnos
+por curso y, dentro de cada curso, por nombre, basta con ordenar primero por el
+criterio \emph{secundario} (el nombre) y después, con un algoritmo estable, por el
+\emph{principal} (el curso). La segunda pasada no desordena a los del mismo curso,
+así que quedan por nombre: Ana, Carla y Diego en 1A, y Beto y Elisa en 1B. Con un
+algoritmo que no sea estable, el orden por nombre puede perderse. En Python da lo
+mismo ordenar una vez por la tupla \texttt{(curso, nombre)}; las dos pasadas sirven
+cuando los criterios van en sentidos distintos, por ejemplo el curso de mayor a
+menor y el nombre de la A a la Z: se ordena por nombre y después con
+\texttt{sorted(..., reverse=True)} por curso, que sigue siendo estable. (Invertir el
+resultado con \texttt{[::-1]}, en cambio, invierte también los empates.)
+
+\lstinputlisting[language=Python, caption={Ordenar por curso y nombre con dos pasadas estables}]{code/python/estabilidad.py}
+
 \section{Estructuras de Datos Lineales}
 Una estructura \textbf{lineal} guarda sus elementos en secuencia: cada uno tiene, a lo
 más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se agregan y
