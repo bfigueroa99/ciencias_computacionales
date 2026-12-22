@@ -312,3 +312,38 @@ def test_una_linea_de_codigo_partida_se_marca():
     m = re.search(r"postbreak\s*=\s*(.+)", estilo)
     assert m, "breaklines sin postbreak: la continuación no se distingue"
     assert "hookrightarrow" in m.group(1)
+
+
+# Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de
+# \texttt salen como comillas y en el texto rompen la compilación (Loop 23:
+# «\begin{document} ended by \end{quoting}»). Un {} en medio no alcanza.
+_DOBLES_ANGULOS = re.compile(r"<\s*(?:\{\})?\s*<|>\s*(?:\{\})?\s*>")
+
+
+@pytest.mark.parametrize("ruta", TEX, ids=lambda r: r.name)
+def test_sin_dobles_angulos_fuera_de_los_listados(ruta):
+    malas = [
+        f"{ruta.name}:{numero}: {linea.strip()}"
+        for numero, linea in lineas_de_codigo_tex(ruta)
+        if _DOBLES_ANGULOS.search(linea)
+    ]
+    assert not malas, (
+        "<< o >> fuera de un listado: babel los vuelve comillas. Usa "
+        "\\textgreater{}\\textgreater{} (o \\textless) o escribe « » directo:\n"
+        + "\n".join(malas)
+    )
+
+
+@pytest.mark.parametrize(
+    "linea, mala",
+    [
+        (r"(\texttt{mascara >> i \& 1})", True),
+        (r"\texttt{x << 2}", True),
+        (r"\texttt{x >{}> 2}", True),
+        (r"\texttt{mascara \textgreater{}\textgreater{} i}", False),
+        (r"si $a > b$ y $b > c$", False),
+        (r"«entre comillas»", False),
+    ],
+)
+def test_la_guarda_de_dobles_angulos(linea, mala):
+    assert bool(_DOBLES_ANGULOS.search(linea)) == mala
