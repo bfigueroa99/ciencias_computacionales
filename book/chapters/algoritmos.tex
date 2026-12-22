@@ -318,11 +318,15 @@ Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
 orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
 \texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
-Una cola usa solo dos extremos: encola al final (\texttt{append}) y desencola del
-principio (\texttt{popleft}), las dos en $O(1)$. El \texttt{deque} (\emph{double-ended
+Una cola usa solo dos operaciones, una en cada extremo: encola al final
+(\texttt{append}) y desencola del principio (\texttt{popleft}), las dos en $O(1)$;
+mirar el frente sin sacarlo (\texttt{d[0]}, lo que hace \texttt{frente()}) también
+cuesta $O(1)$. El \texttt{deque} (\emph{double-ended
 queue}) puede más: también agrega al principio (\texttt{appendleft}) y saca del final
-(\texttt{pop()}) en $O(1)$, pero si se usan esas, ya no es una cola. Por eso la
-columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo que una cola no hace.
+(\texttt{pop()}, sin argumento) en $O(1)$, pero al usarlas ya no se comporta como
+cola. Por eso la columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo
+que una cola no hace. Y en el medio, \texttt{d[i]} cuesta $O(n)$: un \texttt{deque} no
+reemplaza a la lista para el acceso por índice.
 
 \lstinputlisting[language=Python, caption={Cola con \texttt{collections.deque}}]{code/python/cola.py}
 
@@ -338,11 +342,10 @@ columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo que una co
     Agregar al principio & $O(n)$ & --- & --- \\
     Sacar del final & $O(1)$* & $O(1)$* & --- \\
     Sacar del principio & $O(n)$ & --- & $O(1)$ \\
-    Acceso por índice & $O(1)$ & --- & $O(n)$\textsuperscript{\dag} \\
+    Acceso por índice & $O(1)$ & --- & --- \\
     \hline
     \multicolumn{4}{l}{\footnotesize * amortizado: alguna vez hay que agrandar el arreglo}\\
-    \multicolumn{4}{l}{\footnotesize \phantom{*} (o, al sacar, achicarlo).}\\
-    \multicolumn{4}{l}{\footnotesize \dag\ en el medio; en los extremos (\texttt{d[0]}, \texttt{d[-1]}) es $O(1)$.}
+    \multicolumn{4}{l}{\footnotesize \phantom{*} (o, al sacar, achicarlo).}
   \end{tabular}
 \end{table}
 
