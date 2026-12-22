@@ -53,6 +53,44 @@ pedazos o se manda a otro hilo, un \emph{web worker}.
 console.log("¡Hola, Mundo!");
 \end{lstlisting}
 
+La sintaxis viene de la familia de C: los bloques van entre llaves \texttt{\{ \}} y
+la sangría es solo para leer mejor; los comentarios son \texttt{//} hasta el final
+de la línea o \texttt{/* \ldots{} */}. Cada instrucción (\emph{statement}) termina en
+punto y coma. Si va sola en su línea, el lenguaje lo inserta por su cuenta
+(\emph{automatic semicolon insertion}), pero se recomienda escribirlo siempre.
+
+\subsection{Variables}
+Se declaran antes de usarlas, con una de tres palabras:
+\begin{itemize}
+  \item \texttt{const}: no se puede reasignar, y hay que darle valor al declararla.
+        Lo que queda fijo es el nombre, no el valor: a un arreglo declarado con
+        \texttt{const} se le pueden agregar elementos, pero reasignarlo lanza
+        \texttt{TypeError}.
+  \item \texttt{let}: se puede reasignar. Las dos existen solo dentro del bloque
+        donde se declaran (\emph{block scope}).
+  \item \texttt{var}: la forma antigua. No respeta el bloque: vale en toda la
+        función que la contiene, y por eso hoy se prefiere \texttt{let}.
+\end{itemize}
+Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
+
+\subsection{Funciones y ciclos}
+Una función se puede declarar con \texttt{function} o escribir como función flecha
+(\emph{arrow function}), que es más corta y también es un valor:
+\begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
+function triple(x) { return x * 3; }
+const doble = (x) => x * 2;
+\end{lstlisting}
+Para recorrer un arreglo hay dos ciclos (\emph{loops}) que se parecen y no son
+iguales: \texttt{for\ldots of} da los \emph{valores}, y \texttt{for\ldots in} da los
+nombres de las propiedades, que en un arreglo son los índices, y como texto:
+\begin{lstlisting}[language=JavaScript, caption=for...of da los valores; for...in da los índices como texto]
+for (const nombre of ["Ana", "Beto"]) console.log(nombre); // Ana, Beto
+for (const i in ["Ana", "Beto"]) console.log(i);           // "0", "1"
+\end{lstlisting}
+Por eso, para recorrer un arreglo conviene \texttt{for\ldots of}. \texttt{if},
+\texttt{else} y \texttt{while} se escriben
+como en Python, pero con la condición entre paréntesis y el bloque entre llaves.
+
 \section{Manipulación del DOM}
 \label{sec:dom}
 El DOM representa los elementos de una página como objetos. Un selector puede no
