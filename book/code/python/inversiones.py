@@ -18,6 +18,8 @@ def contar_inversiones(datos, clave=lambda x: x):
     cruzadas = 0  # inversiones con un elemento en cada mitad
     i = j = 0
     while i < len(izquierda) and j < len(derecha):
+        # '<=': en un empate sale el de la izquierda: es estable y
+        # dos iguales no cuentan como inversión.
         if clave(izquierda[i]) <= clave(derecha[j]):
             resultado.append(izquierda[i])
             i += 1
