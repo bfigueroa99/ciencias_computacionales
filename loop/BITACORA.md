@@ -294,3 +294,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #38
 - Siguiente: «Inserción» sigue en tres líneas; su costo es $O(n + \text{inversiones})$, que ahora se puede explicar con lo de la burbuja.
+
+## Loop 28 · EJEMPLOS · 2026-12-22
+- Qué: después de la mezcla, «Contar inversiones al mezclar» con `book/code/python/inversiones.py` (la mezcla de arriba con un contador de cruzadas) y 8 pruebas en `test_inversiones.py`; la traza de `[5, 1, 4, 2]` da $1 + 1 + 2 = 4$, los cuatro intercambios de la burbuja.
+- Por qué: el Loop 27 explicó que la burbuja hace un intercambio por inversión, pero el libro no mostraba cómo contarlas sin revisar todos los pares (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y con la mutación `cruzadas += 1` (4 fallan); `python3 -m pytest -q book/code tests` → 191 passed; 0 `Overfull`; páginas 13 y 14 renderizadas (dos fragmentos que se partían quedaron en `\mbox`); `python3 loop/loop.py puerta` → VERDE con 191 pruebas (base 191) y `pdf: el PDF compila (27 páginas)` (antes 26).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; nueve mutaciones atrapadas, tres sobreviven y son equivalentes; aplicados: por qué `derecha[j]` es menor que todos los que quedan, qué hace el `<=`, que el código es la mezcla con un contador, «cuántos intercambios» en vez de «cuánto trabajo»)
+- Issues: sin pedidos
+- PR: #39
+- Siguiente: «Inserción» sigue en tres líneas; con las inversiones ya explicadas, su costo $O(n + \text{inversiones})$ cabe en una iteración CONTENIDO.
