@@ -11,6 +11,42 @@ if __name__ == "__main__":
     main()
 \end{lstlisting}
 
+Ese programa ya muestra lo esencial de la sintaxis de Python.
+
+\begin{itemize}
+  \item \textbf{La sangría es parte de la sintaxis.} No hay llaves: un bloque es el
+        grupo de líneas con la misma sangría (\emph{indentation}) después de una línea
+        que termina en dos puntos (\texttt{def}, \texttt{if}, \texttt{for},
+        \texttt{while}). Lo usual son cuatro espacios. Mezclar tabulaciones y espacios
+        de modo que el sentido dependa de cuánto mide una tabulación da
+        \texttt{TabError}.
+  \item \textbf{Se asigna sin declarar.} \texttt{total = 0} crea el nombre
+        \texttt{total} y lo apunta al valor \texttt{0}; no se dice el tipo (sección
+        siguiente). Lo que va después de un \texttt{\#} es un comentario.
+  \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):} y
+        devuelven con \texttt{return}; sin \texttt{return}, devuelven \texttt{None}.
+  \item \textbf{\texttt{\_\_name\_\_}}: cada módulo (archivo \texttt{.py}) tiene esa
+        variable. Al importarlo vale el nombre del módulo; al correrlo como programa
+        (\texttt{python3 hola.py}), vale \texttt{\textquotedbl{}\_\_main\_\_\textquotedbl{}}.
+        Por eso lo que va dentro de \texttt{if \_\_name\_\_ == \textquotedbl{}\_\_main\_\_\textquotedbl{}:}
+        corre al ejecutar el archivo y no al importarlo desde otro.
+\end{itemize}
+
+\subsection{Control de flujo}
+Tres instrucciones deciden qué se ejecuta y cuántas veces:
+\begin{itemize}
+  \item \texttt{if} / \texttt{elif} / \texttt{else}: prueba las condiciones en orden
+        y ejecuta solo el primer bloque cuya condición sea verdadera; \texttt{elif}
+        (\emph{else if}) puede repetirse, y \texttt{else} es opcional.
+  \item \texttt{for x in secuencia:} recorre los elementos de cualquier secuencia
+        (una lista, un texto, un \texttt{range}) en su orden. Para repetir $n$ veces se
+        usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
+  \item \texttt{while condición:} repite mientras la condición sea verdadera. Algo
+        dentro del bloque tiene que acercarla a falsa, o el ciclo no termina.
+\end{itemize}
+
+\lstinputlisting[language=Python, caption={Sintaxis básica: \texttt{if}, \texttt{for}, \texttt{while} y \texttt{\_\_main\_\_}}]{code/python/sintaxis.py}
+
 \section{Tipos de Datos}
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
 primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
