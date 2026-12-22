@@ -175,3 +175,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; midió la caja de texto igual en las dos versiones y el encabezado 2,49pt más arriba, dentro del papel; aplicados: sobreespecificación por eje, unidades en `headheight`, opciones leídas con llaves balanceadas)
 - Issues: sin pedidos
 - PR: #27
+
+## Loop 17 · META · 2026-12-22
+- Qué: nada; el modo cede.
+- Por qué: lo que META tiene a mano (las lecciones L-1 y L-2 superadas por el issue #3, el reposo alcanzable, el clon de una sola rama, las cajas desbordadas) ya está en el PR #21 (`claude/mejora-loop-2026-12-21`), borrador que espera al dueño; otro cambio al loop chocaría con él. No hay lección vista dos veces en `loop/LECCIONES.md`.
+- Verificación: `python3 loop/loop.py puerta` → VERDE con 105 pruebas (base 105) y `pdf: el PDF compila (22 páginas)`; `gh api …/pulls/21/files` → toca `LOOP.md`, `loop/LECCIONES.md`, `loop/loop.py`, `loop/test_loop.py`, `loop/puerta_base.json` y la skill.
+- Rinde: nada (lo de META espera en #21)
+- Skills: ninguna
+- Revisión: propia
+- Issues: sin pedidos
+- PR: #28
+- Siguiente: que el dueño decida #21; CONTENIDO tiene «Sintaxis Básica» de Python y de JavaScript, que hoy son solo un Hola Mundo.
