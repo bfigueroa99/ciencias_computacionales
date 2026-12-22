@@ -1,4 +1,5 @@
 """Pruebas de los ejemplos de tipos de datos (book/code/python/tipos.py)."""
+import math
 import random
 
 from tipos import agregar_en_el_lugar, agregar_sin_tocar, casi_iguales, sin_repetidos
@@ -67,6 +68,7 @@ def test_sin_repetidos_contra_referencia():
 def test_cerca_de_cero_hace_falta_abs_tol():
     diferencia = 0.1 + 0.2 - 0.3  # unos 5.6e-17, no 0
     assert diferencia != 0
-    assert not casi_iguales(diferencia, 0.0)  # la tolerancia relativa no alcanza
+    assert not casi_iguales(diferencia, 0.0)  # sin abs_tol, contra 0 solo vale un 0 exacto
+    assert not math.isclose(diferencia, 0.0, rel_tol=0.5)  # por grande que sea rel_tol
     assert casi_iguales(diferencia, 0.0, abs_tol=1e-9)
     assert not casi_iguales(0.001, 0.0, abs_tol=1e-9)

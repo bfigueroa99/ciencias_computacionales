@@ -6,7 +6,7 @@ import math
 
 
 def casi_iguales(a, b, abs_tol=0.0):
-    """Compara dos float con tolerancia relativa.
+    """Compara dos float con tolerancia relativa y, si se le da, absoluta.
 
     0.1 + 0.2 no da exactamente 0.3. Para comparar con 0 la tolerancia
     relativa no alcanza: hay que darle una absoluta (abs_tol).
