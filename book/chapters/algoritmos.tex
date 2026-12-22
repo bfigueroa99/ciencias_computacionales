@@ -137,6 +137,22 @@ $O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
 
 \lstinputlisting[language=Python, caption={Ordenamiento por mezcla}]{code/python/mezcla.py}
 
+\textbf{Contar inversiones al mezclar.} La burbuja hace un intercambio por cada
+inversión, así que contarlas dice cuánto trabajo le espera a la burbuja, y también
+qué tan desordenada está una lista. Revisar todos los pares cuesta $O(n^2)$; la
+mezcla las cuenta en $O(n \log n)$ mientras ordena. Una inversión tiene sus dos
+elementos en la misma mitad (y la cuenta la llamada recursiva) o uno en cada mitad.
+Las de este segundo tipo aparecen al mezclar: cuando el que sale primero es
+\texttt{derecha[j]}, es menor que cada uno de los \texttt{len(izquierda) - i} que
+quedan a la izquierda, y todos estaban antes que él en la lista. Con
+\mbox{\texttt{[5, 1, 4, 2]}}, la mitad \mbox{\texttt{[5, 1]}} tiene una inversión y
+queda \mbox{\texttt{[1, 5]}}; la mitad \mbox{\texttt{[4, 2]}} tiene otra y queda
+\mbox{\texttt{[2, 4]}}. Al mezclar sale el 1; luego el 2 y el 4 salen antes que el 5,
+que sigue a la izquierda: dos cruzadas más. En total, $1 + 1 + 2 = 4$, las mismas
+cuatro inversiones (y los cuatro intercambios) de la burbuja.
+
+\lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
+
 \subsection{Comparación}
 \begin{table}[htbp]
   \centering
