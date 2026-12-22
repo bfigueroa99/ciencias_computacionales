@@ -95,6 +95,32 @@ Recorre la lista comparando vecinos y los intercambia si están al revés. Tras 
 pasada, el mayor de lo que queda «sube» al final, como una burbuja. Si una
 pasada no intercambia nada, la lista ya está ordenada y se puede parar.
 
+Con \mbox{\texttt{[5, 1, 4, 2]}}, la primera pasada compara 5 y 1 (los cambia), 5 y 4 (los
+cambia) y 5 y 2 (los cambia): queda \mbox{\texttt{[1, 4, 2, 5]}}, con el 5 ya en su
+lugar. La segunda deja \mbox{\texttt{[1, 2, 4, 5]}} y la tercera no cambia nada, así
+que el algoritmo para. Por eso cada pasada mira un elemento menos: el final ya está
+listo.
+
+\textbf{Costo.} En el peor caso (por ejemplo, la lista al revés) hacen falta $n - 1$
+pasadas, con $(n-1) + (n-2) + \dots + 1 = n(n-1)/2$ comparaciones: $O(n^2)$. En el
+mejor caso (la lista ya ordenada) basta una pasada sin intercambios: $n - 1$
+comparaciones, $O(n)$. Cada intercambio de vecinos arregla exactamente un par que
+estaba al revés (una \textbf{inversión}), así que la burbuja hace tantos intercambios
+como inversiones tiene la entrada: \mbox{\texttt{[5, 1, 4, 2]}} tiene cuatro, (5,\,1),
+(5,\,4), (5,\,2) y (4,\,2), y la burbuja hace cuatro intercambios.
+
+Pocas inversiones significan pocos intercambios, pero no siempre pocas pasadas. En
+una pasada un elemento puede avanzar muchas posiciones (el mayor de lo que queda
+llega hasta el final), pero retrocede a lo más una. En \mbox{\texttt{[2, 3, 4, 5, 1]}},
+casi ordenada, con solo cuatro inversiones, el 1 necesita cuatro pasadas para llegar
+al principio: son 10 comparaciones, las mismas del peor caso. La inserción, con el
+mismo costo en notación $O$, hace un movimiento por inversión y a lo más $n - 1$
+comparaciones más (en total, 7 con esta lista), y por eso en la práctica suele ser más rápida.
+
+Es \textbf{estable} porque solo intercambia dos vecinos cuando el de la izquierda
+tiene clave estrictamente mayor (\texttt{>}): dos elementos con la misma clave nunca
+se cruzan.
+
 \lstinputlisting[language=Python, caption={Ordenamiento por burbuja}]{code/python/burbuja.py}
 
 \subsection{Inserción (\emph{insertion sort})}

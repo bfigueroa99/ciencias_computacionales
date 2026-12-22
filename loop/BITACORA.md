@@ -283,3 +283,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #37
 - Siguiente: no toca `loop/loop.py` ni `loop/LECCIONES.md` por el borrador #21; si #21 entra, la lección puede anotarse ahí.
+
+## Loop 27 · CONTENIDO · 2026-12-22
+- Qué: «Burbuja» pasa de tres líneas a una explicación: una traza con `[5, 1, 4, 2]`, el costo con la cuenta de comparaciones en el peor y el mejor caso, intercambios = inversiones, por qué pocas inversiones no aseguran pocas pasadas (`[2, 3, 4, 5, 1]`) y por eso la inserción suele ganar, y por qué es estable.
+- Por qué: la sección era de tres líneas (directiva 1). Fuente: Wikipedia, «Bubble sort».
+- Verificación: una traza en Python del mismo algoritmo: `[5, 1, 4, 2]` → 3 pasadas, 6 comparaciones, 4 intercambios = 4 inversiones; al revés de 5 → 10; `[2, 3, 4, 5, 1]` → 4 pasadas y 10 comparaciones, la inserción 7; intercambios = inversiones y la cota de la inserción en 500 listas al azar; 0 `Overfull`; página 11 renderizada (una lista partida entre líneas quedó en `\mbox`); `python3 loop/loop.py puerta` → VERDE con 183 pruebas (base 183) y `pdf: el PDF compila (26 páginas)`.
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (un error corregido: «con pocas inversiones termina rápido» es falso para la burbuja; más cinco menores: qué avanza en una pasada, por qué gana la inserción, qué vecinos cambia, «por ejemplo» en el peor caso, las inversiones como pares)
+- Issues: sin pedidos
+- PR: #38
+- Siguiente: «Inserción» sigue en tres líneas; su costo es $O(n + \text{inversiones})$, que ahora se puede explicar con lo de la burbuja.
