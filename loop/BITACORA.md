@@ -305,3 +305,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #39
 - Siguiente: «Inserción» sigue en tres líneas; con las inversiones ya explicadas, su costo $O(n + \text{inversiones})$ cabe en una iteración CONTENIDO.
+
+## Loop 29 · CORRECCION · 2026-12-22
+- Qué: el párrafo de Timsort deja de decir solo «mezcla + inserción»: explica que es un ordenamiento por mezcla adaptativo (tramos ascendentes o descendentes, alargados hasta *minrun* con inserción binaria, mezclados de a dos vecinos), que desde Python 3.11 ordena las mezclas con la regla de Powersort, y que con una lista ordenada o estrictamente decreciente le bastan $n - 1$ comparaciones.
+- Por qué: «mezcla + inserción» quedaba incompleto y no recogía el cambio de 3.11. Fuentes: `Objects/listsort.txt` de CPython 3.13, `MAX_MINRUN` en `Objects/listobject.c` y `Misc/NEWS.d/3.11.0a1.rst`.
+- Verificación: Python 3.13, `sorted` con `__lt__` contado: 1000 elementos ordenados → 999 comparaciones, 1000 decrecientes → 999; 0 `Overfull`; página 14 renderizada; `python3 loop/loop.py puerta` → VERDE con 191 pruebas (base 191) y `pdf: el PDF compila (28 páginas)` (antes 27, por el flujo del texto).
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; confirmó cada afirmación contra las fuentes; aplicados: tramos descendentes, qué es *minrun*, qué hace la búsqueda binaria, tramos vecinos, «un ordenamiento por mezcla»; anotado: con repetidos una lista decreciente cuesta más que $n - 1$)
+- Issues: sin pedidos
+- PR: #40
