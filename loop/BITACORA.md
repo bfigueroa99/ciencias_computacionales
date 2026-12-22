@@ -261,3 +261,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #35
 - Siguiente: la nota de la tabla `tab:lineales` dice «hay que agrandar el arreglo» también para sacar del final, donde se achica (CORRECCION). «Burbuja» e «Inserción» siguen en tres líneas sin su costo.
+
+## Loop 25 · CORRECCION · 2026-12-22
+- Qué: la tabla de estructuras lineales precisa dos cosas: el asterisco de «amortizado» cubre también sacar del final («o, al sacar, achicarlo») y el acceso por índice de `deque` es $O(n)$ en el medio pero $O(1)$ en los extremos (nota †). En «Pilas», desapilar también es amortizado.
+- Por qué: la nota solo hablaba de agrandar; CPython achica la lista al sacar cuando baja de la mitad de su capacidad (`list_resize` en `Objects/listobject.c`, 3.13, llamada desde `list_pop_impl`). La documentación de `collections.deque`: «Indexed access is O(1) at both ends but slows to O(n) in the middle».
+- Verificación: página 17 renderizada: con la nota en una línea se ensanchaba la columna de la cola, en dos queda como antes; 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (26 páginas)`.
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; confirmó las dos notas contra las fuentes; aplicado: desapilar amortizado en «Pilas»)
+- Issues: sin pedidos
+- PR: #36
+- Siguiente: la tabla no tiene «Agregar al principio» (`insert(0, x)` $O(n)$, `appendleft` $O(1)$), que el texto de Listas sí nombra; la fila «Sacar del final» de la cola muestra un `pop()` que una cola no usa.
