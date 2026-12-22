@@ -119,6 +119,19 @@ en memoria. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar a
 sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$,
 porque hay que correr todos los demás.
 
+¿Cómo puede costar $O(1)$ agregar al final si el bloque de memoria tiene un tamaño
+fijo? Porque el arreglo reserva más lugar del que usa (su \emph{capacidad}). Mientras
+quede lugar, agregar es escribir en la siguiente casilla. Cuando se llena, pide un
+bloque más grande, copia todo y sigue: esa vez cuesta $O(n)$. El truco está en
+agrandar en \emph{proporción} a lo que ya hay y no de a una casilla. El ejemplo duplica
+la capacidad: para agregar $n$ elementos copia $1 + 2 + 4 + \dots$, menos de $2n$ en
+total, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
+\emph{amortizado}: alguna vez es caro, pero repartido entre todos es constante. CPython
+agranda su \texttt{list} en algo más de un octavo en vez del doble, pero la cuenta es
+la misma: con cualquier crecimiento proporcional, el promedio queda acotado.
+
+\lstinputlisting[language=Python, caption={Arreglo dinámico que duplica su capacidad y cuenta sus copias}]{code/python/arreglo.py}
+
 \subsection{Pilas}
 Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
 \emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
