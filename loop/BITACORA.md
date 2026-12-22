@@ -217,3 +217,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; aplicados: el `rel_tol` por omisión y por qué contra 0 solo vale un 0 exacto, la prueba con `rel_tol=0.5`, el docstring que nombra la tolerancia absoluta)
 - Issues: sin pedidos
 - PR: #31
+
+## Loop 21 · CONTENIDO · 2026-12-22
+- Qué: «Sintaxis Básica» de JavaScript pasa del Hola Mundo a explicar llaves, comentarios, el punto y coma y cuándo la ASI no lo pone, `const`/`let`/`var` y su alcance, las dos formas de función y `for…of` frente a `for…in`, con dos fragmentos cortos.
+- Por qué: la sección era solo un listado (directiva 1). Fuente: MDN (Grammar and types, Loops and iteration, Lexical grammar, Arrow functions).
+- Verificación: con `node` (v22): `const` reasignado → `TypeError` y `push` funciona; `let` fuera de su bloque → `undefined` con `typeof`, `var` sigue visible; `for…in` → `0 string`, `1 string`; una línea que empieza con `(` se une a la anterior (`typeof c` → `number`); 0 `Overfull`; `python3 loop/loop.py puerta` → VERDE con 151 pruebas (base 151) y `pdf: el PDF compila (24 páginas)` (antes 23).
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (un error corregido: la ASI no inserta el punto y coma en todo salto de línea; más ocho menores: qué fija `const`, `var` fuera de funciones, `this` en la función flecha, `else if`, el comentario del listado)
+- Issues: sin pedidos
+- PR: #32
+- Siguiente: el código de JavaScript sigue en `lstlisting`, sin archivo ni prueba (hay `node` en la nube, pero no en `entorno --instalar`); #6 y #21 esperan al dueño.
