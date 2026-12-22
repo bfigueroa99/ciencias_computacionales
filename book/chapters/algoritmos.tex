@@ -144,7 +144,7 @@ mezcla las cuenta en $O(n \log n)$ mientras ordena. Una inversión tiene sus dos
 elementos en la misma mitad (y la cuenta la llamada recursiva) o uno en cada mitad.
 Las de este segundo tipo aparecen al mezclar: cuando el que sale primero es
 \texttt{derecha[j]}, es menor que \texttt{izquierda[i]} y, como la izquierda ya está
-ordenada, también que cada uno de los \texttt{len(izquierda) - i} que quedan ahí; y
+ordenada, también que cada uno de los \mbox{\texttt{len(izquierda) - i}} que quedan ahí; y
 todos estaban antes que él en la lista. En un empate sale primero el de la izquierda
 (\texttt{<=}): así la mezcla sigue siendo estable y dos iguales no cuentan como
 inversión. Con
@@ -154,7 +154,7 @@ queda \mbox{\texttt{[1, 5]}}; la mitad \mbox{\texttt{[4, 2]}} tiene otra y queda
 que sigue a la izquierda: dos cruzadas más. En total, $1 + 1 + 2 = 4$, las mismas
 cuatro inversiones (y los cuatro intercambios) de la burbuja. El código es la misma
 mezcla de arriba con un contador: lo único nuevo es la línea
-\texttt{cruzadas += len(izquierda) - i}.
+\mbox{\texttt{cruzadas += len(izquierda) - i}}.
 
 \lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
 
