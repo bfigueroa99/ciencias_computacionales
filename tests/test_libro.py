@@ -251,3 +251,45 @@ def test_el_interlineado_de_la_portada_no_aprieta_el_titulo():
     for tamano, interlineado in medidas:
         por_tamano.setdefault(tamano, set()).add(interlineado)
     assert all(len(v) == 1 for v in por_tamano.values()), por_tamano
+
+
+# Diseño de página: geometry sin medidas que se pisen y con lugar para el encabezado.
+PREAMBULO = LIBRO / "structure" / "preamble.tex"
+PT = {"pt": 1, "bp": 72.27 / 72, "mm": 72.27 / 25.4, "cm": 72.27 / 2.54, "in": 72.27}
+
+
+def _opciones_geometry():
+    texto = "\n".join(l for _, l in lineas_de_codigo_tex(PREAMBULO))
+    crudas = re.findall(r"\\usepackage\[((?:[^\[\]]|\{[^{}]*\})*)\]\{geometry\}", texto)
+    crudas += re.findall(r"\\geometry\s*\{((?:[^{}]|\{[^{}]*\})*)\}", texto)
+    assert crudas, "geometry no tiene opciones"
+    opciones = {}
+    for parte in re.split(r",(?![^{]*\})", ",".join(crudas)):
+        if "=" in parte:
+            clave, valor = parte.split("=", 1)
+            opciones[clave.strip()] = valor.strip()
+    return opciones
+
+
+def _ambos_lados(opciones, lado_a, lado_b, ejes):
+    if ({"margin"} | ejes) & opciones.keys():
+        return True
+    return bool({lado_a, f"{lado_a[0]}margin"} & opciones.keys()) and bool(
+        {lado_b, f"{lado_b[0]}margin"} & opciones.keys()
+    )
+
+
+def test_geometry_no_sobreespecifica_la_pagina():
+    # Con los dos márgenes de un eje fijados, el ancho (o alto) sobra y geometry lo ignora con un aviso.
+    o = _opciones_geometry()
+    if _ambos_lados(o, "left", "right", {"hmargin"}):
+        assert not {"total", "body", "text", "width", "textwidth", "hscale"} & o.keys()
+    if _ambos_lados(o, "top", "bottom", {"vmargin"}):
+        assert not {"total", "body", "text", "height", "textheight", "vscale"} & o.keys()
+
+
+def test_el_encabezado_tiene_su_alto():
+    # fancyhdr pide al menos 15,35pt con letra de 12pt; con 12pt (por omisión) avisa en cada página.
+    alto = _opciones_geometry().get("headheight", "")
+    medida = re.fullmatch(r"([\d.]+)\s*(pt|bp|mm|cm|in)", alto)
+    assert medida and float(medida.group(1)) * PT[medida.group(2)] >= 15.4, alto

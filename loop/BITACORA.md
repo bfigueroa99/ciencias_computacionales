@@ -165,3 +165,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; aplicados: «en tiempo de ejecución», «el comportamiento de las páginas», el inglés de «funciones de primera clase» movido a donde se explica)
 - Issues: sin pedidos
 - PR: #26
+
+## Loop 16 · FORMATO · 2026-12-22
+- Qué: `geometry` lleva `headheight=16pt` y deja de dar `total={170mm,257mm}`, que los cuatro márgenes ya fijaban; dos pruebas en `tests/test_libro.py` lo exigen.
+- Por qué: la compilación daba 14 avisos: 12 de fancyhdr (`\headheight is too small (12.0pt)`, pide 15,35pt) y 2 de geometry (`Over-specification`, ignoraba `width` y `height`).
+- Verificación: `latexmk` antes y después: 14 avisos → 0, 22 páginas; el texto de las páginas 1, 5, 10, 15 y 20 idéntico con `pdftotext`, y la página 5 renderizada igual; las pruebas vistas fallar antes y con mutaciones (`width=`, `margin=` + `total`, `headheight=12pt`); `python3 loop/loop.py puerta` → VERDE con 105 pruebas (base 105) y `pdf: el PDF compila (22 páginas)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; midió la caja de texto igual en las dos versiones y el encabezado 2,49pt más arriba, dentro del papel; aplicados: sobreespecificación por eje, unidades en `headheight`, opciones leídas con llaves balanceadas)
+- Issues: sin pedidos
+- PR: #27
