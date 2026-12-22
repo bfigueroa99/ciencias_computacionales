@@ -79,7 +79,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `check` | el validador del loop: rutas y órdenes nombradas, tabla de modos igual a la del código, prompt sin hechos, permisos y guardia |
 | `pruebas` | `pytest` sobre los `test_*.py` de `book/code/` y `tests/`; la cantidad no baja de `loop/puerta_base.json` (trinquete) |
 | `libro` | el `.tex` sin TeX, desde `book/main.tex`: cada `\input`, `\include` y `\lstinputlisting` apunta a un archivo que existe, llaves y entornos cierran, ninguna etiqueta se repite y todo capítulo de `book/chapters/` está incluido |
-| `pdf` | `latexmk` compila `book/main.tex` en un directorio aparte; sin `latexmk` no aprueba (`entorno --instalar` instala TeX Live) |
+| `pdf` | `latexmk` compila `book/main.tex` en un directorio aparte; las cajas desbordadas (texto que se sale del margen) no suben de `loop/puerta_base.json`; sin `latexmk` o con TeX Live a medio instalar no aprueba (`entorno --instalar`) |
 | `secretos` | ninguna clave en los archivos del repo |
 | `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
@@ -88,7 +88,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
 - **Lo que no corrió falla**: no hay SKIP. Sin pruebas, el paso `pruebas` vale solo mientras la base sea 0.
 - **El PDF se compila en la puerta** (pedido del dueño, issue #3): `python3 loop/loop.py entorno --instalar` instala
-  TeX Live con `apt-get` si falta, y el paso `pdf` compila con `latexmk`. Un error de LaTeX es rojo; sin TeX la puerta
+  TeX Live con `apt-get` si falta, aparte y esperándolo en tramos (sale 124 mientras sigue: se vuelve a llamar), y el
+  paso `pdf` compila con `latexmk`. Un error de LaTeX o una caja desbordada más que la base es rojo; sin TeX la puerta
   sale 3 y no aprueba. La iteración anota en «Verificación» cuántas páginas salieron.
 
 ## 5. Por modo
@@ -154,7 +155,7 @@ El turno lo dispara la rotación de turnos-loops: abre una sesión, lee `.claude
 ```text
 Haz UNA iteración del loop de ciencias_computacionales (repo bfigueroa99/ciencias_computacionales). Nadie mira: no preguntes, decide y registra.
 1. En el checkout del repo (si no está, agrégalo con acceso de escritura y clónalo):
-   git fetch -q origin dev && git checkout -q -B loop-base origin/dev
+   git fetch -q origin dev:refs/remotes/origin/dev && git checkout -q -B loop-base origin/dev
 2. Lee .claude/skills/iteracion/SKILL.md de ese checkout (no la copia que cargó la sesión) y síguela entera.
    Si algo de este prompt la contradice, manda la skill.
 3. La rama del release es del dueño: nunca la toques. No crees, cambies ni borres tareas programadas.
