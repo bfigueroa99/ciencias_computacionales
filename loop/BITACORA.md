@@ -346,3 +346,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #43
 - Siguiente: la puerta sigue expuesta a avisos en latin-1 hasta que entre #21; #6 espera al dueño.
+
+## Loop 33 · CORRECCION · 2026-12-22
+- Qué: la tabla 2.3 suma «Agregar al principio» (`insert(0, x)` $O(n)$ en `list`) y la columna Cola pone una raya en lo que una cola no hace («Sacar del final», «Agregar al principio», «Acceso por índice»); «Colas» explica que una cola usa `append` y `popleft`, que mirar el frente (`d[0]`) es $O(1)$ y qué más puede el `deque` (`appendleft`, `pop()`) y a qué costo `d[i]` en el medio.
+- Por qué: el «Siguiente» del Loop 32: la tabla no tenía «Agregar al principio», que el texto de Listas nombra, y la cola mostraba un `pop()` que una cola no usa.
+- Verificación: `python3 -c` con `deque` (`appendleft`, `pop`, `popleft`); la documentación de `collections.deque` como fuente de los costos; PDF compilado con `latexmk` y leído con `pdftotext` (tabla 2.3 con cinco filas, párrafo en la página 21); `python3 loop/loop.py puerta` → VERDE con 213 pruebas (base 213) y `pdf: el PDF compila (30 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria
+- Revisión: subagente (un bloqueante aplicado: la columna Cola daba $O(n)$ al acceso por índice que una cola no hace, ahora raya y el costo va al texto; aplicadas tres de redacción: «dos operaciones, una en cada extremo», `pop()` sin argumento, «ya no se comporta como cola»)
+- Issues: sin pedidos
+- PR: #46
+- Siguiente: #6 espera al dueño; la puerta sigue expuesta a avisos en latin-1 hasta que entre #21.
