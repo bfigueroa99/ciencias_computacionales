@@ -250,3 +250,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #34
 - Siguiente: `>>` y `<<` en el texto (fuera de listados) se rompen con babel; una guarda en el paso `libro` lo evitaría (META o FORMATO). #6 y #21 esperan al dueño.
+
+## Loop 24 · CONTENIDO · 2026-12-22
+- Qué: «Pilas» pasa de tres líneas a una explicación: la cima y las cuatro operaciones con su costo, la pila vacía, la lista como pila (y `queue.LifoQueue`, para hilos), la revisión de paréntesis paso a paso con sus tres fallas, y la pila de llamadas con el marco y el `RecursionError`.
+- Por qué: la sección era de tres líneas (directiva 1). Fuentes: tutorial de Python §5.1.1 «Using Lists as Stacks», documentación de `queue` y de `sys.getrecursionlimit`.
+- Verificación: `parentesis_balanceados` con `([)]`, `((` y `())` → `False`; `[].pop()` → `IndexError`; `sys.getrecursionlimit()` → 1000 y una recursión sin caso base llega a 999 en Python 3.13; 0 `Overfull`; página 15 renderizada; `python3 loop/loop.py puerta` → VERDE con 164 pruebas (base 164) y `pdf: el PDF compila (26 páginas)` (antes 25).
+- Rinde: producto
+- Skills: teach, source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: «Python no trae pila» era falso por `queue.LifoQueue`, el guion bajo no impide leer, el cierre con la pila vacía, el marco y qué cuenta el límite de recursión, el costo de las operaciones)
+- Issues: sin pedidos
+- PR: #35
+- Siguiente: la nota de la tabla `tab:lineales` dice «hay que agrandar el arreglo» también para sacar del final, donde se achica (CORRECCION). «Burbuja» e «Inserción» siguen en tres líneas sin su costo.
