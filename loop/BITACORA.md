@@ -134,3 +134,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: Refs #10
 - PR: #23
 - Siguiente: cerrar #10 (su única casilla, CIE-6). #6 espera al dueño (`loop:necesita-humano`).
+
+## Loop 13 · CONTENIDO · 2026-12-22
+- Qué: «Introducción a JavaScript» pasa de una línea a una explicación: funciones de primera clase, el lenguaje (ECMAScript) y su entorno (navegador o Node.js), la coerción de tipos comparada con Python y el bucle de eventos con un fragmento de tres líneas y su costo; la sección del DOM gana `\label{sec:dom}`.
+- Por qué: la sección era de una línea (directiva 1, contenido). Fuente: MDN (JavaScript, JavaScript technologies overview, Execution model).
+- Verificación: `node` (v22): `"3"+4` → `34`, `"3"*4` → `12`, el fragmento imprime `uno`, `dos`, `tres`; `python3 loop/loop.py puerta` → VERDE con 96 pruebas (base 96) y `pdf: el PDF compila (21 páginas)` (antes 20).
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (tres errores corregidos: `console.log` es del anfitrión, un hilo por programa y no por lenguaje, la función entra a la cola cuando ocurre el evento; más seis menores de precisión y términos en inglés)
+- Issues: sin pedidos
+- PR: #24
+- Siguiente: el primer párrafo, del dueño, dice «justo-a-tiempo» con guiones y «scripting» sin traducir (CORRECCION); «Sintaxis Básica» de JavaScript y de Python siguen siendo solo un Hola Mundo.
