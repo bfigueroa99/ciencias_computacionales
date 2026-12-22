@@ -179,7 +179,7 @@ para la pila de llamadas de un programa y para revisar paréntesis.
 Como con los platos, solo se trabaja con el de arriba, la \textbf{cima} (\emph{top}).
 Una pila tiene cuatro operaciones: \textbf{apilar} (\emph{push}) pone un elemento en la
 cima, \textbf{desapilar} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}
-(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$ (apilar, amortizado). Desapilar o mirar
+(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$ (apilar y desapilar, amortizado). Desapilar o mirar
 una pila vacía es un error: el ejemplo lanza \texttt{IndexError}, igual que
 \texttt{[].pop()} en Python.
 
@@ -231,9 +231,11 @@ orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
     Agregar al final & $O(1)$* & $O(1)$* & $O(1)$ \\
     Sacar del final & $O(1)$* & $O(1)$* & $O(1)$ \\
     Sacar del principio & $O(n)$ & --- & $O(1)$ \\
-    Acceso por índice & $O(1)$ & --- & $O(n)$ \\
+    Acceso por índice & $O(1)$ & --- & $O(n)$\textsuperscript{\dag} \\
     \hline
-    \multicolumn{4}{l}{\footnotesize * amortizado: alguna vez hay que agrandar el arreglo.}
+    \multicolumn{4}{l}{\footnotesize * amortizado: alguna vez hay que agrandar el arreglo}\\
+    \multicolumn{4}{l}{\footnotesize \phantom{*} (o, al sacar, achicarlo).}\\
+    \multicolumn{4}{l}{\footnotesize \dag\ en el medio; en los extremos (\texttt{d[0]}, \texttt{d[-1]}) es $O(1)$.}
   \end{tabular}
 \end{table}
 
