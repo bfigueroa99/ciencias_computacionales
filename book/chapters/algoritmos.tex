@@ -175,8 +175,15 @@ mezcla de arriba con un contador: lo único nuevo es la línea
 \end{table}
 
 En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
-\texttt{list.sort()} de Python usan \emph{Timsort} (mezcla + inserción), que es
-estable y toma $O(n \log n)$ en el peor caso.
+\texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
+aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
+(\emph{runs}), ascendentes o descendentes (estos los da vuelta). Los tramos más cortos
+que un mínimo (\emph{minrun}, a lo más 64) los alarga con una inserción que busca el
+lugar con búsqueda binaria: menos comparaciones, los mismos movimientos. Con menos de
+64 elementos, eso ordena la lista entera. Después mezcla dos tramos vecinos a la vez;
+desde Python~3.11, el orden de esas mezclas sigue la regla de \emph{Powersort}. Es
+estable, toma $O(n \log n)$ en el peor caso y, con una lista ya ordenada (o
+estrictamente decreciente), le bastan $n - 1$ comparaciones.
 
 La columna «Estable» importa cuando se ordena por dos criterios. Para ordenar alumnos
 por curso y, dentro de cada curso, por nombre, basta con ordenar primero por el
