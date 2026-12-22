@@ -184,5 +184,5 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Skills: ninguna
 - Revisión: propia
 - Issues: sin pedidos
-- PR: #PENDIENTE
+- PR: #28
 - Siguiente: que el dueño decida #21; CONTENIDO tiene «Sintaxis Básica» de Python y de JavaScript, que hoy son solo un Hola Mundo.
