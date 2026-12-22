@@ -4,6 +4,7 @@ Correr desde la raíz del repo:  python3 -m pytest book/code
 """
 
 import random
+import weakref
 
 import pytest
 from arreglo import ArregloDinamico
@@ -60,6 +61,20 @@ def test_sacar_devuelve_el_ultimo():
     assert len(a) == 1 and a[0] == 1
 
 
+class _Cosa:
+    pass
+
+
+def test_sacar_suelta_la_referencia():
+    a = ArregloDinamico()
+    cosa = _Cosa()
+    ref = weakref.ref(cosa)
+    a.agregar(cosa)
+    del cosa
+    assert a.sacar() is ref()
+    assert ref() is None  # el arreglo ya no la retiene
+
+
 def test_contra_list_con_operaciones_al_azar():
     azar = random.Random(14)
     a, referencia = ArregloDinamico(), []
@@ -71,4 +86,8 @@ def test_contra_list_con_operaciones_al_azar():
             a.agregar(x)
             referencia.append(x)
         assert len(a) == len(referencia)
+        if referencia:
+            assert a[-1] == referencia[-1]
+            i = azar.randrange(-len(referencia), len(referencia))
+            assert a[i] == referencia[i]
     assert [a[i] for i in range(len(a))] == referencia
