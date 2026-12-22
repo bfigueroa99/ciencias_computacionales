@@ -251,3 +251,33 @@ def test_el_interlineado_de_la_portada_no_aprieta_el_titulo():
     for tamano, interlineado in medidas:
         por_tamano.setdefault(tamano, set()).add(interlineado)
     assert all(len(v) == 1 for v in por_tamano.values()), por_tamano
+
+
+# Diseño de página: geometry sin medidas que se pisen y con lugar para el encabezado.
+PREAMBULO = LIBRO / "structure" / "preamble.tex"
+
+
+def _opciones_geometry():
+    texto = "\n".join(l for _, l in lineas_de_codigo_tex(PREAMBULO))
+    bloque = re.search(r"\\geometry\{(.*?)\n\}", texto, re.S)
+    assert bloque, "falta el bloque \\geometry{...}"
+    opciones = {}
+    for parte in re.split(r",\s*(?![^{]*\})", bloque.group(1)):
+        if "=" in parte:
+            clave, valor = parte.split("=", 1)
+            opciones[clave.strip()] = valor.strip()
+    return opciones
+
+
+def test_geometry_no_sobreespecifica_la_pagina():
+    # Con los cuatro márgenes dados, total/width/height sobran y geometry los ignora con un aviso.
+    opciones = _opciones_geometry()
+    margenes = {"left", "right", "top", "bottom"} <= opciones.keys()
+    assert not (margenes and {"total", "width", "height", "textwidth", "textheight"} & opciones.keys())
+
+
+def test_el_encabezado_tiene_su_alto():
+    # fancyhdr pide al menos 15,4pt con 12pt de letra; con 12pt (por omisión) avisa en cada página.
+    alto = _opciones_geometry().get("headheight", "")
+    medida = re.fullmatch(r"([\d.]+)pt", alto)
+    assert medida and float(medida.group(1)) >= 15.4, alto
