@@ -6,10 +6,12 @@ Correr desde la raíz del repo:  python3 -m pytest book/code
 import random
 
 import pytest
+
 from burbuja import ordenar_burbuja
 from estabilidad import ALUMNOS, por_curso_y_nombre
 from insercion import ordenar_insercion
 from mezcla import ordenar_mezcla
+
 
 def ordenar_python(datos, clave):
     return sorted(datos, key=clave)
@@ -47,10 +49,11 @@ def test_no_modifica_la_lista_original():
 
 
 def test_sin_estabilidad_se_pierde_el_orden_por_nombre():
-    # Un orden que no respeta los empates (aquí, invertirlos) desarma la primera pasada.
+    # Invierte los empates: es un orden válido, pero inestable, y desarma la primera pasada.
     def inestable(datos, clave):
         return sorted(datos, key=clave, reverse=True)[::-1]
 
-    resultado = por_curso_y_nombre(ALUMNOS, inestable)
-    assert [a[1] for a in resultado] == ["1A", "1A", "1A", "1B", "1B"]
-    assert resultado != por_curso_y_nombre(ALUMNOS, ordenar_python)
+    assert por_curso_y_nombre(ALUMNOS, inestable) == [
+        ("Diego", "1A"), ("Carla", "1A"), ("Ana", "1A"),
+        ("Elisa", "1B"), ("Beto", "1B"),
+    ]
