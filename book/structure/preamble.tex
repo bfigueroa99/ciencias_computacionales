@@ -56,7 +56,9 @@
 % --- Código Fuente ---
 \usepackage{listings}
 \usepackage{accsupp} % texto de reemplazo al copiar (flecha de línea partida)
-\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado}}
+\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado}\renewcommand{\lstlistlistingname}{Índice de listados}}
+% En el índice de listados, «2.10.» necesita más que los 2,3em de listings.
+\makeatletter\renewcommand*{\l@lstlisting}{\@dottedtocline{1}{1.5em}{2.8em}}\makeatother
 \usepackage{caption}
 
 \DeclareCaptionFormat{listing}{\rule{\dimexpr\textwidth\relax}{0.4pt}\par\vskip1pt#1#2#3}

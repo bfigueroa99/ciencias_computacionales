@@ -394,3 +394,41 @@ def test_la_guarda_lee_las_opciones_de_un_listado(tmp_path):
         encoding="utf-8",
     )
     assert [n for n, _ in dobles_angulos(_texto_revisable(ruta))] == [1]
+
+
+# ------------------------------------------------------- índice de listados
+
+MAIN = LIBRO / "main.tex"
+
+
+def _listados_con_titulo():
+    """Listados del libro que llevan caption (y entran al índice de listados)."""
+    total = 0
+    for ruta in TEX:
+        for _, linea in lineas_de_codigo_tex(ruta):
+            m = re.search(r"\\(?:lstinputlisting|begin\{lstlisting\})\s*\[([^\]]*)\]", linea)
+            if m and re.search(r"(?<!\w)caption\s*=", m.group(1)):
+                total += 1
+    return total
+
+
+def test_el_libro_trae_un_indice_de_listados():
+    # Cada listado lleva número y título («Listado 2.1»); el índice los hace hallables.
+    pedido = [l for _, l in lineas_de_codigo_tex(MAIN) if "\\lstlistoflistings" in l]
+    assert pedido, "falta \\lstlistoflistings en main.tex"
+    assert _listados_con_titulo() >= 2
+
+
+def test_el_indice_de_listados_se_titula_en_espanol():
+    # Sin esto, listings lo titula «Listings».
+    texto = PREAMBULO.read_text(encoding="utf-8")
+    assert re.search(r"\\renewcommand\{\\lstlistlistingname\}\{Índice de listados\}", texto)
+
+
+def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
+    # «2.10.» con los 2,3em de listings toca el título (Loop 30, visto en el PDF).
+    m = re.search(
+        r"\\renewcommand\*?\{\\l@lstlisting\}\{\\@dottedtocline\{1\}\{[\d.]+em\}\{([\d.]+)em\}\}",
+        PREAMBULO.read_text(encoding="utf-8"),
+    )
+    assert m and float(m.group(1)) >= 2.8
