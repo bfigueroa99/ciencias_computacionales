@@ -335,3 +335,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; comprobó la cota en todas las permutaciones hasta n = 7; aplicados: cuándo una comparación detiene el `while`, «corrimientos», «pasa antes», «memoria extra constante»)
 - Issues: sin pedidos
 - PR: #42
+
+## Loop 32 · EJEMPLOS · 2026-12-22
+- Qué: después del listado de la pila, «Recursión o pila explícita» con `book/code/python/aplanar.py`: aplanar una lista anidada con recursión y con la `Pila` del libro; 19 pruebas en `test_aplanar.py` (las dos coinciden, la recursiva revienta con 5000 niveles y el límite en 1000, la de la pila aplana 100 000).
+- Por qué: «Pilas» explicaba la pila de llamadas, el caso base y el `RecursionError` sin código (tema sin ejemplo).
+- Verificación: las pruebas vistas fallar sin el módulo y con la mutación sin `reversed` (3 fallan); `python3 -m pytest -q book/code tests` → 213 passed; un `Overfull \hbox` de 19pt por `\texttt{sys.getrecursionlimit()}` hizo reventar el paso `pdf` con `UnicodeDecodeError` (el arreglo de la puerta espera en #21), reescrito (0 avisos); página 19 renderizada; `python3 loop/loop.py puerta` → VERDE con 213 pruebas (base 213) y `pdf: el PDF compila (30 páginas)` (antes 29).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; seis mutaciones atrapadas; aplicados: la recursiva copiaba sublistas con `extend` (O(n·d)) y ahora agrega a un solo resultado, la prueba fija el límite y lo restaura, llamadas hechas frente a vivas, la pila explícita como lista sin tope, reescribir una recursión a veces exige guardar en qué paso iba)
+- Issues: sin pedidos
+- PR: #43
+- Siguiente: la puerta sigue expuesta a avisos en latin-1 hasta que entre #21; #6 espera al dueño.
