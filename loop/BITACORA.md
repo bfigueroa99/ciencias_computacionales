@@ -315,3 +315,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (sin bloqueantes; confirmó cada afirmación contra las fuentes; aplicados: tramos descendentes, qué es *minrun*, qué hace la búsqueda binaria, tramos vecinos, «un ordenamiento por mezcla»; anotado: con repetidos una lista decreciente cuesta más que $n - 1$)
 - Issues: sin pedidos
 - PR: #40
+
+## Loop 30 · FORMATO · 2026-12-22
+- Qué: el libro suma un «Índice de listados» (página 5) después del de tablas, con el número ensanchado a 2,8em para que «2.10.» no toque su título; el título del listado 4.4 pone `for...of` y `for...in` en letra de código. Tres pruebas en `tests/test_libro.py`.
+- Por qué: el libro numera 18 listados y la introducción los nombra por número, pero no había dónde buscarlos. No cambia partes ni capítulos (LOOP.md §1).
+- Verificación: la hoja de las 28 páginas revisada antes (sin avisos `Overfull` ni `Underfull`); página 5 renderizada con 2,3em («2.10.Cola» pegado) y con 2,8em (separado); página 29 con el título 4.4; las pruebas del preámbulo vistas fallar con el de `origin/dev` y la del conteo con el lector viejo (12 contra 18); `python3 loop/loop.py puerta` → VERDE con 194 pruebas (base 194) y `pdf: el PDF compila (29 páginas)` (antes 28).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria
+- Revisión: subagente (sin bloqueantes; aplicados: la prueba contaba 12 listados y no 18, el título 4.4 sin letra de código; anotados: el índice de tablas sigue en 2,3em y las pruebas del preámbulo leen texto exacto)
+- Issues: sin pedidos
+- PR: #41
