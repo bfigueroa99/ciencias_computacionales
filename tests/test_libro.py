@@ -222,3 +222,29 @@ def test_los_indices_compilados_no_se_versionan():
     # CIE-5: main.lof y main.lot son auxiliares de la compilación, como el PDF.
     ignorados = (LIBRO / ".gitignore").read_text(encoding="utf-8").split()
     assert "*.lof" in ignorados and "*.lot" in ignorados
+
+
+# Portada (hallazgo CIE-6, issue #10): un título, un subtítulo y el autor.
+PORTADA = LIBRO / "structure" / "titlepage.tex"
+
+
+def _texto_portada():
+    return "\n".join(l for _, l in lineas_de_codigo_tex(PORTADA))
+
+
+def test_la_portada_no_repite_el_titulo():
+    assert _texto_portada().count("Ciencias de la Computación") == 1
+
+
+def test_la_portada_no_repite_notas_de_estudio_y_guia():
+    texto = _texto_portada().lower()
+    assert not ("notas de estudio" in texto and "una guía de estudio" in texto)
+
+
+def test_el_interlineado_de_la_portada_no_aprieta_el_titulo():
+    # \fontsize{tamaño}{interlineado}: el interlineado no baja del tamaño y es uno solo.
+    medidas = re.findall(r"\\fontsize\{([\d.]+)\}\{([\d.]+)\}", _texto_portada())
+    assert medidas
+    for tamano, interlineado in medidas:
+        assert float(interlineado) >= 1.2 * float(tamano), (tamano, interlineado)
+    assert len(set(medidas)) == 1, medidas
