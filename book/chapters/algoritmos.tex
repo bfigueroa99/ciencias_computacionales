@@ -179,29 +179,35 @@ para la pila de llamadas de un programa y para revisar paréntesis.
 Como con los platos, solo se trabaja con el de arriba, la \textbf{cima} (\emph{top}).
 Una pila tiene cuatro operaciones: \textbf{apilar} (\emph{push}) pone un elemento en la
 cima, \textbf{desapilar} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}
-(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía. Desapilar o mirar
+(\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$. Desapilar o mirar
 una pila vacía es un error: el ejemplo lanza \texttt{IndexError}, igual que
 \texttt{[].pop()} en Python.
 
-Python no trae una clase de pila porque la lista ya sirve: \texttt{append} apila y
-\texttt{pop()} sin índice desapila, las dos al final y en $O(1)$ amortizado. La clase
-\texttt{Pila} del ejemplo envuelve una lista para que solo se pueda usar como pila:
-quien la recibe no puede sacar ni leer un elemento del medio.
+Para el uso común no hace falta una clase de pila porque la lista ya sirve:
+\texttt{append} apila y \texttt{pop()} sin índice desapila, las dos al final y en
+$O(1)$ amortizado (la columna «Pila» de la tabla~\ref{tab:lineales}). La biblioteca
+estándar trae \texttt{queue.LifoQueue}, pero está pensada para pasar datos entre hilos.
+La clase \texttt{Pila} del ejemplo envuelve una lista para que se use solo como pila:
+la lista queda en \texttt{\_datos}, y el guion bajo avisa que no se toca desde afuera.
 
 La pila sirve cuando \emph{lo último que se abrió es lo primero que hay que cerrar}.
 Para revisar paréntesis, se recorre el texto: cada apertura se apila y cada cierre
 tiene que corresponder a la cima, que se desapila. En \texttt{([)]} se apilan
 \texttt{(} y \texttt{[}; llega \texttt{)}, pero la cima es \texttt{[}: no está
-balanceado. Al final la pila tiene que quedar vacía: en \texttt{((} sobran dos
-aperturas. Se mira cada carácter una vez, así que cuesta $O(n)$, y en el peor caso
+balanceado. Si llega un cierre con la pila vacía, como el último \texttt{)} de
+\texttt{())}, sobra un cierre. Y al final la pila tiene que quedar vacía: en
+\texttt{((} sobran dos aperturas. Se mira cada carácter una vez, así que cuesta $O(n)$, y en el peor caso
 (todo aperturas) la pila guarda los $n$.
 
 La \textbf{pila de llamadas} (\emph{call stack}) funciona igual: cada vez que se
-llama a una función se apila su estado (sus variables y dónde seguir), y cuando
-termina se desapila y el programa vuelve a quien la llamó. Por eso una función
-recursiva que nunca llega a su caso base llena la pila: Python la corta con un
-\texttt{RecursionError} al pasar el límite que da \texttt{sys.getrecursionlimit()}
-(1000, si no se cambia, en el Python 3.13 con que se probó). Deshacer en un editor es
+llama a una función se apila un \textbf{marco} (\emph{frame}) con su estado (sus
+variables y dónde seguir), y cuando termina se desapila y el programa vuelve a quien
+la llamó. Por eso una función recursiva que nunca llega a su caso base haría crecer la
+pila sin fin: Python la corta antes, con un \texttt{RecursionError}, cuando hay más
+llamadas activas que \texttt{sys.getrecursionlimit()} (1000 si no se cambia, en el
+Python 3.13 con que se probó). El límite cuenta todas las llamadas activas, no solo
+las de esa función, y existe para que el programa falle con un mensaje y no se caiga
+por agotar la pila de verdad. Deshacer en un editor es
 otra pila: cada acción se apila y deshacer saca la última.
 
 \lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
