@@ -50,7 +50,8 @@ elementos, a lo más 20, contra el millón de la lineal en el peor caso.
 \lstinputlisting[language=Python, caption={Búsqueda lineal y binaria, contando cuántos elementos miran}]{code/python/busqueda.py}
 
 Cómo están guardados los datos decidió el costo: si la lista se mantiene ordenada, se
-puede buscar en $O(\log n)$; si no, no queda más que la lineal.
+puede buscar en $O(\log n)$; si no, en una lista no queda más que la lineal. Con otra
+estructura se puede mejor: la sección~\ref{sec:hash} busca en $O(1)$ en promedio.
 
 \subsection{Cuando el costo explota: todos los subconjuntos}
 La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
@@ -430,3 +431,68 @@ reemplaza a la lista para el acceso por índice.
   \end{tabular}
 \end{table}
 
+\section{Tablas de Dispersión}
+\label{sec:hash}
+Buscar en una lista desordenada cuesta $O(n)$, y en una ordenada, $O(\log n)$. Una
+\textbf{tabla de dispersión} (\emph{hash table}) lo hace en $O(1)$ en promedio, sin ordenar
+nada. Es lo que hay detrás del \texttt{dict} y del \texttt{set} de Python.
+
+\subsection{La idea: calcular dónde está}
+Leer \texttt{lista[i]} es $O(1)$ porque la posición se sabe. La tabla usa eso con
+cualquier clave: guarda los datos en un arreglo de \textbf{casillas} (\emph{buckets}) y
+\emph{calcula} la casilla a partir de la clave. El cálculo tiene dos pasos. Primero, una
+\textbf{función de dispersión} (\emph{hash function}) convierte la clave en un número
+entero; en Python es \texttt{hash(clave)}. Después, el resto de dividirlo por la cantidad
+de casillas da una posición válida: \texttt{hash(clave) \% capacidad}. Para buscar se
+repite la cuenta y se mira solo esa casilla.
+
+Para que funcione, dos claves iguales tienen que dar el mismo número, y ese número no
+puede cambiar mientras la clave esté en la tabla. Por eso una lista no sirve de clave de un
+\texttt{dict}: si cambiara, su casilla ya no sería la calculada. Las que sí sirven se
+llaman \emph{hashables} (sección~\ref{sec:colecciones}).
+
+\subsection{Choques}
+Dos claves distintas pueden caer en la misma casilla: es un \textbf{choque}
+(\emph{collision}). Un entero chico como 3 es su propio \texttt{hash}, así que con 8
+casillas el 3 va a la casilla 3, el 20 a la 4 ($20 = 2 \cdot 8 + 4$) y el 11 otra vez a la
+3 ($11 = 8 + 3$). No se puede evitar: si hay más claves posibles que casillas, dos claves
+tienen que compartir alguna.
+
+La solución más simple es el \textbf{encadenamiento} (\emph{chaining}): cada casilla guarda
+una lista corta con todos los pares que cayeron ahí. Al buscar el 11 se mira la lista de la
+casilla 3 y se comparan las claves una por una: por eso se guarda la clave junto al valor.
+El \texttt{dict} de CPython usa la otra solución clásica, el \textbf{direccionamiento
+abierto} (\emph{open addressing}): si la casilla está ocupada, prueba otra según una regla
+fija.
+
+\subsection{Costo}
+Si las claves se reparten parejo, cada casilla tiene en promedio $n / m$ pares, donde $n$
+es la cantidad de pares y $m$ la de casillas. Ese cociente es el \textbf{factor de carga}
+(\emph{load factor}). Mientras no pase de una constante, buscar, poner y quitar cuestan
+$O(1)$ en promedio. Para eso la tabla crece: cuando hay más pares que casillas, el ejemplo
+duplica las casillas y reubica todo, porque con otra capacidad el resto de la división
+puede ser otro: el 11 pasa de la casilla 3 a la 11. Esa vez cuesta $O(n)$, pero repartido es constante, igual que en el arreglo
+dinámico.
+
+En el \emph{peor caso}, todas las claves caen en la misma casilla y buscar es recorrer una
+lista: $O(n)$. Puede pasar porque las claves siguen un patrón: con 8 casillas, los
+múltiplos de 8 van todos a la casilla 0 (el \texttt{dict} se defiende usando también el
+resto de los bits del número al probar otra casilla). Y alguien
+puede buscarlo a propósito, mandando a un servidor miles de textos que chocan. Por eso
+Python mezcla un número al azar en el \texttt{hash} de los textos, distinto en cada
+ejecución: \texttt{hash(\textquotedbl{}a\textquotedbl{})} no da lo mismo al volver a correr
+el programa, y no conviene guardarlo en un archivo.
+
+\subsection{Para qué sirve}
+Cada vez que un programa pregunta «¿esto ya lo vi?», conviene un \texttt{set} o un
+\texttt{dict} en vez de una lista. Por ejemplo, para encontrar dos números que sumen un
+objetivo, probar todas las parejas cuesta $O(n^2)$. La función \texttt{suman} recorre la
+lista una vez y, por cada número, pregunta si ya pasó el que le falta: $O(n)$ en promedio,
+a cambio de $O(n)$ de memoria. Con \mbox{\texttt{[2, 7, 11, 15]}} y objetivo 9, al llegar al
+7 le falta un 2, que ya está anotado: responde \texttt{(0, 1)}.
+
+Lo que se pierde es el orden de las claves. Una tabla no sirve para pedir «la menor» o
+«todas las que están entre 10 y 20» sin recorrerla entera; para eso conviene una lista
+ordenada. (El \texttt{dict} recuerda el orden en que se insertaron, que es otra cosa.)
+
+\lstinputlisting[language=Python, caption={Tabla de dispersión con encadenamiento, y un uso del \texttt{dict}}]{code/python/dispersion.py}
