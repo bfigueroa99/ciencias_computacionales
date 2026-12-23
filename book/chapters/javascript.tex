@@ -57,9 +57,21 @@ La sintaxis viene de la familia de C: los bloques van entre llaves \texttt{\{ \}
 la sangría es solo para leer mejor; los comentarios son \texttt{//} hasta el final
 de la línea o \texttt{/* \ldots{} */}. Las instrucciones simples (\emph{statements}) terminan
 en punto y coma. Si falta, el lenguaje lo inserta en muchos casos al final de la
-línea (\emph{automatic semicolon insertion}, ASI), pero no siempre: si la línea
-siguiente empieza con \texttt{(} o \texttt{[}, las lee como una sola. Por eso se
-recomienda escribirlo siempre.
+línea (\emph{automatic semicolon insertion}, ASI), pero no siempre. Si la línea
+siguiente puede ser la continuación de esta, lee las dos como una sola. Pasa, por
+ejemplo, cuando la siguiente empieza con \texttt{(}, \texttt{[}, \texttt{/},
+\texttt{+}, \texttt{-} o la comilla invertida que abre una plantilla de texto
+(\emph{template literal}):
+\begin{lstlisting}[language=JavaScript, caption=Sin punto y coma: las dos líneas se leen como una]
+const a = 1
+(2)          // se lee 1(2): TypeError, 1 no es una función
+\end{lstlisting}
+Por eso se recomienda escribirlo siempre. Hay casos al revés, que ese hábito no arregla.
+El más común es \texttt{return}: ahí el lenguaje sí corta al final de la línea. Con
+\texttt{return} en una línea y \texttt{42;} en la de abajo, la función devuelve
+\texttt{undefined}, el valor de lo que no tiene valor (el que da también una función sin
+\texttt{return}); con un objeto de varias propiedades abajo, el programa ni siquiera
+parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
 
 \subsection{Variables}
 Conviene declararlas antes de usarlas, con una de tres palabras:
