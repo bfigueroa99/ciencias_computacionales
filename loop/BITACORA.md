@@ -400,3 +400,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #52
 - Siguiente: «Un ejemplo: buscar en una lista» dice que sin orden «no queda más que la lineal»; un `set` o un `dict` busca en $O(1)$ en promedio.
+
+## Loop 38 · FORMATO · 2026-12-23
+- Qué: un listado ya no empieza al pie de la página con su título solo o con una línea: pide siete renglones (`needspace`) y, si no quedan, empieza en la siguiente; justo después de un título de sección no lo pide. El README nombra los paquetes que faltaban (`accsupp`, `needspace`, `etoolbox`).
+- Por qué: en el PDF, el título del arreglo dinámico cerraba la página 17 con todo su código en la 18, y el de la mezcla dejaba una línea.
+- Verificación: el PDF antes y después con `pdftotext`; un barrido de 43 alturas con una sección o un texto antes del listado (0 secciones solas, 0 títulos casi solos); la prueba nueva vista fallar sin el cambio; `python3 loop/loop.py puerta` → VERDE con 230 pruebas (base 230) y `pdf: el PDF compila (34 páginas, 0 cajas desbordadas, base 0)` (antes, 229 pruebas y 33 páginas).
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria; de turno code-simplification (un solo comando con nombre para los dos tipos de listado)
+- Revisión: subagente (listo con reservas; aplicados: tras un `\section` el corte dejaba solo al título de la sección, el umbral era mayor que lo que decía el comentario, los paquetes en el README; anotado: la prueba mira el texto del preámbulo y no el PDF)
+- Issues: sin pedidos
+- PR: #53
+- Siguiente: en el índice de listados, el título largo de «Tipos de datos» llega hasta el número de página. La entrada anterior dice 32 páginas y el PDF final de esa iteración tenía 33.
