@@ -20,7 +20,7 @@ def test_clasificar(n, esperado):
 
 @pytest.mark.parametrize(
     "texto, esperado",
-    [("", 0), ("xyz", 0), ("a", 1), ("Árbol", 2), ("murciélago", 5), ("AEIOU aeiou", 10)],
+    [("", 0), ("xyz", 0), ("a", 1), ("Árbol", 2), ("murciélago", 5), ("pingüino", 4), ("AGÜERO", 4), ("AEIOU aeiou", 10)],
 )
 def test_contar_vocales(texto, esperado):
     assert contar_vocales(texto) == esperado
