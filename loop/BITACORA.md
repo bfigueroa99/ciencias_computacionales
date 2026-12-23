@@ -650,3 +650,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #75
 - Siguiente: el índice de listados: un título llega al número de página y dos se parten; generadores y módulos en Python
+
+## Loop 61 · CORRECCION · 2026-12-23
+
+- Qué: en los índices, un título largo ya no llega hasta su número de página: los puntos ocupan al menos 1.5em, y si no caben, el título pasa a dos líneas sin estirarse ni cortar palabras. Dos títulos de listado son más cortos.
+- Por qué: «Tipos de datos: …, quitar repetidos 49» se leía pegado en el índice de listados; LaTeX deja que los puntos midan 0.
+- Verificación: se buscaron antes errores en los ejemplos de Python y en la ortografía del texto, sin encontrar. La prueba nueva compila un título que cabe justo y falla con cada una de las 4 formas de romper el arreglo; 0 cajas desbordadas; `python3 loop/loop.py puerta` → VERDE con 421 pruebas (base 421) y `pdf: el PDF compila (64 páginas, 0 cajas desbordadas, base 0)` (base anterior, 420).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (ir a la causa en `\@dottedtocline` en vez de acortar el título que se veía mal)
+- Revisión: subagente (listo con reservas; encontró que algunos títulos se desbordaban en vez de partirse y que la prueba no lo veía: corregido con el margen elástico, y la prueba usa ese título)
+- Issues: sin pedidos
+- PR: #76
+- Siguiente: FORMATO, `yield` y las otras palabras de Python que los listados no resaltan.
