@@ -918,7 +918,8 @@ Plaza, pero le toca recién después de Parque. Por eso un mismo nodo puede esta
 en la pila, y al sacarlo de nuevo se ignora. También se puede escribir con
 recursión, que usa la pila de llamadas. No da caminos cortos: en el ejemplo visita Puerto
 después de Parque, aunque está al lado de Plaza. Sirve para saber a qué se llega, para
-encontrar ciclos y para ordenar tareas que dependen unas de otras.
+encontrar ciclos y para ordenar tareas que dependen unas de otras, aunque para eso hay una forma más
+directa (sección~\ref{sec:topologico}).
 
 \textbf{Costo.} Los dos visitan una vez cada nodo al que se llega y miran una vez su lista de
 vecinos: a lo más, $O(V + E)$. Si las aristas tienen un largo o un costo distinto (kilómetros, minutos), la
@@ -926,6 +927,52 @@ menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza: para
 (sección~\ref{sec:dijkstra}).
 
 \lstinputlisting[language=Python, caption={Grafos: recorrido en anchura y en profundidad}]{code/python/grafos.py}
+
+\subsection{Tareas que dependen de otras: el orden topológico}
+\label{sec:topologico}
+Una malla de cursos es un grafo dirigido: cada flecha va de un requisito al curso que lo pide
+(figura~\ref{fig:malla}). ¿En qué orden se pueden tomar? Uno en que cada curso venga después de todos sus
+requisitos se llama \textbf{orden topológico} (\emph{topological sort}). Lo mismo resuelve un programa que
+instala paquetes, o el que decide qué archivos compilar primero.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \node[nodo] (Calculo) at (0, 0.9) {Cálculo};
+    \node[nodo] (Programacion) at (0, -0.9) {Programación};
+    \node[nodo] (Estructuras) at (3.8, -0.9) {Estructuras};
+    \node[nodo] (Algoritmos) at (7.6, 0.9) {Algoritmos};
+    \node[nodo] (Datos) at (7.6, -0.9) {Datos};
+    \node[nodo] (Tesis) at (11.4, 0) {Tesis};
+    \foreach \de/\a in {Programacion/Estructuras, Calculo/Algoritmos, Estructuras/Algoritmos,
+                        Estructuras/Datos, Algoritmos/Tesis, Datos/Tesis}
+      \draw[arista, ->] (\de) -- (\a);
+    \foreach \x/\s in {0/1, 3.8/2, 7.6/3, 11.4/4}
+      \node[nota, anchor=base] at (\x, -2) {semestre \s};
+  \end{tikzpicture}
+  \caption[Una malla de cursos y sus requisitos]{La malla del ejemplo. Cada flecha va de un requisito al curso que lo
+    pide, y cada curso está en el primer semestre en que se puede tomar.}
+  \label{fig:malla}
+\end{figure}
+
+La idea es la de quien arma su semestre: tomar lo que no tiene requisitos pendientes. Se cuenta cuántos le
+faltan a cada curso, y los que parten en cero entran a una cola. Al sacar uno se le descuenta un pendiente
+a cada curso que lo pide, y el que llega a cero entra. Sale \emph{un} orden, no \emph{el} orden: Cálculo y
+Programación se pueden tomar en cualquiera de los dos.
+
+Si dos cursos se piden entre sí, ninguno llega nunca a cero. Pasa lo mismo con cualquier ciclo, y por eso
+sirve para encontrarlos: si la cola se vacía y quedan cursos afuera, hay un ciclo y no existe ningún orden.
+Al revés también: si no hay ciclos, siempre queda alguno sin pendientes. Si no, desde un curso cualquiera se podría
+ir a un pendiente suyo, de ahí a otro, y así sin parar, y como los cursos se acaban, tarde o temprano
+uno se repetiría: eso es un ciclo.
+
+El costo es $O(V + E)$: cada curso entra una vez a la cola y cada flecha se descuenta una vez. Tener el orden
+facilita otras cuentas. \texttt{semestres} calcula el primero en que se puede tomar cada curso, que es uno
+más que el mayor de sus requisitos, y al recorrerlos en orden esos ya están calculados. Python trae el
+orden en el módulo \texttt{graphlib}: \texttt{TopologicalSorter} recibe un \texttt{dict} como este, su
+método \texttt{static\_order()} da el orden, y si hay un ciclo lanza \texttt{CycleError}.
+
+\lstinputlisting[language=Python, caption={Orden topológico de una malla y sus semestres}]{code/python/requisitos.py}
 
 \subsection{Cuando las aristas tienen un largo: Dijkstra}
 \label{sec:dijkstra}

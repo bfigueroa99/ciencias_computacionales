@@ -154,6 +154,23 @@ def _metro(figura):
                               "arista más lejos. Isla no tiene tramos y no se llega.")
 
 
+@ilustra("fig:malla")
+def _malla(figura):
+    from requisitos import MALLA, semestres
+
+    assert sorted(figura.lineas) == sorted(
+        Linea(previo, curso, "", "arista, ->") for curso in MALLA for previo in MALLA[curso])
+    semestre = semestres(MALLA)
+    columnas = {x: f"semestre {semestre[curso]}" for curso, (x, _) in figura.nodos.items()}
+    assert {curso: columnas[x] for curso, (x, _) in figura.nodos.items()} == {
+        curso: f"semestre {s}" for curso, s in semestre.items()}
+    assert figura.notas == {(x, -2): texto for x, texto in columnas.items()}
+    assert [columnas[x] for x in sorted(columnas)] == sorted(columnas.values())  # de izquierda a derecha
+    assert all(abs(y) <= 1 for _, y in figura.nodos.values())  # sobre sus notas
+    assert figura.leyenda == ("La malla del ejemplo. Cada flecha va de un requisito al curso que lo pide, y cada curso "
+                              "está en el primer semestre en que se puede tomar.")
+
+
 @ilustra("fig:arbol")
 def _arbol(figura):
     from arbol import ArbolBusqueda
