@@ -463,3 +463,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #58
 - Siguiente: el capítulo de Python no tiene clases, excepciones ni comprensiones.
+
+## Loop 44 · EJEMPLOS · 2026-12-23
+- Qué: sección «Grafos» (`sec:grafos`) con `grafos.py`: lista de adyacencia, recorrido en anchura con el camino más corto, recorrido en profundidad y costo, sobre un metro chico inventado.
+- Por qué: «Colas» nombraba el recorrido en anchura de un grafo y el libro no decía qué es un grafo.
+- Verificación: 8 pruebas nuevas, vistas fallar sin el módulo; comparan con una relajación lenta y con un DFS recursivo; `python3 loop/loop.py puerta` → VERDE con 273 pruebas (base 273) y `pdf: el PDF compila (41 páginas, 0 cajas desbordadas, base 0)` (base anterior, 265).
+- Rinde: producto
+- Skills: revision-adversaria; de turno code-simplification (DFS usaba un dict como conjunto y como orden a la vez: ahora son dos nombres)
+- Revisión: subagente (listo con reservas; aplicado: en profundidad se marca al salir de la pila, no al entrar, y el costo es sobre los nodos alcanzables; anotado: un origen que no existe no se trata aparte)
+- Issues: sin pedidos
+- PR: #59
+- Siguiente: CORRECCION con una auditoría del texto: 10 errores, 5 de ellos de gravedad media
