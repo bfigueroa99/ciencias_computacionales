@@ -28,6 +28,7 @@ class Cuenta:
             return NotImplemented
         return vars(self) == vars(otra)  # todos sus atributos
 
+
 class CuentaConCredito(Cuenta):
     """Hereda de Cuenta; cambia cuánto se puede girar y cómo se muestra."""
 

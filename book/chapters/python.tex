@@ -95,7 +95,8 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
 \end{table}
 
 Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
-\emph{hashables}: en la práctica, inmutables (números, textos, tuplas de inmutables).
+\emph{hashables}. De los tipos que trae Python, en la práctica son los inmutables (números,
+textos, tuplas de inmutables).
 Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
 
 \subsection{Mutables e inmutables}
@@ -194,12 +195,13 @@ Reciben primero el objeto sobre el que se las llama, y por costumbre ese paráme
 \texttt{self}. Escribir \texttt{ana.depositar(500)} es lo mismo que
 \texttt{Cuenta.depositar(ana, 500)}: por eso el \texttt{def} tiene un parámetro más que la
 llamada. El \texttt{self} no se puede omitir adentro. Un \texttt{saldo = 0} suelto crea una
-variable local que se pierde al terminar; el atributo es \texttt{self.saldo}.
+variable local que se pierde al terminar; el atributo es \texttt{self.saldo}. Lo mismo para
+llamar a otro método del objeto: \texttt{self.disponible()}.
 
 Lo que se gana es que las reglas quedan en un solo lugar. Todo el que use \texttt{girar} pasa
 por la misma revisión, y si el monto no sirve, \texttt{raise} corta el método con un error
 antes de tocar el saldo. Es un acuerdo y no un candado: Python deja escribir
-\texttt{ana.saldo = -5} desde afuera. Cuando un atributo es de uso interno se avisa con un
+\texttt{ana.saldo = -5} desde afuera. Cuando un atributo o un método es de uso interno se avisa con un
 guion bajo al principio, como \texttt{\_datos} en la pila de la primera parte.
 
 \subsection{Los métodos especiales}

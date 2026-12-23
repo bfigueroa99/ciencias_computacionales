@@ -59,6 +59,14 @@ def test_el_credito_cuenta_al_comparar_y_al_mostrar():
     assert repr(CuentaConCredito("Ana")) == "CuentaConCredito('Ana', 0, 0)"
 
 
+def test_solo_son_iguales_las_de_la_misma_clase():
+    class Otra(Cuenta):
+        pass
+
+    assert Otra("Ana", 1) == Otra("Ana", 1)
+    assert Otra("Ana", 1) != Cuenta("Ana", 1)
+
+
 def test_eq_le_deja_la_respuesta_al_otro_si_no_sabe():
     class IgualATodo:
         def __eq__(self, otra):
