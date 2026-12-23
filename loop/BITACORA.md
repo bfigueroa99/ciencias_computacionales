@@ -710,3 +710,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #80
 - Siguiente: CONTENIDO, la cota inferior de ordenar comparando y el ordenamiento por conteo.
+
+## Loop 66 · META · 2026-12-23
+
+- Qué: `python3 loop/mutar.py <ejemplo>` cambia el código de un ejemplo de a una cosa y muestra qué cambios no notan sus pruebas. `LOOP.md` la nombra en EJEMPLOS; no es parte de la puerta.
+- Por qué: en el loop 65 un guion suelto con esta idea encontró doce pruebas que faltaban.
+- Verificación: siete pruebas propias; 80 cortes en momentos al azar salieron en 0,1 s y sin dejar procesos ni copias; `python3 loop/loop.py puerta` → VERDE con 461 pruebas (base 461) y `pdf: el PDF compila (69 páginas, 0 cajas desbordadas, base 0)` (base anterior, 461).
+- Rinde: loop
+- Skills: revision-adversaria; de turno python-testing (la prueba parte de un ejemplo mal probado y pide que lo delate, y que calle cuando se prueba el borde)
+- Revisión: subagente (dos veces: el primero lo vetó porque un corte dejaba un pytest huérfano y una prueba pasaba en vacío; el segundo, listo con reservas: a veces el corte tardaba 15 s, corregido). Sin prueba quedan el límite de memoria y el cierre de lo que lance una prueba.
+- Issues: sin pedidos
+- PR: #81
+- Siguiente: CONTENIDO, la cota inferior de ordenar comparando y el ordenamiento por conteo.

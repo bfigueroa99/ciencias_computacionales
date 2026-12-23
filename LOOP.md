@@ -99,6 +99,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   primera vez.
 - **EJEMPLOS**: la prueba se ve fallar antes de escribir el código (`test-driven-development`), cubre los bordes
   (vacío, un elemento, repetidos) y compara contra una referencia cuando la hay (`sorted`, `collections.deque`).
+  `python3 loop/mutar.py <ejemplo>` cambia el código de a una cosa y muestra qué cambios no notan las pruebas: cada
+  uno es una prueba que falta o un cambio que no altera nada. Comparar solo el resultado no nota un costo perdido.
 - **CORRECCION**: cada corrección dice en el PR qué estaba mal y la fuente que lo respalda.
 - **FORMATO**: no cambia lo que §1 deja al dueño; mira el PDF compilado antes y después (la puerta lo compila).
 - **META**: cambia una cosa, con una prueba que falla sin el cambio, y nunca afloja la puerta.

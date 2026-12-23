@@ -7,9 +7,11 @@ import importlib.util
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -27,6 +29,7 @@ def cargar(nombre, ruta):
 
 
 loop = cargar("loop_cc", AQUI / "loop.py")
+mutar = cargar("mutar_cc", AQUI / "mutar.py")
 guardia = cargar("guardia_cc", RAIZ / ".claude/hooks/guardia.py")
 
 AHORA = "2026-12-14T12:00:00Z"
@@ -936,6 +939,87 @@ class Guardia(unittest.TestCase):
         rota = subprocess.run([sys.executable, str(ruta)], input="no es json", capture_output=True, text=True, env=env)
         self.assertEqual(rota.returncode, 0)
         self.assertIn("dejo pasar", rota.stderr)
+
+
+class Mutar(unittest.TestCase):
+    """loop/mutar.py encuentra lo que las pruebas de un ejemplo no notan."""
+
+    def correr(self, codigo, prueba, *modulos):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ejemplo.py").write_text(codigo, encoding="utf-8")
+            (Path(d) / "test_ejemplo.py").write_text("from ejemplo import f\n" + prueba, encoding="utf-8")
+            salida = io.StringIO()
+            with redirect_stdout(salida):
+                rc = mutar.main(modulos or ["ejemplo"], Path(d))
+            self.assertEqual((Path(d) / "ejemplo.py").read_text(encoding="utf-8"), codigo)
+            return rc, salida.getvalue()
+
+    def test_dice_que_cambio_no_se_nota_y_calla_si_se_prueba_el_borde(self):
+        codigo = "def f(n):\n    return n < 3\n"
+        rc, salida = self.correr(codigo, "def test():\n    assert f(0) and not f(9)\n")
+        self.assertEqual(rc, 0)
+        self.assertIn("2 cambios, 2 sin notar", salida)
+        self.assertIn("línea 2, otra comparación: return n < 3", salida)
+        self.assertIn("línea 2, 3 por 4: return n < 3", salida)
+        self.assertIn("2 cambios, 0 sin notar", self.correr(codigo, "def test():\n    assert f(2) and not f(3)\n")[1])
+
+    def test_un_ciclo_sin_fin_cuenta_como_notado(self):
+        codigo = "def f(n):\n    while n != 0:\n        n -= 1\n    return n\n"
+        with mock.patch.object(mutar, "SEGUNDOS", 3):
+            rc, salida = self.correr(codigo, "def test():\n    assert f(3) == 0\n")
+        self.assertEqual(rc, 0)
+        self.assertIn("4 cambios, 0 sin notar", salida)  # n += 1 y n -= 2 no terminan
+
+    def test_los_cambios_que_hace(self):
+        def cambiado(codigo):
+            return [nuevo for _, _, nuevo in mutar.mutantes(codigo)]
+        self.assertEqual(cambiado("0 <= i < n"), ["0 < i < n", "0 <= i <= n", "1 <= i < n"])
+        self.assertEqual(cambiado("a + b"), ["a - b"])
+        self.assertEqual(cambiado("a * b"), ["a + b"])
+        self.assertEqual(cambiado("a -= b"), ["a += b"])
+        self.assertEqual(cambiado("a and b"), ["a or b"])
+        self.assertEqual(cambiado("a or b"), ["a and b"])
+        self.assertEqual(cambiado("if a:\n    b"), ["if False:\n    b", "if True:\n    b"])
+        self.assertEqual(cambiado("a in b"), ["a not in b"])
+        self.assertEqual(cambiado("'texto', True, 1.5, a / b"), [])
+
+    def test_encuentra_las_pruebas_con_from_y_con_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            for nombre, texto in [("a", "import ejemplo"), ("b", "from ejemplo import f"), ("c", "import otro_ejemplo")]:
+                (Path(d) / f"test_{nombre}.py").write_text(texto, encoding="utf-8")
+            self.assertEqual(mutar.pruebas_de("ejemplo", Path(d)), ["test_a.py", "test_b.py"])
+
+    def test_si_pytest_muere_no_dice_que_se_noto(self):
+        prueba = "import os\ndef test():\n    f(1) == 1 or os.kill(os.getpid(), 9)\n"
+        rc, salida = self.correr("def f(n):\n    return n + 0\n", prueba)
+        self.assertEqual(rc, 0)
+        self.assertIn("0 por 1 (pytest salió con -9)", salida)
+
+    def test_al_cortarla_no_quedan_procesos_ni_copias(self):
+        with tempfile.TemporaryDirectory() as d:
+            copias, marca = Path(d) / "tmp", Path(d) / "pid"
+            copias.mkdir()
+            (Path(d) / "ejemplo.py").write_text("def f(n):\n    return n + 0\n", encoding="utf-8")
+            (Path(d) / "test_ejemplo.py").write_text(
+                "import os, time\nfrom ejemplo import f\ndef test():\n    if f(1) != 1:\n"
+                f"        open({str(marca)!r}, 'w').write(str(os.getpid()))\n        time.sleep(60)\n", encoding="utf-8")
+            guion = (AQUI / "mutar.py").read_text(encoding="utf-8").replace(
+                'Path(__file__).resolve().parent.parent / "book/code/python"', f"Path({d!r})")
+            (Path(d) / "guion.py").write_text(guion, encoding="utf-8")
+            p = subprocess.Popen([sys.executable, str(Path(d) / "guion.py"), "ejemplo"], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, env={**os.environ, "TMPDIR": str(copias)})
+            limite = time.monotonic() + 30
+            while not (marca.exists() and marca.read_text()) and time.monotonic() < limite:
+                time.sleep(0.05)
+            p.terminate()
+            self.assertEqual(p.wait(10), 128 + signal.SIGTERM)
+            self.assertEqual(list(copias.iterdir()), [])
+            with self.assertRaises(ProcessLookupError):
+                os.kill(int(marca.read_text()), 0)
+
+    def test_avisa_si_no_hay_ejemplo_o_ya_falla(self):
+        self.assertEqual(self.correr("f = 1\n", "", "otro")[0], 2)
+        self.assertEqual(self.correr("f = 1\n", "def test():\n    assert f == 2\n")[0], 1)
 
 
 if __name__ == "__main__":
