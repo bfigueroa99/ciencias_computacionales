@@ -132,6 +132,10 @@
 % \lst@newlines vale más de 1 mientras la que empieza está en blanco. Una línea en blanco dentro de un
 % docstring no cuenta: ahí \lst@mode no es \lst@Pmode.
 \makeatletter
+% En los índices, los puntos entre el título y su página ocupan al menos 1.5em. Sin mínimo, un título que
+% justo alcanzaba en la línea llegaba hasta el número; con él, pasa su última palabra a otra línea.
+\patchcmd{\@dottedtocline}{\hfill}{\hskip 1.5em plus 1fill}{}%
+  {\PackageError{libro}{\string\@dottedtocline cambió: un título largo puede tocar su número de página}{}}
 % La raya, el título y el espacio que sigue van en una sola caja, pegada a la primera línea.
 \AtBeginDocument{%
   \let\libro@titulolistado\lst@makecaption
