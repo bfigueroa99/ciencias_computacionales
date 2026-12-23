@@ -758,3 +758,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #84
 - Siguiente: CONTENIDO, módulos y paquetes en Python.
+
+## Loop 70 · FORMATO · 2026-12-23
+
+- Qué: figura con el árbol de decisión que ordena tres elementos, en la demostración de la cota inferior. El lector de figuras entiende nodos sin caja.
+- Por qué: la demostración hablaba de series de respuestas sin mostrar ninguna.
+- Verificación: la prueba contesta las preguntas de la figura con los seis órdenes de llegada y mira a qué final llega; el revisor cambió preguntas, respuestas y finales, y todas las roturas de contenido fallan; `python3 loop/loop.py puerta` → VERDE con 512 pruebas (base 512) y `pdf: el PDF compila (73 páginas, 0 cajas desbordadas, base 0)` (base anterior, 495).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz, de la reserva (la forma del dibujo es el argumento: el sí siempre a la izquierda y los finales sin caja); writing-shape saltada (el cambio es un dibujo)
+- Revisión: subagente (listo con reservas: el lector aceptaba nodos sin caja en cualquier figura y no veía ramas cruzadas; corregido, con una rotura más para todas las figuras)
+- Issues: sin pedidos
+- PR: #85
+- Siguiente: CONTENIDO, módulos y paquetes en Python.
