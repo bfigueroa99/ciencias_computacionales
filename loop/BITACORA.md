@@ -368,3 +368,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #49
 - Siguiente: el paso `loop` de la puerta tarda unos 19 s, casi todo git en repos temporales; correr los pasos en paralelo la acortaría.
+
+## Loop 35 · CONTENIDO · 2026-12-23
+- Qué: «Mezcla» pasa de tres líneas a una explicación: cómo se juntan dos listas ordenadas, la recursión y su caso base, una vista por niveles de `[5, 1, 4, 2]`, el costo por niveles, la memoria y por qué `<=` la hace estable.
+- Por qué: era la única de los tres ordenamientos sin explicación, y «Contar inversiones al mezclar» se apoya en ella.
+- Verificación: comparaciones y profundidad contadas al ejecutar `mezcla.py` (5 y 4 comparaciones; 11 llamadas pendientes con 1000 elementos) y la recurrencia del peor caso (18 951 425 con un millón, bajo los 20 millones que dice el texto); `python3 loop/loop.py puerta` → VERDE con 213 pruebas (base 213) y `pdf: el PDF compila (31 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria; de turno writing-shape (recursión y caso base se explican antes del costo, que se apoya en ellos)
+- Revisión: subagente (listo con reservas; aplicados los cuatro: el programa no parte «hasta el fondo» antes de mezclar, un nivel suma a lo más n, la cifra del millón salía sin origen, las mitades también se copian)
+- Issues: sin pedidos
+- PR: #50

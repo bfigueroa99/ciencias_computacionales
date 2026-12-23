@@ -162,6 +162,52 @@ Aplica \emph{divide y vencerás}: parte la lista por la mitad, ordena cada mitad
 (recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
 $O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
 
+\textbf{Mezclar dos listas ordenadas} es la pieza fácil. El menor de todos tiene que ser
+el primero de una de las dos, así que basta comparar los dos primeros, sacar el menor y
+repetir. Con \mbox{\texttt{[1, 5]}} y \mbox{\texttt{[2, 4]}}: sale el 1 (contra el 2), el
+2 (contra el 5) y el 4 (contra el 5); la segunda lista se acabó, y el 5 que sobra pasa
+sin comparar. Fueron tres comparaciones para cuatro elementos. En general, para juntar
+$m$ elementos se hacen a lo más $m - 1$, porque cada comparación saca uno y el último
+sale gratis.
+
+\textbf{Ordenar} es usar esa pieza muchas veces. La función se llama a sí misma con cada
+mitad (es \emph{recursiva}) hasta llegar a listas de cero o un elemento, que ya están
+ordenadas: ese es el \emph{caso base}, donde deja de llamarse. Con
+\mbox{\texttt{[5, 1, 4, 2]}}, y mirando por niveles:
+\begin{center}
+  \begin{tabular}{ll}
+    Se parte & \texttt{[5, 1]} y \texttt{[4, 2]} \\
+    Se vuelve a partir & \texttt{[5]}, \texttt{[1]}, \texttt{[4]} y \texttt{[2]} \\
+    Se mezcla de a pares & \texttt{[1, 5]} y \texttt{[2, 4]} \\
+    Se mezcla lo que quedó & \texttt{[1, 2, 4, 5]} \\
+  \end{tabular}
+\end{center}
+
+El programa no avanza por niveles: termina una mitad entera (parte \mbox{\texttt{[5, 1]}} y la
+mezcla) antes de tocar la otra. El resultado es el mismo, y la vista por niveles sirve
+para contar.
+
+\textbf{Costo.} Partir por la mitad hasta llegar a uno toma unos $\log_2 n$ niveles
+(exactamente $\lceil \log_2 n \rceil$, el logaritmo redondeado hacia arriba). En cada
+nivel hay más listas, pero más cortas: entre todas suman a lo más $n$ elementos, y
+mezclarlas cuesta $O(n)$. Son $\lceil \log_2 n \rceil$ niveles de $O(n)$ cada uno:
+$O(n \log n)$. No hay un caso malo, porque la lista se parte igual venga como venga: con
+un millón de elementos son 20 niveles de menos de un millón de comparaciones, menos de
+20 millones en total, contra las
+499\,999\,500\,000 de la burbuja en su peor caso. Tampoco hay un caso muy bueno: con la
+lista ya ordenada esta versión hace menos comparaciones (4 en vez de 5 con cuatro
+elementos), pero copia todo igual y sigue siendo $O(n \log n)$; ahí ganan la inserción y
+la burbuja, que son $O(n)$.
+
+\textbf{Memoria.} Las mitades son copias y la mezcla escribe en una lista nueva: en total,
+$O(n)$ de memoria extra; la burbuja y la inserción pueden trabajar sobre la misma lista. La recursión, en
+cambio, no es problema: hay a lo más $\lceil \log_2 n \rceil + 1$ llamadas pendientes a
+la vez, 21 con un millón de elementos.
+
+Es \textbf{estable} por un solo carácter: al empatar, \texttt{<=} saca primero el de la
+izquierda, que es el que venía antes. Con \texttt{<} ordenaría igual de bien los números,
+pero daría vuelta los empates.
+
 \lstinputlisting[language=Python, caption={Ordenamiento por mezcla}]{code/python/mezcla.py}
 
 \textbf{Contar inversiones al mezclar.} La burbuja hace un intercambio por cada
