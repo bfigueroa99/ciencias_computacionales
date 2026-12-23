@@ -606,3 +606,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #71
 - Siguiente: montículos (`heapq` se usa sin contar cómo funciona por dentro); objetos, `map` y `filter` en JavaScript
+
+## Loop 57 · CORRECCION · 2026-12-23
+- Qué: al día lo que quedó atrasado al sumar árboles, figuras, Dijkstra y la prueba que compila: el recorrido en anchura da el camino con menos aristas (título, listado y nombre de la función), remisiones a los árboles desde cuatro lugares, y los dos README (qué necesita TeX, cómo agregar una figura con su prueba, dónde se parte un listado).
+- Por qué: «el camino más corto» ya no era cierto con Dijkstra en el libro, y el README decía que ninguna prueba del `.tex` necesita TeX.
+- Verificación: se buscaron en el libro y los README las menciones de árboles, grafos, «más corto» y «sin TeX»; `python3 loop/loop.py puerta` → VERDE con 360 pruebas (base 360) y `pdf: el PDF compila (60 páginas, 0 cajas desbordadas, base 0)` (base anterior, 360).
+- Rinde: producto
+- Skills: revision-adversaria; de turno living-docs-governance (buscar qué frases dejaron de ser ciertas tras los últimos cambios y documentar lo que solo estaba en el código)
+- Revisión: subagente (listo con reservas: la frase de la tabla era falsa y el nombre de la función quedaba atrás, aplicadas)
+- Issues: sin pedidos
+- PR: #72
+- Siguiente: montículos; objetos, `map` y `filter` en JavaScript
