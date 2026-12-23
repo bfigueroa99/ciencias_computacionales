@@ -118,14 +118,16 @@ los nombres que van en el \texttt{def}, y los \textbf{argumentos}, los valores q
 entregan al llamarla.
 
 \subsection{Cómo se pasan los argumentos}
-Los argumentos calzan con los parámetros \emph{por posición} (en orden) o \emph{por nombre}
-(\texttt{saludo=\textquotedbl{}Chao\textquotedbl{}}), y los que van por nombre pueden ir en
-cualquier orden, siempre después de los de posición. Un parámetro puede tener un
-\textbf{valor por omisión} (\emph{default}), que se usa si no se entrega otro:
-\mbox{\texttt{saludar(\textquotedbl{}Ana\textquotedbl{})}} da \texttt{Hola, Ana.} Los que
-van después de un \texttt{*} solo se aceptan por nombre. Sirve cuando el valor suelto no
-diría qué es: \texttt{signo=\textquotedbl{}!\textquotedbl{}} se entiende al leer la
-llamada, y un \texttt{\textquotedbl{}!\textquotedbl{}} solo, no.
+Los argumentos calzan con los parámetros \emph{por posición}, en orden, o \emph{por
+nombre}, como en \mbox{\texttt{saludo=\textquotedbl{}Chao\textquotedbl{}}}. Los que van por
+nombre pueden ir en cualquier orden, siempre después de los de posición. Un parámetro puede tener un
+\textbf{valor por omisión} (\emph{default}), que se usa si no se entrega otro. Por eso
+\mbox{\texttt{saludar(\textquotedbl{}Ana\textquotedbl{})}} da \texttt{Hola, Ana.}
+
+Los que van después de un \texttt{*} solo se aceptan por nombre. Sirve cuando el valor
+suelto no diría qué es: al leer la llamada,
+\mbox{\texttt{signo=\textquotedbl{}!\textquotedbl{}}} se entiende, y un
+\mbox{\texttt{\textquotedbl{}!\textquotedbl{}}} solo, no.
 
 Un \texttt{*} pegado a un parámetro, en cambio, junta en una tupla todos los argumentos de
 posición que sobren: por eso \texttt{promedio} acepta la cantidad que sea. Al llamar hace
