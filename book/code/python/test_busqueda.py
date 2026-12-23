@@ -16,6 +16,10 @@ def test_bordes():
         assert buscar([1, 3, 5, 7], 4)[0] == -1
 
 
+def test_cuenta_tambien_la_mirada_que_acierta():
+    assert [busqueda_binaria([1, 3, 5], x) for x in (3, 1, 5)] == [(1, 1), (0, 2), (2, 2)]
+
+
 def test_lineal_devuelve_la_primera_aparicion():
     assert busqueda_lineal([4, 2, 4], 4) == (0, 1)
 

@@ -86,6 +86,10 @@ def test_burbuja_e_insercion_son_lineales_si_ya_esta_ordenada():
         assert _comparaciones(ordenar, range(200, 0, -1)) == 200 * 199 // 2  # al revés, todos los pares
 
 
+def test_la_burbuja_para_en_la_primera_pasada_sin_cambios():
+    assert _comparaciones(ordenar_burbuja, [1, 0, *range(2, 200)]) == 199 + 198  # una que cambia y una que no
+
+
 def test_la_insercion_es_lineal_si_casi_esta_ordenada():
     casi = [n ^ 1 for n in range(200)]  # 1, 0, 3, 2, 5, 4...: cada uno a un lugar del suyo
     assert _comparaciones(ordenar_insercion, casi) < 2 * 200
