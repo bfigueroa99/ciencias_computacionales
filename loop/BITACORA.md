@@ -540,3 +540,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #65
 - Siguiente: el capítulo de JavaScript no explica promesas ni objetos, y ahora sus ejemplos se prueban
+
+## Loop 51 · CONTENIDO · 2026-12-23
+- Qué: sección «Errores y Excepciones» (`sec:excepciones`) en el capítulo de Python, con `excepciones.py`: cómo viaja un error, atrapar solo lo que se sabe arreglar, lanzar uno propio y `with`.
+- Por qué: los listados lanzan `ValueError` e `IndexError` desde el primer capítulo y el libro no decía qué pasa después.
+- Verificación: 19 pruebas nuevas y siete cambios a propósito en el código que las hacen fallar; el *traceback* con `from` y el `return` dentro de `with`, ejecutados en Python 3.13; `python3 loop/loop.py puerta` → VERDE con 340 pruebas (base 340) y `pdf: el PDF compila (50 páginas, 0 cajas desbordadas, base 0)` (base anterior, 321).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (el ejemplo decide qué dato no sirve antes de promediar: textos, notas fuera de escala y nan)
+- Revisión: subagente (listo con reservas; aplicadas: `finally` probado con un error sin atrapar, el −1 de las búsquedas, `as error`, qué agrega `from` y la línea en blanco)
+- Issues: sin pedidos
+- PR: #66
+- Siguiente: comprensiones, generadores y módulos no tienen sección en Python
