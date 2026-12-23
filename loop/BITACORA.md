@@ -378,3 +378,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (listo con reservas; aplicados los cuatro: el programa no parte «hasta el fondo» antes de mezclar, un nivel suma a lo más n, la cifra del millón salía sin origen, las mitades también se copian)
 - Issues: sin pedidos
 - PR: #50
+
+## Loop 36 · EJEMPLOS · 2026-12-23
+- Qué: «Listas enlazadas» en estructuras lineales, con `book/code/python/enlazada.py`: nodos y cabeza, qué se gana y qué se pierde frente a la `list`, insertar después de un nodo e invertir sin crear nodos; 16 pruebas en `test_enlazada.py`.
+- Por qué: tema sin ejemplo: el capítulo tenía arreglo, pila y cola, pero no la lista enlazada.
+- Verificación: las pruebas vistas fallar sin el módulo; siete mutaciones, seis atrapadas y una equivalente (`while nodo`); comparación al azar contra `collections.deque`; `python3 loop/loop.py puerta` → VERDE con 229 pruebas (base 229, antes 213) y `pdf: el PDF compila (32 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria; de turno python-testing (nombres en los casos, `match` en el error y el caso de reusarla vacía)
+- Revisión: subagente (listo con reservas; aplicados: faltaba que el final cuesta O(n) y que sacar del medio pide el anterior, «grafos» sobraba, la cabeza vacía, una prueba para el costo de insertar; anotado: el listado se parte dentro de `__iter__` entre dos páginas)
+- Issues: sin pedidos
+- PR: #51
+- Siguiente: los listados largos se parten en cualquier línea al cambiar de página (FORMATO).
