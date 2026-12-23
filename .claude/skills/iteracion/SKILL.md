@@ -88,6 +88,7 @@ todo modo:
   `loop/puerta_base.json` en el mismo commit.
 - LaTeX: tildes y ñ dentro de `lstlisting` necesitan el mapa `literate` del preámbulo; si no está, usa
   `lstinputlisting` sin tildes en el código o súmalo en una iteración FORMATO.
+- Si cambió `book/`, mira las páginas que da `python3 loop/paginas.py` (LOOP.md §5).
 - Nada de lo que LOOP.md §1 dice que no se toca. Mensajes de commit con `git commit -F <archivo>`.
 - Empuja después de cada commit verificado: `git push -u origin HEAD:loop/N`.
 
