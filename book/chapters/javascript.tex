@@ -93,13 +93,32 @@ Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
 
 \subsection{Funciones y ciclos}
 Una función se puede declarar con \texttt{function} o escribir como función flecha
-(\emph{arrow function}), que es más corta y, a diferencia de \texttt{function}, no
-tiene su propio \texttt{this}. Las dos son valores: se pueden guardar en una
+(\emph{arrow function}), que es más corta. Las dos son valores: se pueden guardar en una
 variable o pasar a otra función.
 \begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
 function triple(x) { return x * 3; }
 const doble = (x) => x * 2;
 \end{lstlisting}
+Se diferencian en \texttt{this}. Dentro de una \texttt{function} es el objeto sobre el que se
+la llamó: en \texttt{cuenta.girar(500)}, \texttt{this} es \texttt{cuenta}, como el
+\texttt{self} de Python (sección~\ref{sec:clases}), pero sin escribirlo entre los parámetros.
+A diferencia de Python, el objeto no viaja con la función: si se la guarda en una variable y se
+llama suelta, o si la llama otro como función de retorno, \texttt{this} ya no es la cuenta.
+Una función flecha no tiene uno propio y usa el del lugar donde se escribió. Por eso sirve
+para una función de retorno dentro de un método, y no para el método mismo:
+\begin{lstlisting}[language=JavaScript, caption={\texttt{this} en un método y en una función de retorno}]
+const cuenta = {
+  saldo: 1000,
+  girarTodos: function (montos) {
+    // con function en vez de =>, this no sería la cuenta
+    montos.forEach((monto) => { this.saldo -= monto; });
+  },
+};
+cuenta.girarTodos([100, 200]);
+console.log(cuenta.saldo); // 700
+\end{lstlisting}
+\texttt{forEach} llama a la función una vez por cada elemento del arreglo.
+
 Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of} da los \emph{valores}, y \texttt{for\ldots in} da los
 nombres de las propiedades (\emph{properties}), que en un arreglo son los índices, y como texto:
 \begin{lstlisting}[language=JavaScript, caption={\texttt{for...of} da los valores; \texttt{for...in} da los índices como texto}]
@@ -113,11 +132,21 @@ de \texttt{elif}.
 
 \section{Manipulación del DOM}
 \label{sec:dom}
-El DOM representa los elementos de una página como objetos. Un selector puede no
-encontrar nada; en ese caso \texttt{querySelector} devuelve \texttt{null}.
+Una página se escribe en HTML, un lenguaje de etiquetas que marca qué es cada cosa: un título,
+un párrafo, un botón. El \textbf{DOM} (\emph{Document Object Model}) es esa página, ya leída
+por el navegador, puesta como objetos que JavaScript puede consultar y cambiar. Forman un
+árbol, porque cada elemento cuelga del que lo contiene.
+
+Para encontrar un elemento se usa un \textbf{selector}, un texto escrito como en las hojas de
+estilo (CSS). El botón \mbox{\texttt{<button id=\textquotedbl{}sumar\textquotedbl{}>}} se encuentra con
+\texttt{\textquotedbl{}\#sumar\textquotedbl{}}, por su \texttt{id}. Con un punto,
+\texttt{\textquotedbl{}.aviso\textquotedbl{}} busca los que tienen
+\mbox{\texttt{class=\textquotedbl{}aviso\textquotedbl{}}} (una clase de HTML es un nombre para agrupar
+elementos, no una clase de Python), y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
+\texttt{querySelector} devuelve el primero que calce, o \texttt{null} si no hay ninguno.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
 sin interpretarlo como HTML. Se puede probar en una página que tenga un botón
-con identificador \texttt{sumar} y una salida con identificador \texttt{total},
+con \texttt{id} \texttt{sumar} y un elemento con \texttt{id} \texttt{total} donde se muestre la cuenta,
 cargando el código desde un archivo externo con \texttt{defer}
 (\texttt{<script src=\textquotedbl{}contador.js\textquotedbl{} defer>}) o poniendo el \texttt{<script>} después de
 ambos elementos: \texttt{defer} no tiene efecto en un script escrito dentro de la página.
