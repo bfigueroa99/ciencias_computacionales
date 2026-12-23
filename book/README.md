@@ -50,7 +50,9 @@ Corre cinco grupos de pruebas:
 Se dibujan con TikZ dentro del capítulo, en un entorno `figure`, con los estilos `nodo`, `arista` y `nota` del
 preámbulo. La `\caption[corto]{largo}` lleva un título corto para el índice de figuras. Si la figura muestra lo que hace
 un ejemplo, una prueba la lee del `.tex` y la compara con el código: así no quedan distintos cuando uno cambia. Se
-declara en `tests/test_figuras.py` con `@ilustra("fig:…")`; una figura sin declarar deja la prueba en rojo. El texto
+declara en `tests/test_figuras.py` con `@ilustra("fig:…")`; una figura sin declarar deja la prueba en rojo. Esa prueba
+sabe leer tres órdenes, sueltas o en un `\foreach`: `\node[nodo] (nombre) at (x, y) {rótulo};`,
+`\node[nota] at (x, y) {texto};` y `\draw[arista] (a) -- (b);`. Si la figura necesita otra, se le enseña ahí. El texto
 tiene que nombrar cada figura y cada tabla con `\ref`.
 
 ## Agregar un ejemplo de código
