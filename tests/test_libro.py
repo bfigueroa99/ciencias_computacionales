@@ -8,7 +8,10 @@ Correr desde la raíz del repo:  python3 -m pytest
 """
 
 import json
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -325,20 +328,59 @@ def test_un_listado_no_deja_su_titulo_solo_al_pie_de_la_pagina():
     assert re.search(r"\\BeforeBeginEnvironment\{lstlisting\}\{\\lugarparalistado\}", texto)
 
 
-def test_un_listado_se_parte_entre_funciones_y_no_a_la_mitad():
-    # listings deja cortar en cualquier línea: de 14 listados partidos, 11 quedaban a mitad de una función.
-    texto = "\n".join(l for _, l in lineas_de_codigo_tex(LIBRO / "structure" / "preamble.tex"))
-    # Una línea en blanco cuenta solo fuera de un docstring o de un comentario.
-    assert r"\lst@AddToHook{OnEmptyLine}{\ifnum\lst@mode=\lst@Pmode \global\libro@trasblancotrue\fi}" in texto
-    corte = re.search(r"\\iflibro@trasblanco (.*?)\\else \\penalty(\d+) \\fi", texto)
-    assert corte, "el preámbulo no elige dónde se parte un listado"
-    tras_blanco = re.search(r"\\penalty(-?\d+)", corte.group(1))
-    # Menos de 10000: con 10000 un bloque más largo que la página se saldría de ella.
-    assert int(tras_blanco.group(1)) < int(corte.group(2)) < 10000
-    # El estiramiento se anula cuando no se corta.
-    assert re.search(r"plus(\d)\\baselineskip.*plus-\1\\baselineskip", corte.group(1))
-    assert r"\patchcmd{\lst@NewLine}{\par\noindent}{\par\libro@corte\noindent}" in texto
-    assert r"\raggedbottom" in texto
+# Una línea en blanco dentro del docstring (tras «Nota.»), una entre métodos y dos entre clases.
+CODIGO_CON_CORTES = """\
+class A:
+    x1 = 1
+    x2 = 2
+    x3 = 3
+    x4 = 4
+    x5 = 5
+    x6 = 6
+    x7 = 7
+    x8 = 8
+
+    def f(self):
+        \"\"\"Nota.
+
+        Más.
+        \"\"\"
+        return 1
+
+
+class B:
+    pass
+"""
+
+
+@pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live (la puerta lo exige)")
+def test_un_listado_se_parte_en_las_lineas_en_blanco_y_no_entre_dos_seguidas(tmp_path):
+    # listings deja cortar en cualquier línea: de 14 listados partidos, 11 quedaban a mitad de una
+    # función. \showlists escribe en el .log la penalización que TeX ve antes de cada línea.
+    (tmp_path / "ejemplo.py").write_text(CODIGO_CON_CORTES, encoding="utf-8")
+    (tmp_path / "prueba.tex").write_text(
+        r"\documentclass[12pt,a4paper]{book}\input{structure/preamble}\begin{document}"
+        r"\showboxdepth=0 \showboxbreadth=1000 Hola.\par"
+        r"\lstinputlisting[language=Python,caption=T]{ejemplo.py}\showlists\end{document}",
+        encoding="utf-8")
+    entorno = {**os.environ, "TEXINPUTS": f"{LIBRO}:"}
+    subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=tmp_path, env=entorno,
+                   capture_output=True, timeout=120)
+    log = (tmp_path / "prueba.log").read_text(encoding="latin-1")
+    pagina = log[log.index("### current page:"):log.index("### recent contributions:")]
+    titulo = pagina.index("\\vbox(")
+    # Entre el título y la primera línea no hay dónde cortar.
+    assert re.match(r"\\vbox[^\n]*\n\\penalty 10000\n", pagina[titulo:])
+    # Cada línea del listado es una caja; antes de ella, su penalización.
+    cortes = [int(p) for p in re.findall(r"\\penalty (-?\d+)\n(?:\\glue[^\n]*\n)+\\hbox", pagina[titulo:])]
+    codigo = CODIGO_CON_CORTES.splitlines()
+    assert len(cortes) == len(codigo)
+    antes_de = {linea.strip(): corte for linea, corte in zip(codigo, cortes) if linea.strip()}
+    assert antes_de["class A:"] == antes_de["x5 = 5"] == 10000  # el comienzo no queda solo al pie
+    assert antes_de["class B:"] < antes_de["def f(self):"] < antes_de["Más."] < 10000
+    assert antes_de["Más."] == antes_de["return 1"] == antes_de["pass"]
+    # Con todo, sin estiramiento TeX prefiere llenar la página a cortar donde se le pide.
+    assert re.search(r"\\glue\(\\topskip\) [\d.]+ plus [\d.]+", pagina)
 
 
 # Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de

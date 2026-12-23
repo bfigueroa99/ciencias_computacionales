@@ -125,23 +125,33 @@
 \pretocmd{\lstinputlisting}{\lugarparalistado}{}{\PackageError{libro}{lstinputlisting sin \string\lugarparalistado}{}}
 \BeforeBeginEnvironment{lstlisting}{\lugarparalistado}
 
-% Un listado que no cabe se parte después de una línea en blanco (entre dos funciones o dos métodos) y
-% no a la mitad de una función. Es una preferencia (penalización 5000, no 10000): un bloque más largo
-% que la página se parte igual. El \vskip deja que la página quede corta ahí (si no, para TeX una página
-% a medio llenar es peor que esa penalización) y el segundo lo anula si no se corta. listings llama a
-% \lst@NewLine en cada línea; \lst@newlines vale más de 1 mientras la que empieza está en blanco. Una
-% línea en blanco dentro de un docstring no cuenta: ahí \lst@mode no es \lst@Pmode.
+% Un listado que no cabe se parte donde el código tiene líneas en blanco: mejor tras dos (entre funciones
+% o clases) que tras una (entre métodos, o un respiro dentro de una función), y no entre dos líneas
+% seguidas. Son preferencias (5000, no 10000): un bloque más largo que la página se parte igual. En las
+% primeras ocho líneas no se corta, para no dejar el puro comienzo al pie. listings llama a \lst@NewLine en cada línea;
+% \lst@newlines vale más de 1 mientras la que empieza está en blanco. Una línea en blanco dentro de un
+% docstring no cuenta: ahí \lst@mode no es \lst@Pmode.
 \makeatletter
-\newif\iflibro@trasblanco
-\lst@AddToHook{OnEmptyLine}{\ifnum\lst@mode=\lst@Pmode \global\libro@trasblancotrue\fi}
+% La raya, el título y el espacio que sigue van en una sola caja, pegada a la primera línea.
+\AtBeginDocument{%
+  \let\libro@titulolistado\lst@makecaption
+  \renewcommand{\lst@makecaption}[2]{\nointerlineskip\vbox{\libro@titulolistado{#1}{#2}}\nobreak\nointerlineskip}}
+\newcount\libro@blancas
+\lst@AddToHook{OnEmptyLine}{\ifnum\lst@mode=\lst@Pmode \global\advance\libro@blancas\@ne\fi}
 \newcommand{\libro@corte}{%
   \ifnum\lst@newlines>\@ne \penalty\@M
-  \else\iflibro@trasblanco \vskip\z@\@plus5\baselineskip\penalty-50\vskip\z@\@plus-5\baselineskip \else \penalty5000 \fi\global\libro@trasblancofalse\fi}
+  \else
+    \ifnum\c@lstnumber<9 \penalty\@M
+    \else\ifcase\libro@blancas \penalty5000 \or \penalty500 \else \penalty-50 \fi\fi
+    \global\libro@blancas\z@
+  \fi}
 \patchcmd{\lst@NewLine}{\par\noindent}{\par\libro@corte\noindent}{}%
   {\PackageError{libro}{listings cambió: no se pudo elegir dónde se parte un listado}{}}
 \makeatother
-% Con menos lugares donde cortar, las páginas terminan donde terminan, sin estirar los espacios.
+% Las páginas terminan donde terminan, sin estirar los espacios. El estiramiento de \topskip es para que
+% TeX acepte una página corta (hasta unas 18 líneas de texto): sin él, le parece peor que cualquier corte.
 \raggedbottom
+\AtBeginDocument{\setlength{\topskip}{1\topskip plus 5\baselineskip}}
 
 % Definición de lenguaje JavaScript
 \lstdefinelanguage{JavaScript}{
