@@ -496,3 +496,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #61
 - Siguiente: el título largo de «Tipos de datos» llega hasta el número de página en el índice de listados
+
+## Loop 47 · CONTENIDO · 2026-12-23
+- Qué: sección «Clases y Objetos» (`sec:clases`) en el capítulo de Python, con `cuenta.py`: atributos, métodos y `self`; métodos especiales, con `__iter__` y `yield`; herencia y cuándo no heredar.
+- Por qué: cinco listados definían clases y ninguna parte del libro decía qué son `class`, `self` ni `__init__`.
+- Verificación: 14 pruebas nuevas y diez cambios a propósito en el código que las hacen fallar; `python3 loop/loop.py puerta` → VERDE con 289 pruebas (base 289) y `pdf: el PDF compila (45 páginas, 0 cajas desbordadas, base 0)` (base anterior, 275).
+- Rinde: producto
+- Skills: revision-adversaria; de turno living-docs-governance (cada concepto en un solo lugar y enlazado: «Listas» apunta a la sección en vez de repetir qué es `self`)
+- Revisión: subagente, dos vueltas. La primera vetó: la subclase heredaba un `__eq__` y un `__repr__` que ignoraban el crédito, y faltaba `yield`, que usa `enlazada.py`. La segunda, listo con reservas; aplicadas las cuatro.
+- Issues: sin pedidos
+- PR: #62
+- Siguiente: excepciones y `with`, comprensiones y módulos no tienen sección en Python
