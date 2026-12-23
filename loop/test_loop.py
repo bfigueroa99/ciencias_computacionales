@@ -7,9 +7,11 @@ import importlib.util
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -962,10 +964,57 @@ class Mutar(unittest.TestCase):
         self.assertIn("2 cambios, 0 sin notar", self.correr(codigo, "def test():\n    assert f(2) and not f(3)\n")[1])
 
     def test_un_ciclo_sin_fin_cuenta_como_notado(self):
-        codigo = "def f(n):\n    while n > 0:\n        n -= 1\n    return n\n"
-        with mock.patch.object(mutar, "SEGUNDOS", 2):
-            _, salida = self.correr(codigo, "def test():\n    assert f(2) == 0\n")
-        self.assertNotIn("otra operación", salida)
+        codigo = "def f(n):\n    while n != 0:\n        n -= 1\n    return n\n"
+        with mock.patch.object(mutar, "SEGUNDOS", 3):
+            rc, salida = self.correr(codigo, "def test():\n    assert f(3) == 0\n")
+        self.assertEqual(rc, 0)
+        self.assertIn("4 cambios, 0 sin notar", salida)  # n += 1 y n -= 2 no terminan
+
+    def test_los_cambios_que_hace(self):
+        def cambiado(codigo):
+            return [nuevo for _, _, nuevo in mutar.mutantes(codigo)]
+        self.assertEqual(cambiado("0 <= i < n"), ["0 < i < n", "0 <= i <= n", "1 <= i < n"])
+        self.assertEqual(cambiado("a + b"), ["a - b"])
+        self.assertEqual(cambiado("a -= b"), ["a += b"])
+        self.assertEqual(cambiado("a and b"), ["a or b"])
+        self.assertEqual(cambiado("a or b"), ["a and b"])
+        self.assertEqual(cambiado("if a:\n    b"), ["if False:\n    b", "if True:\n    b"])
+        self.assertEqual(cambiado("a in b"), ["a not in b"])
+        self.assertEqual(cambiado("'texto', True, 1.5, a / b"), [])
+
+    def test_encuentra_las_pruebas_con_from_y_con_import(self):
+        with tempfile.TemporaryDirectory() as d:
+            for nombre, texto in [("a", "import ejemplo"), ("b", "from ejemplo import f"), ("c", "import otro_ejemplo")]:
+                (Path(d) / f"test_{nombre}.py").write_text(texto, encoding="utf-8")
+            self.assertEqual(mutar.pruebas_de("ejemplo", Path(d)), ["test_a.py", "test_b.py"])
+
+    def test_si_pytest_muere_no_dice_que_se_noto(self):
+        prueba = "import os\ndef test():\n    f(1) == 1 or os.kill(os.getpid(), 9)\n"
+        rc, salida = self.correr("def f(n):\n    return n + 0\n", prueba)
+        self.assertEqual(rc, 0)
+        self.assertIn("0 por 1 (pytest salió con -9)", salida)
+
+    def test_al_cortarla_no_quedan_procesos_ni_copias(self):
+        with tempfile.TemporaryDirectory() as d:
+            copias, marca = Path(d) / "tmp", Path(d) / "pid"
+            copias.mkdir()
+            (Path(d) / "ejemplo.py").write_text("def f(n):\n    return n + 0\n", encoding="utf-8")
+            (Path(d) / "test_ejemplo.py").write_text(
+                "import os, time\nfrom ejemplo import f\ndef test():\n    if f(1) != 1:\n"
+                f"        open({str(marca)!r}, 'w').write(str(os.getpid()))\n        time.sleep(60)\n", encoding="utf-8")
+            guion = (AQUI / "mutar.py").read_text(encoding="utf-8").replace(
+                'Path(__file__).resolve().parent.parent / "book/code/python"', f"Path({d!r})")
+            (Path(d) / "guion.py").write_text(guion, encoding="utf-8")
+            p = subprocess.Popen([sys.executable, str(Path(d) / "guion.py"), "ejemplo"], stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, env={**os.environ, "TMPDIR": str(copias)})
+            limite = time.monotonic() + 30
+            while not (marca.exists() and marca.read_text()) and time.monotonic() < limite:
+                time.sleep(0.05)
+            p.terminate()
+            self.assertEqual(p.wait(10), 128 + signal.SIGTERM)
+            self.assertEqual(list(copias.iterdir()), [])
+            with self.assertRaises(ProcessLookupError):
+                os.kill(int(marca.read_text()), 0)
 
     def test_avisa_si_no_hay_ejemplo_o_ya_falla(self):
         self.assertEqual(self.correr("f = 1\n", "", "otro")[0], 2)

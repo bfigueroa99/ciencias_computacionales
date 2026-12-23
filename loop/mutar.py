@@ -12,6 +12,7 @@ import copy
 import os
 import resource
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,7 @@ from pathlib import Path
 EJEMPLOS = Path(__file__).resolve().parent.parent / "book/code/python"
 SEGUNDOS = 15  # un cambio puede dejar un ciclo sin fin: si no termina, se notó
 MEMORIA = 2 * 1024 ** 3
+EN_CURSO = set()  # los pytest que corren, por si hay que cortarlos
 
 COMPARACIONES = {ast.Lt: ast.LtE, ast.Gt: ast.GtE, ast.Eq: ast.NotEq, ast.Is: ast.IsNot, ast.In: ast.NotIn}
 COMPARACIONES |= {b: a for a, b in COMPARACIONES.items()}
@@ -29,8 +31,9 @@ OPERACIONES = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Add, ast.FloorD
 
 def _variantes(nodo):
     """Pares (qué se cambió, función que lo cambia) para un nodo del árbol."""
-    if isinstance(nodo, ast.Compare) and type(nodo.ops[0]) in COMPARACIONES:
-        yield "otra comparación", lambda n: n.ops.__setitem__(0, COMPARACIONES[type(n.ops[0])]())
+    if isinstance(nodo, ast.Compare):
+        for i, signo in enumerate(nodo.ops):  # 0 <= i < n son dos
+            yield "otra comparación", lambda n, i=i, signo=signo: n.ops.__setitem__(i, COMPARACIONES[type(signo)]())
     elif isinstance(nodo, (ast.BinOp, ast.AugAssign)) and type(nodo.op) in OPERACIONES:
         yield "otra operación", lambda n: setattr(n, "op", OPERACIONES[type(n.op)]())
     elif isinstance(nodo, ast.Constant) and type(nodo.value) is int:
@@ -61,19 +64,47 @@ def pruebas_de(modulo, carpeta):
     return [ruta.name for ruta in sorted(carpeta.glob("test_*.py")) if importa(ruta)]
 
 
-def pasan(modulo, codigo, pruebas, carpeta):
-    """¿Quedan en verde las pruebas con este código en lugar del módulo?"""
+def correr(modulo, codigo, pruebas, carpeta):
+    """"verde", "notado" o por qué no se sabe, con este código en lugar del módulo."""
     with tempfile.TemporaryDirectory() as d:
         for ruta in carpeta.glob("*.py"):
             shutil.copy(ruta, d)
         (Path(d) / f"{modulo}.py").write_text(codigo, encoding="utf-8")
+        # sesión propia: al terminar se cierra también lo que hayan lanzado las pruebas
+        p = subprocess.Popen(
+            [sys.executable, "-B", "-m", "pytest", "-xq", "-p", "no:cacheprovider", *pruebas], cwd=d,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+            preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (MEMORIA, MEMORIA)))
+        EN_CURSO.add(p.pid)
         try:
-            return subprocess.run(
-                [sys.executable, "-B", "-m", "pytest", "-xq", "-p", "no:cacheprovider", *pruebas], cwd=d,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=SEGUNDOS,
-                preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (MEMORIA, MEMORIA))).returncode == 0
+            codigo_de_salida = p.wait(SEGUNDOS)
         except subprocess.TimeoutExpired:
-            return False
+            return "notado"
+        finally:
+            EN_CURSO.discard(p.pid)
+            _cerrar(p.pid)
+            p.wait()
+    # 1: falló una prueba; 2: el módulo ni se pudo importar. Otro código no lo explica el cambio
+    return {0: "verde", 1: "notado", 2: "notado"}.get(codigo_de_salida, f"pytest salió con {codigo_de_salida}")
+
+
+def _cerrar(pid):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def correr_todos(modulo, cambios, pruebas, carpeta):
+    with ThreadPoolExecutor(os.cpu_count()) as hilos:
+        futuros = [hilos.submit(correr, modulo, codigo, pruebas, carpeta) for _, _, codigo in cambios]
+        try:
+            return [f.result() for f in futuros]
+        except BaseException:  # también al cortarla: no quedan procesos ni copias
+            hilos.shutdown(wait=False, cancel_futures=True)
+            for pid in list(EN_CURSO):
+                _cerrar(pid)
+            raise
 
 
 def main(modulos, carpeta=EJEMPLOS):
@@ -87,18 +118,20 @@ def main(modulos, carpeta=EJEMPLOS):
             print(f"{modulo}: no hay ejemplo con ese nombre, o ninguna prueba lo importa")
             return 2
         codigo = ruta.read_text(encoding="utf-8")
-        if not pasan(modulo, codigo, pruebas, carpeta):
-            print(f"{modulo}: sus pruebas ya fallan sin cambiar nada")
+        if correr(modulo, codigo, pruebas, carpeta) != "verde":
+            print(f"{modulo}: sus pruebas no pasan sin cambiar nada")
             return 1
         cambios = list(mutantes(codigo))
-        with ThreadPoolExecutor(os.cpu_count()) as hilos:
-            verdes = list(hilos.map(lambda c: pasan(modulo, c[2], pruebas, carpeta), cambios))
-        print(f"{modulo}: {len(cambios)} cambios, {sum(verdes)} sin notar")
-        for (linea, que, _), verde in zip(cambios, verdes):
-            if verde:
-                print(f"  línea {linea}, {que}: {codigo.splitlines()[linea - 1].strip()}")
+        salidas = correr_todos(modulo, cambios, pruebas, carpeta)
+        print(f"{modulo}: {len(cambios)} cambios, {salidas.count('verde')} sin notar")
+        for (linea, que, _), salida in zip(cambios, salidas):
+            if salida != "notado":
+                duda = "" if salida == "verde" else f" ({salida})"
+                print(f"  línea {linea}, {que}{duda}: {codigo.splitlines()[linea - 1].strip()}")
     return 0
 
 
 if __name__ == "__main__":
+    for señal in (signal.SIGTERM, signal.SIGHUP):  # como Ctrl-C: pasa por los finally
+        signal.signal(señal, lambda numero, _: sys.exit(128 + numero))
     sys.exit(main(sys.argv[1:]))
