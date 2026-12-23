@@ -42,11 +42,12 @@ def test_la_figura_es_el_arbol_del_ejemplo():
             yield nodo.dato, hijo.dato
             yield from aristas(hijo)
 
+    assert figura.count(r"\node") == len(lugar) == len(DEL_LIBRO)
     lineas = re.findall(r"(n\d+)/(n\d+)", figura)
     assert {(rotulo[a], rotulo[b]) for a, b in lineas} == set(aristas(arbol.raiz))
-    # De izquierda a derecha se leen en orden, y cada hijo está más abajo que su padre.
+    # De izquierda a derecha se leen en orden, y todos los pisos tienen el mismo alto.
     assert sorted(lugar, key=lugar.get) == list(arbol)
-    assert all(lugar[b][1] < lugar[a][1] for a, b in aristas(arbol.raiz))
+    assert {round(lugar[a][1] - lugar[b][1], 6) for a, b in aristas(arbol.raiz)} == {1.2}
     leyenda = " ".join(figura[figura.index("]{Al insertar"):].split())
     orden, altura = re.search(r"insertar (.*?), en ese orden, .*? altura (\d+)", leyenda).groups()
     assert [int(n) for n in re.findall(r"\d+", orden)] == DEL_LIBRO
@@ -91,6 +92,26 @@ def test_contra_un_set():
             assert _bien_formado(a.raiz)
         assert list(a) == sorted(ref)
         assert all((x in a) == (x in ref) for x in range(-1, 17))
+
+
+class _QueCuenta(int):
+    miradas = 0
+
+    def __eq__(self, otro):
+        _QueCuenta.miradas += 1
+        return int(self) == int(otro)
+
+    def __ne__(self, otro):
+        return not self == otro
+
+
+def test_buscar_baja_por_un_solo_camino():
+    datos = random.Random(5).sample(range(1000), 1000)
+    a = ArbolBusqueda(datos)
+    for x in datos[::50]:
+        _QueCuenta.miradas = 0
+        assert _QueCuenta(x) in a
+        assert _QueCuenta.miradas <= a.altura() + 1
 
 
 def test_ordenados_dan_una_lista_y_al_azar_no():

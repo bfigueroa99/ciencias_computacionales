@@ -624,7 +624,8 @@ izquierda y va apilando los nodos por los que pasa, que quedan esperando su turn
 puede bajar, saca uno, lo entrega y sigue con su derecha.
 
 Para pedir solo \textbf{los que están entre} 10 y 20 se recorre igual, pero sin entrar donde no
-puede haber: si el nodo es menor que 10, su izquierda sobra; si es mayor que 20, su derecha.
+puede haber: si el nodo es menor que 10, sobran él y su izquierda; si es mayor que 20, él y su
+derecha.
 
 \subsection{Borrar}
 Borrar es lo único delicado, porque lo que colgaba del nodo tiene que quedar en su lugar. Hay
@@ -648,8 +649,8 @@ el camino más largo de la raíz a una hoja. Contado en pasos de un nodo a su hi
 
 La altura depende del orden en que llegan los datos. Un árbol de altura $h$ tiene lugar para
 $2^{h+1} - 1$ nodos (uno en la raíz, dos abajo, después cuatro\ldots), así que con mil datos
-no puede bajar de 9. Si llegan al azar queda cerca: con mil datos da unos 21 en promedio. En general,
-al azar la altura es $O(\log n)$ en promedio.
+no puede bajar de 9. Si llegan al azar no queda perfecto, pero sí bajo: con mil datos, unos 21 en promedio. En
+general, al azar la altura es $O(\log n)$ en promedio.
 
 El peor caso son los datos \emph{ya ordenados}: cada uno es mayor que todos los anteriores y
 cuelga a la derecha del último. El árbol es una lista enlazada con otro nombre, de
