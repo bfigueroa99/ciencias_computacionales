@@ -212,15 +212,38 @@ sale gratis.
 \textbf{Ordenar} es usar esa pieza muchas veces. La función se llama a sí misma con cada
 mitad (es \emph{recursiva}) hasta llegar a listas de cero o un elemento, que ya están
 ordenadas: ese es el \emph{caso base}, donde deja de llamarse. Con
-\mbox{\texttt{[5, 1, 4, 2]}}, y mirando por niveles:
-\begin{center}
-  \begin{tabular}{ll}
-    Se parte & \texttt{[5, 1]} y \texttt{[4, 2]} \\
-    Se vuelve a partir & \texttt{[5]}, \texttt{[1]}, \texttt{[4]} y \texttt{[2]} \\
-    Se mezcla de a pares & \texttt{[1, 5]} y \texttt{[2, 4]} \\
-    Se mezcla lo que quedó & \texttt{[1, 2, 4, 5]} \\
-  \end{tabular}
-\end{center}
+\mbox{\texttt{[5, 1, 4, 2]}}, la figura~\ref{fig:mezcla} muestra cómo se parte y cómo se
+vuelve a juntar, nivel por nivel.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[nodo/.append style={font=\small\ttfamily}]
+    % arriba se parte, abajo se mezcla
+    \node[nodo] (a) at (0, 0) {[5, 1, 4, 2]};
+    \node[nodo] (b1) at (-2, -1.4) {[5, 1]};
+    \node[nodo] (b2) at (2, -1.4) {[4, 2]};
+    \node[nodo] (c1) at (-3, -2.8) {[5]};
+    \node[nodo] (c2) at (-1, -2.8) {[1]};
+    \node[nodo] (c3) at (1, -2.8) {[4]};
+    \node[nodo] (c4) at (3, -2.8) {[2]};
+    \node[nodo] (d1) at (-2, -4.2) {[1, 5]};
+    \node[nodo] (d2) at (2, -4.2) {[2, 4]};
+    \node[nodo] (e) at (0, -5.6) {[1, 2, 4, 5]};
+    \foreach \de/\a in {a/b1, a/b2, b1/c1, b1/c2, b2/c3, b2/c4}
+      \draw[arista, dashed, ->] (\de) -- (\a);
+    \foreach \de/\a in {c1/d1, c2/d1, c3/d2, c4/d2, d1/e, d2/e}
+      \draw[arista, ->] (\de) -- (\a);
+    \begin{scope}[every node/.style={nota, anchor=west}]
+      \node at (4.2, -0.7) {se parte};
+      \node at (4.2, -2.1) {se vuelve a partir};
+      \node at (4.2, -3.5) {se mezcla de a pares};
+      \node at (4.2, -4.9) {se mezcla lo que quedó};
+    \end{scope}
+  \end{tikzpicture}
+  \caption[Ordenamiento por mezcla, nivel por nivel]{La mezcla ordena \texttt{[5, 1, 4, 2]}:
+    primero parte (flechas cortadas) y después junta en orden (flechas enteras).}
+  \label{fig:mezcla}
+\end{figure}
 
 El programa no avanza por niveles: termina una mitad entera (parte \mbox{\texttt{[5, 1]}} y la
 mezcla) antes de tocar la otra. El resultado es el mismo, y la vista por niveles sirve
@@ -561,8 +584,31 @@ los de la siguiente, también salen antes.
 
 Por eso la primera vez que se llega a un nodo es por un camino con la \emph{menor cantidad de
 aristas}. Si se anota desde qué nodo se llegó a cada uno, el camino se arma al final,
-yendo de vuelta desde el destino. En el metro del ejemplo, desde Plaza: a distancia 1 están
-Museo y Puerto; a 2, Parque y Faro; a 3, Estadio. A Isla no se llega.
+yendo de vuelta desde el destino. En el metro del ejemplo (figura~\ref{fig:metro}), desde
+Plaza: a distancia 1 están Museo y Puerto; a 2, Parque y Faro; a 3, Estadio. A Isla no se
+llega.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \node[nodo] (Plaza) at (0, 0) {Plaza};
+    \node[nodo] (Museo) at (3, 0.9) {Museo};
+    \node[nodo] (Puerto) at (3, -0.9) {Puerto};
+    \node[nodo] (Parque) at (6, 0.9) {Parque};
+    \node[nodo] (Faro) at (6, -0.9) {Faro};
+    \node[nodo] (Estadio) at (9, 0.9) {Estadio};
+    \node[nodo] (Isla) at (12, 0) {Isla};
+    \foreach \de/\a in {Plaza/Museo, Plaza/Puerto, Museo/Parque, Puerto/Parque, Puerto/Faro,
+                        Parque/Estadio}
+      \draw[arista] (\de) -- (\a);
+    \foreach \x/\d in {0/0, 3/1, 6/2, 9/3}
+      \node[nota] at (\x, -2) {distancia \d};
+    \node[nota] at (12, -2) {no se llega};
+  \end{tikzpicture}
+  \caption[El metro del ejemplo, por capas]{El metro del ejemplo, ordenado por capas: cada
+    columna está una arista más lejos de Plaza. Isla no tiene tramos.}
+  \label{fig:metro}
+\end{figure}
 
 Hay que marcar los nodos ya vistos. Un grafo puede tener vueltas (\emph{ciclos}), como
 Plaza, Museo, Parque, Puerto y otra vez Plaza, y sin la marca el recorrido no termina nunca.

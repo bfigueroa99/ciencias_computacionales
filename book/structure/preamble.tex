@@ -23,6 +23,7 @@
 \usepackage{xcolor}
 \usepackage{tikz} % Para gráficos avanzados y decoraciones
 \usetikzlibrary{calc} % Para cálculos de coordenadas
+\usetikzlibrary{babel} % en español babel vuelve activo «>», y las flechas -> no compilan sin esto
 
 
 % Definición de colores modernos
@@ -33,6 +34,17 @@
 \definecolor{codeKeyword}{RGB}{166, 38, 164}
 \definecolor{codeString}{RGB}{163, 21, 21} % 7,2:1; distinto de los comentarios
 \definecolor{codeNumber}{RGB}{130, 88, 0} % 5,8:1
+
+% --- Figuras ---
+% Un solo estilo para todos los dibujos de nodos y flechas. Lo que se quiere decir va escrito en
+% el dibujo o en su pie: nada depende solo del color.
+\tikzset{
+  every picture/.append style={>=latex, line width=0.6pt},
+  nodo/.style={draw=secondaryColor, fill=codeBackground, rounded corners=2pt, inner sep=5pt,
+               minimum height=7mm, font=\small},
+  arista/.style={draw=secondaryColor},
+  nota/.style={font=\footnotesize, text=secondaryColor},
+}
 
 % --- Estilo de Capítulos ---
 \usepackage[Lenny]{fncychap} % Estilos de capítulo predefinidos (Sonny, Lenny, Glenn, Conny, Rejne, Bjarne)
