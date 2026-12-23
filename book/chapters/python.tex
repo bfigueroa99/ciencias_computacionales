@@ -171,7 +171,11 @@ la recuerda, así que dos contadores no se mezclan.
 El listado usa dos abreviaturas de Python. Un texto con una \texttt{f} delante
 (\emph{f-string}) reemplaza cada nombre entre llaves por su valor. Y
 \texttt{[funcion(x) for x in valores]}, una \emph{comprensión de lista}, arma una lista con
-el resultado para cada elemento.
+el resultado para cada elemento. Con un \texttt{if} al final entran solo los que cumplen:
+\mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
+por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
+variable no se usa, por costumbre se llama \texttt{\_}: \mbox{\texttt{[[] for \_ in range(3)]}} da
+tres listas vacías distintas.
 
 \lstinputlisting[language=Python, caption={Funciones: argumentos, valor por omisión, clausura y funciones como valores}]{code/python/funciones.py}
 
