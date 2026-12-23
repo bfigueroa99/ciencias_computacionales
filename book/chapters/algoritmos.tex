@@ -411,6 +411,7 @@ dato y espera a que pidan el siguiente (sección~\ref{sec:clases}).
 \lstinputlisting[language=Python, caption={Lista enlazada simple: agregar, sacar, recorrer, invertir e insertar}]{code/python/enlazada.py}
 
 \subsection{Pilas}
+\label{sec:pilas}
 Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
 \emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
 para la pila de llamadas de un programa y para revisar paréntesis.
@@ -568,9 +569,115 @@ a cambio de $O(n)$ de memoria. Con \mbox{\texttt{[2, 7, 11, 15]}} y objetivo 9, 
 
 Lo que se pierde es el orden de las claves. Una tabla no sirve para pedir «la menor» o
 «todas las que están entre 10 y 20» sin recorrerla entera; para eso conviene una lista
-ordenada. (El \texttt{dict} recuerda el orden en que se insertaron, que es otra cosa.)
+ordenada o un árbol de búsqueda (sección~\ref{sec:arboles}). (El \texttt{dict} recuerda el orden en que se insertaron, que es otra cosa.)
 
 \lstinputlisting[language=Python, caption={Tabla de dispersión con encadenamiento, y un uso del \texttt{dict}}]{code/python/dispersion.py}
+
+\section{Árboles de Búsqueda}
+\label{sec:arboles}
+Una tabla de dispersión encuentra una clave en $O(1)$ en promedio, pero no sabe cuál es la
+menor ni cuáles están entre 10 y 20. Una lista ordenada sí, y busca en $O(\log n)$, pero
+insertar en ella cuesta $O(n)$: hay que correr los de más allá. Un árbol de búsqueda guarda
+el orden y también inserta rápido, mientras no quede cargado hacia un lado.
+
+\subsection{Un árbol ordenado}
+Un \textbf{árbol} (\emph{tree}) son nodos que cuelgan unos de otros. Arriba está la
+\textbf{raíz} (\emph{root}); de cada nodo cuelgan sus \textbf{hijos} (\emph{children}), y un
+nodo sin hijos es una \textbf{hoja} (\emph{leaf}). Cualquier nodo, con todo lo que cuelga de
+él, es a su vez un árbol: un \emph{subárbol}. En un árbol \textbf{binario} cada nodo tiene a lo
+más dos hijos, uno izquierdo y uno derecho.
+
+Un \textbf{árbol binario de búsqueda} (\emph{binary search tree}, BST) cumple además una
+regla: todo lo que cuelga a la izquierda de un nodo es menor que él, y todo lo que cuelga a
+la derecha, mayor. La regla vale en cada nodo, no solo en la raíz.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[nodo/.append style={minimum width=2.2em}]
+    \node[nodo] (n8) at (0, 0) {8};
+    \node[nodo] (n3) at (-2, -1.2) {3};
+    \node[nodo] (n10) at (2, -1.2) {10};
+    \node[nodo] (n1) at (-3, -2.4) {1};
+    \node[nodo] (n6) at (-1, -2.4) {6};
+    \node[nodo] (n14) at (3, -2.4) {14};
+    \node[nodo] (n4) at (-1.6, -3.6) {4};
+    \foreach \de/\a in {n8/n3, n8/n10, n3/n1, n3/n6, n10/n14, n6/n4}
+      \draw[arista] (\de) -- (\a);
+  \end{tikzpicture}
+  \caption[Un árbol binario de búsqueda]{Al insertar 8, 3, 10, 1, 6, 14 y 4, en ese orden, queda
+    este árbol, de altura 3 (sección~\ref{sec:altura}).}
+  \label{fig:arbol}
+\end{figure}
+
+\textbf{Buscar} es la búsqueda binaria hecha estructura: se compara con la raíz y se baja a un
+solo lado. En la figura~\ref{fig:arbol}, para el 4: es menor que 8, a la izquierda; mayor
+que 3, a la derecha; menor que 6, a la izquierda, y ahí está. Para el 7 se llega al 6, se
+quiere bajar a la derecha y no hay nada: no está.
+
+\textbf{Insertar} es buscar y colgar el dato nuevo en el hueco donde terminó la búsqueda. El
+7 quedaría a la derecha del 6. Nadie más se mueve. Si el dato ya está, este ejemplo no lo repite.
+
+\textbf{Recorrer en orden} (\emph{in-order}) entrega los datos de menor a mayor: para cada
+nodo, primero su izquierda, después él y al final su derecha. Cuesta $O(n)$. El ejemplo lo hace
+en \texttt{\_\_iter\_\_}, con una pila explícita como en la sección~\ref{sec:pilas}.
+
+\subsection{Borrar}
+Borrar es lo único delicado, porque lo que colgaba del nodo tiene que quedar en su lugar. Hay
+tres casos:
+\begin{itemize}
+    \item \textbf{Una hoja}, como el 1: se saca y ya.
+    \item \textbf{Un solo hijo}, como el 10: el hijo ocupa su lugar. El 14 pasa a colgar del 8, y
+    la regla se mantiene, porque todo lo que colgaba del 10 ya era mayor que 8.
+    \item \textbf{Dos hijos}, como el 3: se reemplaza por el siguiente en orden, que es el menor de
+    su lado derecho: un paso a la derecha y todos los que se pueda a la izquierda. Para el 3 es
+    el 4. Es mayor que todo lo de la izquierda y menor que el resto de la derecha, así que
+    la regla se cumple. Después se borra de donde estaba, y ese es un caso fácil: no tiene hijo
+    izquierdo, o no sería el menor.
+\end{itemize}
+
+\subsection{Cuánto cuesta: la altura}
+\label{sec:altura}
+Buscar, insertar y borrar bajan por un solo camino, así que en el peor caso cuestan lo que mide
+el camino más largo de la raíz a una hoja. Contado en aristas, es la \textbf{altura}
+(\emph{height}) $h$ del árbol: las tres son $O(h)$.
+
+La altura depende del orden en que llegan los datos. Un árbol de altura $h$ tiene lugar para
+$2^{h+1} - 1$ nodos (uno en la raíz, dos abajo, después cuatro\ldots), así que con mil datos
+no puede bajar de 9. Si llegan al azar queda cerca: con mil datos da unos 21 en promedio. En general,
+al azar la altura es $O(\log n)$ en promedio.
+
+El peor caso son los datos \emph{ya ordenados}: cada uno es mayor que todos los anteriores y
+cuelga a la derecha del último. El árbol es una lista enlazada con otro nombre, de
+altura $n - 1$, y todo cuesta $O(n)$. En el ejemplo, además, \texttt{insertar} es recursiva y
+con 2000 datos ordenados topa con el límite de llamadas de Python.
+
+Por eso los que se usan de verdad se \textbf{equilibran} solos (\emph{self-balancing trees}):
+al insertar o borrar detectan que un lado creció de más y reacomodan unos pocos nodos, y así
+la altura es $O(\log n)$ siempre. Los más conocidos son el \emph{AVL} y el \emph{rojo-negro}
+(\emph{red-black}). Los índices de las bases de datos suelen usar una variante con muchas claves
+por nodo, el \emph{árbol B} (\emph{B-tree}), que es aun más bajo y necesita menos lecturas
+de disco.
+
+Python no trae un árbol de búsqueda. Si los datos no cambian mucho, basta una lista ordenada con
+\texttt{bisect} (sección~\ref{sec:frontera}). La tabla~\ref{tab:buscar} compara las tres
+formas de guardar datos para buscarlos.
+\begin{table}[htbp]
+  \centering
+\caption{Lista ordenada, tabla de dispersión y árbol de búsqueda}
+\label{tab:buscar}
+\begin{tabular}{llll}
+\hline
+Operación & Lista ordenada & Tabla (promedio) & Árbol equilibrado \\
+\hline
+Buscar & $O(\log n)$ & $O(1)$ & $O(\log n)$ \\
+Insertar o borrar & $O(n)$ & $O(1)$ & $O(\log n)$ \\
+El menor & $O(1)$ & $O(n)$ & $O(\log n)$ \\
+Recorrer en orden & $O(n)$ & $O(n \log n)$ & $O(n)$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\lstinputlisting[language=Python, caption={Árbol binario de búsqueda}]{code/python/arbol.py}
 
 \section{Grafos}
 \label{sec:grafos}
