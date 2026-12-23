@@ -50,6 +50,23 @@ def test_con_eq_propio_ya_no_es_hashable():
         {Cuenta("Ana")}
 
 
+def test_el_credito_cuenta_al_comparar_y_al_mostrar():
+    c = CuentaConCredito("Ana", 1000, 200)
+    assert c == CuentaConCredito("Ana", 1000, 200)
+    assert c != CuentaConCredito("Ana", 1000)
+    assert c != Cuenta("Ana", 1000) and Cuenta("Ana", 1000) != c
+    assert repr(c) == "CuentaConCredito('Ana', 1000, 200)"
+    assert repr(CuentaConCredito("Ana")) == "CuentaConCredito('Ana', 0, 0)"
+
+
+def test_eq_le_deja_la_respuesta_al_otro_si_no_sabe():
+    class IgualATodo:
+        def __eq__(self, otra):
+            return True
+
+    assert Cuenta("Ana") == IgualATodo()
+
+
 def test_la_subclase_hereda_y_cambia_solo_lo_disponible():
     c = CuentaConCredito("Ana", 1000, credito=500)
     assert isinstance(c, Cuenta) and c.disponible() == 1500

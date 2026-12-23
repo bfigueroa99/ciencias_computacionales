@@ -24,13 +24,12 @@ class Cuenta:
         return f"Cuenta({self.titular!r}, {self.saldo})"
 
     def __eq__(self, otra):  # qué significa ==
-        if not isinstance(otra, Cuenta):
+        if type(otra) is not type(self):
             return NotImplemented
-        return (self.titular, self.saldo) == (otra.titular, otra.saldo)
-
+        return vars(self) == vars(otra)  # todos sus atributos
 
 class CuentaConCredito(Cuenta):
-    """Hereda de Cuenta y solo cambia cuánto se puede girar."""
+    """Hereda de Cuenta; cambia cuánto se puede girar y cómo se muestra."""
 
     def __init__(self, titular, saldo=0, credito=0):
         super().__init__(titular, saldo)  # lo que ya hace Cuenta
@@ -38,3 +37,6 @@ class CuentaConCredito(Cuenta):
 
     def disponible(self):
         return self.saldo + self.credito
+
+    def __repr__(self):
+        return f"CuentaConCredito({self.titular!r}, {self.saldo}, {self.credito})"

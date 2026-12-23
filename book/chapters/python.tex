@@ -176,8 +176,8 @@ el resultado para cada elemento.
 
 \section{Clases y Objetos}
 \label{sec:clases}
-Un \texttt{dict} puede guardar los datos de una cuenta, pero no impide dejarla con un saldo
-absurdo, y las funciones que la manejan quedan sueltas por ahí. Una \textbf{clase}
+Un \texttt{dict} puede guardar los datos de una cuenta, pero las funciones que la manejan
+quedan sueltas en otra parte, y nada dice cuáles son. Una \textbf{clase}
 (\emph{class}) junta las dos cosas: los datos y las operaciones que valen sobre ellos. Es un
 tipo nuevo, como \texttt{list} o \texttt{str}, pero hecho por uno.
 
@@ -203,32 +203,43 @@ antes de tocar el saldo. Es un acuerdo y no un candado: Python deja escribir
 guion bajo al principio, como \texttt{\_datos} en la pila de la primera parte.
 
 \subsection{Los métodos especiales}
-Los nombres con dos guiones bajos a cada lado los llama Python, no uno. Con ellos un tipo
+Los nombres con dos guiones bajos a cada lado los suele llamar Python, no uno. Con ellos un tipo
 propio responde a la sintaxis de siempre: \texttt{len(x)} llama a
-\texttt{x.\_\_len\_\_()}, y \texttt{x[i]}, a \texttt{x.\_\_getitem\_\_(i)}. La cuenta define dos:
+\texttt{x.\_\_len\_\_()}; \texttt{x[i]}, a \texttt{x.\_\_getitem\_\_(i)}, y
+\mbox{\texttt{x[i] = v}}, a \texttt{x.\_\_setitem\_\_(i, v)}. Además de
+\texttt{\_\_init\_\_}, la cuenta define dos:
 \begin{itemize}
   \item \texttt{\_\_repr\_\_}: el texto que muestra el objeto. Sin él, \texttt{print(ana)}
         escribe algo como \mbox{\texttt{<cuenta.Cuenta object at 0x7f3a\ldots>}}. (En el texto
         con \texttt{f}, el \texttt{!r} pide el valor como se escribe en el código, con sus
         comillas.)
   \item \texttt{\_\_eq\_\_}: qué significa \texttt{==}. Si no se define, un objeto solo es
-        igual a sí mismo, aunque otro tenga los mismos datos. Al compararse con algo que no
-        es una cuenta devuelve \texttt{NotImplemented}, que quiere decir «yo no sé», y Python
-        termina respondiendo \texttt{False}.
+        igual a sí mismo, aunque otro tenga los mismos datos. Aquí son iguales dos cuentas de
+        la misma clase con los mismos atributos, que \texttt{vars} entrega en un
+        \texttt{dict}. Con algo de otro tipo devuelve \texttt{NotImplemented}, que
+        quiere decir «yo no sé»: Python le pregunta entonces al otro y, si tampoco sabe,
+        responde \texttt{False}.
 \end{itemize}
-Definir \texttt{\_\_eq\_\_} tiene un costo: esos objetos dejan de ser \emph{hashables} y no
-sirven como clave de un \texttt{dict}. Tiene sentido, porque el saldo cambia, y una clave no
-debe cambiar (sección~\ref{sec:hash}).
+Definir \texttt{\_\_eq\_\_} tiene un costo. Los objetos de una clase propia se pueden usar como
+clave de un \texttt{dict} mientras solo sean iguales a sí mismos; al definirlo dejan de ser
+\emph{hashables}. Tiene sentido: ahora la igualdad depende del saldo, que cambia, y una clave
+no debe cambiar (sección~\ref{sec:hash}).
+
+Otro especial, \texttt{\_\_iter\_\_}, permite recorrer el objeto con \texttt{for}. Lo usa la
+lista enlazada de la sección~\ref{sec:enlazadas}, escrito con \texttt{yield}: esa palabra
+entrega un valor, deja la función en pausa y, cuando el \texttt{for} pide el siguiente, sigue
+desde ahí. El recorrido termina cuando termina la función.
 
 \subsection{Herencia}
-\label{sec:herencia}
 Una clase puede partir de otra: \texttt{class CuentaConCredito(Cuenta)} \textbf{hereda}
 (\emph{inheritance}) todo lo de \texttt{Cuenta} y escribe solo lo que cambia. Cuando se llama
 a un método, Python lo busca primero en la clase del objeto y después en aquella de la que
 hereda. Por eso \texttt{girar}, que está escrito una sola vez, usa el \texttt{disponible} de cada una: con
 1000 de saldo y 500 de crédito, una \texttt{CuentaConCredito} deja girar 1500. Con
 \texttt{super()} se llama a la versión de la clase original, aquí para no repetir lo que ya
-hace su \texttt{\_\_init\_\_}.
+hace su \texttt{\_\_init\_\_}. Al agregar un atributo hay que revisar lo heredado:
+\texttt{\_\_eq\_\_} mira todos los atributos y sirve igual, pero \texttt{\_\_repr\_\_} no
+mostraría el crédito, así que la subclase escribe el suyo.
 
 Heredar dice «\emph{es un}»: una cuenta con crédito es una cuenta, y sirve donde se
 espere una (\texttt{isinstance} responde \texttt{True}). Si la relación es «\emph{tiene un}»,
