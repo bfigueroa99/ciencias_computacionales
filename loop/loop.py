@@ -461,10 +461,48 @@ def archivos_prueba(raiz: Path | None = None) -> list[str]:
     return sorted(res)
 
 
-def paso_loop() -> tuple[str, str]:
-    r = sh(sys.executable, "-m", "unittest", "-q", "loop/test_loop.py", timeout=300)
-    m = re.search(r"Ran (\d+) test", r.stderr)
-    return ("verde" if r.returncode == 0 else "rojo"), (f"{m.group(1) if m else '?'} pruebas" if r.returncode == 0 else r.stderr[-1500:])
+# Cada proceso carga todas las pruebas con el cargador de unittest (respeta `load_tests`, subclases y clases generadas) y
+# corre las clases que le tocan: el conjunto es el mismo que con un solo proceso, y no se arma leyendo el texto.
+PARTE_DE_PRUEBAS = """
+import sys, unittest
+i, n = int(sys.argv[1]), int(sys.argv[2])
+def casos(s):
+    for x in s:
+        yield from casos(x) if isinstance(x, unittest.TestSuite) else [x]
+todas = list(casos(unittest.defaultTestLoader.loadTestsFromName("loop.test_loop")))
+clases = list(dict.fromkeys(type(x) for x in todas))
+mias = [x for x in todas if clases.index(type(x)) % n == i]
+r = unittest.TextTestRunner(verbosity=0).run(unittest.TestSuite(mias))
+print()  # una prueba pudo imprimir sin salto final
+print("PARTE", len(mias), len(todas))
+sys.exit(not r.wasSuccessful())
+"""
+
+
+def paso_loop(raiz: Path | None = None) -> tuple[str, str]:
+    """Las pruebas de la herramienta, repartidas por clase en procesos: casi todo su tiempo es esperar a git.
+
+    Una clase no puede apoyarse en lo que otra dejó en el módulo: pueden correr en procesos distintos.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    n = max(2, min(4, os.cpu_count() or 1))
+
+    def correr(i: int) -> subprocess.CompletedProcess:
+        return sh(sys.executable, "-c", PARTE_DE_PRUEBAS, str(i), str(n), cwd=raiz or RAIZ, timeout=300)
+
+    with ThreadPoolExecutor(max_workers=n) as grupo:
+        partes = list(grupo.map(correr, range(n)))
+    rojas = [r.stderr for r in partes if r.returncode != 0]
+    if rojas:  # primero los nombres: la puerta corta un detalle largo
+        nombres = re.findall(r"^(?:FAIL|ERROR|UNEXPECTED SUCCESS): .*", "\n".join(rojas), re.M)
+        return "rojo", "\n".join(["pruebas en rojo:", *nombres, *(r[-700:] for r in rojas)])
+    cuentas = [re.findall(r"^PARTE (\d+) (\d+)$", r.stdout, re.M) for r in partes]
+    if not all(cuentas):
+        return "rojo", "una parte terminó sin decir cuántas pruebas corrió"
+    corrieron, todas = sum(int(c[-1][0]) for c in cuentas), int(cuentas[0][-1][1])
+    if corrieron != todas or not todas:
+        return "rojo", f"corrieron {corrieron} pruebas de {todas}"
+    return "verde", f"{corrieron} pruebas"
 
 
 def paso_check() -> tuple[str, str]:

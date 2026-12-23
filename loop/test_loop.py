@@ -435,6 +435,73 @@ class Pruebas(unittest.TestCase):
                 self.assertEqual(loop.paso_pruebas({"pruebas": 0})[0], "rojo")
 
 
+class PasoLoop(unittest.TestCase):
+    """El paso `loop` reparte sus propias pruebas en procesos: que repartir no esconda una roja ni pierda una."""
+
+    CABEZA = "import unittest\n\n\nclass A(unittest.TestCase):\n    def test_a(self):\n        pass\n"
+
+    def correr(self, resto):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "loop").mkdir()
+            Path(d, "loop/test_loop.py").write_text(self.CABEZA + resto, encoding="utf-8")
+            return loop.paso_loop(Path(d))
+
+    def test_suma_las_de_todas_las_clases(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        pass\n\n    def test_c(self):\n        pass\n"
+        self.assertEqual(self.correr(otra), ("verde", "3 pruebas"))
+
+    def test_una_roja_en_cualquier_clase_es_rojo(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        self.fail('motivo visible')\n"
+        estado, detalle = self.correr(otra)
+        self.assertEqual(estado, "rojo")
+        self.assertIn("motivo visible", detalle)
+
+    def test_ve_las_clases_que_no_se_escriben_en_la_forma_de_siempre(self):
+        for nombre, otra in {
+            "subclase": "\n\nclass B(A):\n    def setUp(self):\n        self.fail('ROJA')\n",
+            "asincrona": "\n\nclass B(unittest.IsolatedAsyncioTestCase):\n    async def test_b(self):\n        self.fail('ROJA')\n",
+            "dentro de un if": "\n\nif True:\n    class B(unittest.TestCase):\n        def test_b(self):\n            self.fail('ROJA')\n",
+        }.items():
+            with self.subTest(nombre):
+                estado, detalle = self.correr(otra)
+                self.assertEqual(estado, "rojo")
+                self.assertIn("ROJA", detalle)
+
+    def test_sin_pruebas_o_sin_poder_importar_es_rojo(self):
+        with mock.patch.object(self, "CABEZA", ""):
+            self.assertEqual(self.correr("x = 1\n"), ("rojo", "corrieron 0 pruebas de 0"))
+            estado, detalle = self.correr("import no_existe\n")
+        self.assertEqual(estado, "rojo")
+        self.assertIn("no_existe", detalle)
+
+    def test_respeta_load_tests_y_las_clases_generadas(self):
+        roja = "\n\nclass B(unittest.TestCase):\n    def __init__(self, m='test_b', v=1):\n        super().__init__(m)\n        self.v = v\n\n    def test_b(self):\n        self.assertEqual(self.v, 1, 'ROJA')\n"
+        carga = "\n\ndef load_tests(c, s, p):\n    return unittest.TestSuite([B('test_b', 2)])\n"
+        self.assertEqual(self.correr(roja), ("verde", "2 pruebas"))
+        estado, detalle = self.correr(roja + carga)
+        self.assertEqual(estado, "rojo")
+        self.assertIn("ROJA", detalle)
+        generada = "\n\nT = type('X', (unittest.TestCase,), {'test_t': lambda self: print('ruido', end='')})\nprint('ruido al importar')\n"
+        self.assertEqual(self.correr(generada), ("verde", "2 pruebas"))
+
+    def test_una_parte_que_no_corre_se_nota(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        pass\n"
+        solo_la_primera = loop.PARTE_DE_PRUEBAS.replace("% n == i", "% n == i == 0")
+        self.assertNotEqual(solo_la_primera, loop.PARTE_DE_PRUEBAS)
+        with mock.patch.object(loop, "PARTE_DE_PRUEBAS", solo_la_primera):
+            self.assertEqual(self.correr(otra), ("rojo", "corrieron 1 pruebas de 2"))
+        self.assertEqual(self.correr("\n\nraise SystemExit(0)\n")[0], "rojo")
+
+    def test_corren_a_la_vez(self):
+        # Cada clase espera a que la otra haya empezado: en serie, la primera se cansa y falla.
+        clase = ("\n\nclass {0}(unittest.TestCase):\n    def test_x(self):\n        import pathlib, time\n"
+                 "        pathlib.Path('{0}').touch()\n        fin = time.monotonic() + 60\n"
+                 "        while not pathlib.Path('{1}').exists():\n            self.assertLess(time.monotonic(), fin)\n"
+                 "            time.sleep(0.02)\n")
+        with mock.patch.object(loop.os, "cpu_count", return_value=2):
+            self.assertEqual(self.correr(clase.format("B", "C") + clase.format("C", "B")), ("verde", "3 pruebas"))
+
+
 class Frontera(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
