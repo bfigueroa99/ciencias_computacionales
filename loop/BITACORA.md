@@ -442,3 +442,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (no encontró cómo romperlo; anotado: el commit dice que es el primer `for` sobre un texto del libro y el de `pila.py` sale antes)
 - Issues: sin pedidos
 - PR: #56
+
+## Loop 42 · META · 2026-12-23
+- Qué: el paso `loop` de la puerta reparte sus pruebas por clase en hasta cuatro procesos; cada uno carga el conjunto entero con el cargador de unittest y corre su parte, y el paso exige que entre todas corran todas.
+- Por qué: era casi todo el tiempo de la puerta (unos 20 s esperando a git en repos temporales), que corre al menos dos veces por iteración.
+- Verificación: 70 pruebas en unos 10 s contra 22 a 25 s en un solo proceso (4 núcleos, alternando las dos formas); siete pruebas de `PasoLoop` con archivos de juguete (subclase, asíncrona, dentro de un `if`, `load_tests`, generada, sin importar, una parte que no corre); `python3 loop/loop.py puerta` → VERDE con 256 pruebas (base 256) y `pdf: el PDF compila (37 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: loop (la puerta tarda la mitad; el libro no cambia)
+- Skills: test-driven-development, verification-before-completion, revision-adversaria; de turno validate-data (medir alternando las dos formas con las mismas pruebas)
+- Revisión: subagente (tres ciclos: las dos primeras lo frenaron porque una subclase, una clase generada o un `load_tests` podían no correr y salir verdes; la tercera, listo con reservas, aplicada: una prueba que imprime sin salto final daba rojo)
+- Issues: sin pedidos
+- PR: #57
