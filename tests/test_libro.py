@@ -593,3 +593,18 @@ def _colores(carpeta, codigo):
         elif "\\pdfcolorstack 0 pop" in renglon:
             pila.pop()
     return colores
+
+
+def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
+    tabla = re.search(r"\\label\{tab:atajos\}.*?\\end\{table\}", (LIBRO / "chapters" / "python.tex").read_text("utf-8"), re.S)[0]
+
+    def codigo(celda):
+        texto = re.fullmatch(r"\\texttt\{(.*)\}", celda.strip())[1]
+        for orden, signo in ((r"\textquotedbl{}", '"'), (r"\textless{}", "<"), (r"\textgreater{}", ">")):
+            texto = texto.replace(orden, signo)
+        return re.sub(r"\\([{}%_])", r"\1", texto)
+
+    filas = [fila.split(" & ") for fila in tabla.splitlines() if r"\texttt" in fila]
+    assert len(filas) == 10
+    for expresion, valor, _ in filas:
+        assert repr(eval(codigo(expresion))) == repr(eval(codigo(valor))), expresion

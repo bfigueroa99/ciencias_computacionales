@@ -51,6 +51,49 @@ Tres instrucciones deciden qué se ejecuta y cuántas veces:
 
 \lstinputlisting[language=Python, caption={Sintaxis básica: \texttt{if}, \texttt{for}, \texttt{while} y \texttt{\_\_main\_\_}}]{code/python/sintaxis.py}
 
+\subsection{Escrituras cortas que usan los ejemplos}
+\label{sec:atajos}
+La tabla~\ref{tab:atajos} junta las que más se repiten en los listados de este libro.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Expresiones cortas de Python y lo que dan}
+  \label{tab:atajos}
+  \begin{tabular}{lll}
+    \hline
+    Expresión & Da & Qué es \\
+    \hline
+    \texttt{17 // 5} & \texttt{3} & división entera \\
+    \texttt{17 \% 5} & \texttt{2} & el resto de esa división \\
+    \texttt{2 ** 10} & \texttt{1024} & potencia \\
+    \texttt{1 \textless{}= 5 \textless{} 5} & \texttt{False} & tienen que cumplirse las dos \\
+    \texttt{[5, 6, 7, 8][1:3]} & \texttt{[6, 7]} & de la 1 hasta \emph{antes} de la 3 \\
+    \texttt{[5, 6, 7, 8][:2]} & \texttt{[5, 6]} & desde el principio \\
+    \texttt{[5, 6, 7, 8][2:]} & \texttt{[7, 8]} & hasta el final \\
+    \texttt{[5, 6, 7, 8][-1]} & \texttt{8} & contando desde el final \\
+    \texttt{\textquotedbl{}sí\textquotedbl{} if 3 \textgreater{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} & un \texttt{if} que da un valor \\
+    \texttt{f\textquotedbl{}van \{2 + 1\}\textquotedbl{}} & \texttt{\textquotedbl{}van 3\textquotedbl{}} & un texto con valores adentro \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Las posiciones se cuentan desde 0, y como el tramo no incluye el elemento donde termina, \texttt{datos[:k]} y
+\texttt{datos[k:]} parten la lista en dos sin repetir ni perder nada. El tramo es una lista \emph{nueva}: copiarlo
+cuesta lo que mide. La división entera redondea hacia abajo, también con negativos: \texttt{-7 // 2} da
+\texttt{-4}.
+
+Otras son órdenes completas:
+\begin{itemize}
+  \item \texttt{suma += x} es lo mismo que \texttt{suma = suma + x}. También hay \texttt{-=}, \texttt{*=} y
+        \texttt{//=}.
+  \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
+        intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos.
+  \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
+        con dos nombres, sirve para los pares de un \texttt{dict}: \texttt{for clave, valor in d.items():}.
+  \item \texttt{while lote := siguiente():} asigna y además usa el valor como condición. El ciclo sigue mientras
+        no sea vacío, cero ni \texttt{None}, que en una condición cuentan como falsos.
+\end{itemize}
+
 \section{Tipos de Datos}
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
 primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
