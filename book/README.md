@@ -33,14 +33,22 @@ python3 -m pytest
 Corre cuatro grupos de pruebas:
 
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
-- `tests/test_libro.py`: chequeos del `.tex` que no necesitan TeX: que cada `\input`, `\include` y
-  `\lstinputlisting` apunte a un archivo que existe, que los entornos y las llaves cierren, que no se repitan
-  etiquetas y que todo ejemplo de `code/` aparezca en el libro.
+- `tests/test_libro.py`: chequeos del `.tex`: que cada `\input`, `\include` y `\lstinputlisting` apunte a un archivo
+  que existe, que los entornos y las llaves cierren, que no se repitan etiquetas y que todo ejemplo de `code/`
+  aparezca en el libro. Solo uno necesita TeX, el que comprueba dónde se parte un listado al cambiar de página; sin
+  `pdflatex` se salta.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
   saltan. Cada `console.log` termina en un comentario con lo que escribe (`// 3`), y la prueba lo comprueba; un listado
   que no pueda llevarlo se anota ahí en SALIDA, y uno que necesite una página, en APARTE con su prueba. Si una línea
   escribe varias veces, dentro de un ciclo, el comentario las separa con «, ».
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
+
+## Agregar una figura
+
+Se dibujan con TikZ dentro del capítulo, en un entorno `figure`, con los estilos `nodo`, `arista` y `nota` del
+preámbulo. La `\caption[corto]{largo}` lleva un título corto para el índice de figuras. Si la figura muestra lo que hace
+un ejemplo, una prueba la lee del `.tex` y la compara con el código, como `test_la_figura_es_el_arbol_del_ejemplo` en
+`code/python/test_arbol.py`: así no quedan distintos cuando uno cambia.
 
 ## Agregar un ejemplo de código
 
@@ -49,6 +57,7 @@ Corre cuatro grupos de pruebas:
    (la ruta es relativa a `book/`). Así el libro muestra exactamente el código que pasa las pruebas.
 3. Corre `python3 -m pytest`.
 
+Deja dos líneas en blanco entre funciones y clases, y una entre métodos: ahí se parte el listado si no cabe en la página.
 Para fragmentos muy cortos (un `print`), basta un entorno `lstlisting`; también se ejecuta, así que tiene que correr
 solo. Las tildes, la
 ñ y los signos ¡ ¿ dentro del código funcionan gracias al mapa `literate` de `structure/preamble.tex`.

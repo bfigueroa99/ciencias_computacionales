@@ -50,7 +50,8 @@ elementos, a lo más 20, contra el millón de la lineal en el peor caso.
 
 Cómo están guardados los datos decidió el costo: si la lista se mantiene ordenada, se
 puede buscar en $O(\log n)$; si no, en una lista no queda más que la lineal. Con otra
-estructura se puede mejor: la sección~\ref{sec:hash} busca en $O(1)$ en promedio.
+estructura se puede mejor: la sección~\ref{sec:hash} busca en $O(1)$ en promedio, y la
+tabla~\ref{tab:buscar} compara las tres que trae el libro.
 
 \subsection{Buscar una frontera}
 \label{sec:frontera}
@@ -403,7 +404,7 @@ extra.
 
 En Python casi nunca conviene escribir una propia: \texttt{collections.deque} ya agrega y
 saca en los dos extremos en $O(1)$. Sirve conocerla porque la idea, nodos que se apuntan,
-es la misma con que se arman los árboles.
+es la misma con que se arman los árboles (sección~\ref{sec:arboles}).
 
 El método \texttt{\_\_iter\_\_} permite recorrerla con \texttt{for}, y su \texttt{yield} entrega un
 dato y espera a que pidan el siguiente (sección~\ref{sec:clases}).
@@ -699,7 +700,7 @@ para cada nodo, la lista de sus \emph{vecinos}, los nodos a los que llega con un
 Python es un \texttt{dict} de listas. Ocupa $O(V + E)$, donde $V$ es la cantidad de nodos y
 $E$ la de aristas. En uno no dirigido cada arista se anota dos veces, una en cada extremo.
 
-\subsection{Recorrido en anchura: el camino más corto}
+\subsection{Recorrido en anchura: el camino con menos aristas}
 El \textbf{recorrido en anchura} (\emph{breadth-first search}, BFS) avanza por capas: primero
 el origen, después los que están a una arista, después los que están a dos. Usa una cola: se
 saca un nodo, y sus vecinos nuevos entran al final. Como los de una capa entraron antes que
@@ -753,7 +754,7 @@ vecinos: a lo más, $O(V + E)$. Si las aristas tienen un largo o un costo distin
 menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza: para eso está Dijkstra
 (sección~\ref{sec:dijkstra}).
 
-\lstinputlisting[language=Python, caption={Grafos: recorrido en anchura, camino más corto y recorrido en profundidad}]{code/python/grafos.py}
+\lstinputlisting[language=Python, caption={Grafos: recorrido en anchura, camino con menos aristas y recorrido en profundidad}]{code/python/grafos.py}
 
 \subsection{Cuando las aristas tienen un largo: Dijkstra}
 \label{sec:dijkstra}
