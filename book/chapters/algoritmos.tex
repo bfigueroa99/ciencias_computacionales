@@ -110,7 +110,11 @@ en el peor caso (por ejemplo, cuando no hay solución) revisa los $2^n$, y cada 
 suma en $O(n)$: $O(n \cdot 2^n)$. Agregar un elemento duplica el trabajo. Con 20
 elementos son $2^{20} = 1\,048\,576$ subconjuntos; con 40, más de un billón
 ($\approx 1{,}1 \times 10^{12}$). Para este problema no se conoce un algoritmo de
-tiempo polinomial (que crezca como $n^k$) para cualquier entrada: es NP-completo. Con
+tiempo polinomial (que crezca a lo más como $n^k$, con $k$ fijo) para cualquier entrada. Es uno
+de los problemas \textbf{NP-completos}: si alguien muestra una respuesta, comprobarla es
+rápido (aquí basta sumar), y un algoritmo polinomial para uno de ellos daría uno para todos.
+Nadie lo ha encontrado ni ha demostrado que no exista: esa pregunta se conoce como
+«P contra NP». Con
 números pequeños hay métodos mejores (uno está en la sección~\ref{sec:dinamica}), pero la
 búsqueda exhaustiva solo es práctica cuando $n$ es chico.
 
