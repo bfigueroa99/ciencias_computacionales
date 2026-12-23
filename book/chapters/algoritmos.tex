@@ -123,6 +123,7 @@ cualquier otro se pasa igual o más, así que el 11 no está en ningún par y se
 le falta hasta con el 8, el mayor que queda, así que el 1 tampoco. El invariante es ese: si hay un par,
 está entre los dos índices. Cada suma descarta un número, de modo que bastan $n - 1$ sumas: $O(n)$.
 Si la lista no viene ordenada, ordenarla antes cuesta $O(n \log n)$, que sigue siendo mejor que $O(n^2)$.
+Con una tabla de dispersión se puede en $O(n)$ en promedio y sin ordenar (sección~\ref{sec:suman}).
 
 La misma idea sirve con los dos índices partiendo del mismo lado. ¿Cuál es el tramo seguido más corto
 que suma 7 o más en \mbox{\texttt{[2, 3, 1, 2, 4, 3]}}? Se guarda la suma de una \textbf{ventana}
@@ -174,9 +175,10 @@ búsqueda exhaustiva solo es práctica cuando $n$ es chico.
 
 \section{Algoritmos de Ordenamiento}
 Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
-número mismo, el largo de una palabra, la fecha de un registro\ldots). Los tres
+número mismo, el largo de una palabra, la fecha de un registro\ldots). Los
 algoritmos de esta sección reciben una lista y una función \texttt{clave}, y devuelven
-una lista \emph{nueva}: no modifican la original.
+una lista \emph{nueva}: no modifican la original. Los tres primeros comparan claves entre sí. El último
+las cuenta (sección~\ref{sec:conteo}): sus claves son enteros, y hay que decirle el mayor.
 
 Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
 quedan en el mismo orden relativo que tenían en la entrada. Importa cuando se ordena
@@ -362,7 +364,7 @@ ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:ordenamiento} pone juntos los tres. En la práctica se usa el ordenamiento
+La tabla~\ref{tab:ordenamiento} pone juntos los tres, que solo comparan. En la práctica se usa el ordenamiento
 del lenguaje: \texttt{sorted()} y
 \texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
 aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
@@ -650,12 +652,14 @@ ejecución: \texttt{hash(\textquotedbl{}a\textquotedbl{})} no da lo mismo al vol
 el programa, y no conviene guardarlo en un archivo.
 
 \subsection{Para qué sirve}
+\label{sec:suman}
 Cada vez que un programa pregunta «¿esto ya lo vi?», conviene un \texttt{set} o un
 \texttt{dict} en vez de una lista. Por ejemplo, para encontrar dos números que sumen un
 objetivo, probar todas las parejas cuesta $O(n^2)$. La función \texttt{suman} recorre la
 lista una vez y, por cada número, pregunta si ya pasó el que le falta: $O(n)$ en promedio,
 a cambio de $O(n)$ de memoria. Con \mbox{\texttt{[2, 7, 11, 15]}} y objetivo 9, al llegar al
-7 le falta un 2, que ya está anotado: responde \texttt{(0, 1)}.
+7 le falta un 2, que ya está anotado: responde \texttt{(0, 1)}. Si la lista ya viene ordenada, dos
+índices lo hacen en $O(n)$ siempre y sin memoria extra (sección~\ref{sec:dosindices}).
 
 Lo que se pierde es el orden de las claves. Una tabla no sirve para pedir «la menor» o
 «todas las que están entre 10 y 20» sin recorrerla entera; para eso conviene una lista
@@ -842,7 +846,8 @@ $\frac{n}{2} + \frac{n}{4} + \frac{n}{8} + \dots$, de $n$.
 
 \subsection{Para qué sirve}
 \textbf{Ordenar} (\emph{heapsort}): se arma el montículo y se saca el menor $n$ veces. Son $O(n \log n)$
-también en el peor caso, como la mezcla. No es estable, porque los cambios saltan entre
+también en el peor caso, como la mezcla, y comparando no se puede bajar de ahí
+(sección~\ref{sec:cotainferior}). No es estable, porque los cambios saltan entre
 posiciones lejanas. Su ventaja es que se puede hacer dentro de la misma lista, sin memoria extra; el
 ejemplo no lo intenta, y arma una lista nueva.
 
