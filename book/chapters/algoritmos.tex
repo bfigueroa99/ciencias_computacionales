@@ -95,6 +95,54 @@ expresión. Las tres cosas se explican en la sección~\ref{sec:funciones}.
 
 \lstinputlisting[language=Python, caption={Buscar una frontera: dónde empieza, cuántas hay y la raíz entera}]{code/python/frontera.py}
 
+\subsection{Dos índices que no vuelven atrás}
+\label{sec:dosindices}
+¿Qué dos números de una lista suman 10? Probar todos los pares cuesta $O(n^2)$. Si la lista está
+ordenada, cada suma dice algo de muchos pares a la vez. Se parte con un índice en cada punta, y
+según lo que sumen se mueve uno o el otro, como en la tabla~\ref{tab:dosindices}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Buscar dos números que sumen 10 desde las puntas}
+  \label{tab:dosindices}
+  \begin{tabular}{lll}
+    \hline
+    Lo que queda & Las puntas & Qué se descarta \\
+    \hline
+    \texttt{[1, 3, 4, 6, 8, 11]} & $1 + 11 = 12$ & sobra: el 11 \\
+    \texttt{[1, 3, 4, 6, 8]} & $1 + 8 = 9$ & falta: el 1 \\
+    \texttt{[3, 4, 6, 8]} & $3 + 8 = 11$ & sobra: el 8 \\
+    \texttt{[3, 4, 6]} & $3 + 6 = 9$ & falta: el 3 \\
+    \texttt{[4, 6]} & $4 + 6 = 10$ & nada: es el par \\
+    \hline
+  \end{tabular}
+\end{table}
+
+En la primera línea, el 11 se pasa hasta con el 1, que es el menor. Con
+cualquier otro se pasa igual o más, así que el 11 no está en ningún par y se puede botar. En la segunda, al 1
+le falta hasta con el 8, el mayor que queda, así que el 1 tampoco. El invariante es ese: si hay un par,
+está entre los dos índices. Cada suma descarta un número, de modo que bastan $n - 1$ sumas: $O(n)$.
+Si la lista no viene ordenada, ordenarla antes cuesta $O(n \log n)$, que sigue siendo mejor que $O(n^2)$.
+
+La misma idea sirve con los dos índices partiendo del mismo lado. ¿Cuál es el tramo seguido más corto
+que suma 7 o más en \mbox{\texttt{[2, 3, 1, 2, 4, 3]}}? Se guarda la suma de una \textbf{ventana}
+(\emph{sliding window}). Se agranda por la derecha hasta que alcanza, y mientras alcance se achica por la
+izquierda, guardando la más corta que se haya visto. Cuando un elemento sale, la ventana es el tramo más
+corto que empieza en él. Los que terminan más a la derecha son más largos, y los que terminan antes no
+alcanzan: son un pedazo de la ventana anterior, que tampoco alcanzaba. Por eso el que sale se puede
+olvidar. Aquí el mejor es \mbox{\texttt{[4, 3]}}. En el listado, \texttt{fin} es la posición siguiente a
+la del último, como en \texttt{valores[inicio:fin]}.
+
+Hay un ciclo dentro de otro y no es $O(n^2)$: \texttt{inicio} nunca retrocede, así que el \texttt{while}
+de adentro da a lo más $n$ vueltas \emph{en total}, y no en cada vuelta del \texttt{for}. Cada
+elemento entra una vez y sale a lo más una: $O(n)$. Hay dos condiciones. La meta es mayor que 0, para
+que la ventana vacía no alcance y el \texttt{while} pare ahí. Y no hay valores negativos: solo así se
+sabe que un pedazo de una ventana que no alcanza tampoco alcanza. En
+\mbox{\texttt{[-4, 5]}}, buscando 3 o más, el 5 solo alcanza, pero la ventana completa suma 1 y el ciclo
+no la achica.
+
+\lstinputlisting[language=Python, caption={Dos índices: el par que suma y el tramo más corto}]{code/python/dos_indices.py}
+
 \subsection{Cuando el costo explota: todos los subconjuntos}
 \label{sec:subconjuntos}
 La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los

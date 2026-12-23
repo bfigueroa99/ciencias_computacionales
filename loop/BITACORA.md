@@ -686,3 +686,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #78
 - Siguiente: módulos y paquetes en Python; cota inferior de ordenar comparando.
+
+## Loop 64 · EJEMPLOS · 2026-12-23
+
+- Qué: subsección «Dos índices que no vuelven atrás» en «Conceptos Básicos»: el par que suma una meta en una lista ordenada, con su tabla, y el tramo más corto que la alcanza (ventana deslizante). Ejemplo `dos_indices.py` con 16 pruebas.
+- Por qué: es la forma más común de bajar de $O(n^2)$ a $O(n)$ y el libro no la tenía.
+- Verificación: las dos funciones se comparan con probarlo todo en 500 listas al azar, y la prueba de costo falla si un índice retrocede; `python3 loop/loop.py puerta` → VERDE con 453 pruebas (base 453) y `pdf: el PDF compila (69 páginas, 0 cajas desbordadas, base 0)` (base anterior, 437).
+- Rinde: producto
+- Skills: revision-adversaria; de turno writing-shape (se abre con la pregunta y una tabla del recorrido; la regla y el costo vienen después)
+- Revisión: subagente (dos veces: el primero lo vetó porque la prueba de costo movía un solo índice y faltaba por qué se olvida el que sale; el segundo, listo con reservas: ese argumento estaba a medias, corregido)
+- Issues: sin pedidos
+- PR: #79
+- Siguiente: CORRECCION, las pruebas que no notan errores puestos a propósito en los ejemplos (531 cambios, 31 pasan).
