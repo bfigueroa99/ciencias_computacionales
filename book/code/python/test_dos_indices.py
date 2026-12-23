@@ -70,8 +70,8 @@ def test_con_negativos_el_tramo_se_puede_perder():
 
 def test_los_dos_leen_cada_elemento_un_numero_fijo_de_veces():
     n = 1000
-    datos = Contada(range(n))
-    assert par_que_suma(datos, 2 * n) is None
+    datos = Contada(range(0, 2 * n, 2))
+    assert par_que_suma(datos, 2 * n + 1) is None  # pares contra una meta impar: se mueven los dos índices
     assert datos.leidas == 2 * (n - 1)
     valores = Contada([1] * n)
     assert tramo_mas_corto(valores, 10) == (0, 10)

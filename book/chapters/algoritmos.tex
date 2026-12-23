@@ -119,7 +119,7 @@ según lo que sumen se mueve uno o el otro, como en la tabla~\ref{tab:dosindices
 \end{table}
 
 En la primera línea, el 11 se pasa hasta con el 1, que es el menor. Con
-cualquier otro se pasaría más, así que el 11 no está en ningún par y se puede botar. En la segunda, al 1
+cualquier otro se pasa igual o más, así que el 11 no está en ningún par y se puede botar. En la segunda, al 1
 le falta hasta con el 8, el mayor que queda, así que el 1 tampoco. El invariante es ese: si hay un par,
 está entre los dos índices. Cada suma descarta un número, de modo que bastan $n - 1$ sumas: $O(n)$.
 Si la lista no viene ordenada, ordenarla antes cuesta $O(n \log n)$, que sigue siendo mejor que $O(n^2)$.
@@ -127,11 +127,13 @@ Si la lista no viene ordenada, ordenarla antes cuesta $O(n \log n)$, que sigue s
 La misma idea sirve con los dos índices partiendo del mismo lado. ¿Cuál es el tramo seguido más corto
 que suma 7 o más en \mbox{\texttt{[2, 3, 1, 2, 4, 3]}}? Se guarda la suma de una \textbf{ventana}
 (\emph{sliding window}). Se agranda por la derecha hasta que alcanza, y mientras alcance se achica por la
-izquierda, anotando la más corta. Aquí termina en \mbox{\texttt{[4, 3]}}.
+izquierda, anotando la más corta. Cada elemento que sale se puede olvidar: el tramo más corto que
+empieza en él es el que se acaba de anotar, porque los que vienen terminan más a la derecha y son más
+largos. Aquí el mejor es \mbox{\texttt{[4, 3]}}.
 
 Hay un ciclo dentro de otro y no es $O(n^2)$: \texttt{inicio} nunca retrocede, así que el \texttt{while}
 de adentro da a lo más $n$ vueltas \emph{en total}, y no en cada vuelta del \texttt{for}. Cada
-elemento entra una vez y sale a lo más una: $O(n)$. Eso sí, los valores no pueden ser negativos:
+elemento entra una vez y sale a lo más una: $O(n)$. Eso sí, la meta tiene que ser mayor que 0 y los valores no pueden ser negativos:
 solo así se sabe que sacar uno no sube la suma, y que si la ventana no alcanza, achicarla no ayuda. En
 \mbox{\texttt{[-4, 5]}}, buscando 3 o más, el 5 solo alcanza, pero la ventana completa suma 1 y el ciclo
 no la achica.
