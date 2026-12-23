@@ -375,12 +375,17 @@ def test_un_listado_se_parte_en_las_lineas_en_blanco_y_no_entre_dos_seguidas(tmp
     cortes = [int(p) for p in re.findall(r"\\penalty (-?\d+)\n(?:\\glue[^\n]*\n)+\\hbox", pagina[titulo:])]
     codigo = CODIGO_CON_CORTES.splitlines()
     assert len(cortes) == len(codigo)
+    # Ni antes de una línea en blanco ni en las primeras ocho, que no quedan solas al pie.
+    assert {c for linea, c in zip(codigo, cortes) if not linea.strip()} == {10000}
+    assert set(cortes[:8]) == {10000}
     antes_de = {linea.strip(): corte for linea, corte in zip(codigo, cortes) if linea.strip()}
-    assert antes_de["class A:"] == antes_de["x5 = 5"] == 10000  # el comienzo no queda solo al pie
     assert antes_de["class B:"] < antes_de["def f(self):"] < antes_de["Más."] < 10000
     assert antes_de["Más."] == antes_de["return 1"] == antes_de["pass"]
-    # Con todo, sin estiramiento TeX prefiere llenar la página a cortar donde se le pide.
-    assert re.search(r"\\glue\(\\topskip\) [\d.]+ plus [\d.]+", pagina)
+    # Sin bastante estiramiento, TeX prefiere llenar la página a cortar donde se le pide.
+    estira = re.search(r"\\glue\(\\topskip\) [\d.]+ plus ([\d.]+)", pagina)
+    assert estira and float(estira.group(1)) >= 60
+    preambulo = [l for _, l in lineas_de_codigo_tex(LIBRO / "structure" / "preamble.tex")]
+    assert r"\raggedbottom" in preambulo  # ese estiramiento no se ve: la página queda corta
 
 
 # Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de
