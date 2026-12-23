@@ -448,14 +448,15 @@ repite la cuenta y se mira solo esa casilla.
 
 Para que funcione, dos claves iguales tienen que dar el mismo número, y ese número no
 puede cambiar mientras la clave esté en la tabla. Por eso una lista no sirve de clave de un
-\texttt{dict}: si cambiara, su casilla ya no sería la calculada.
+\texttt{dict}: si cambiara, su casilla ya no sería la calculada. Las que sí sirven se
+llaman \emph{hashables} (sección~\ref{sec:colecciones}).
 
 \subsection{Choques}
 Dos claves distintas pueden caer en la misma casilla: es un \textbf{choque}
 (\emph{collision}). Un entero chico como 3 es su propio \texttt{hash}, así que con 8
 casillas el 3 va a la casilla 3, el 20 a la 4 ($20 = 2 \cdot 8 + 4$) y el 11 otra vez a la
-3 ($11 = 8 + 3$). No se puede evitar: si hay más claves posibles que casillas, alguna tiene
-que repetirse.
+3 ($11 = 8 + 3$). No se puede evitar: si hay más claves posibles que casillas, dos claves
+tienen que compartir alguna.
 
 La solución más simple es el \textbf{encadenamiento} (\emph{chaining}): cada casilla guarda
 una lista corta con todos los pares que cayeron ahí. Al buscar el 11 se mira la lista de la
@@ -469,12 +470,14 @@ Si las claves se reparten parejo, cada casilla tiene en promedio $n / m$ pares, 
 es la cantidad de pares y $m$ la de casillas. Ese cociente es el \textbf{factor de carga}
 (\emph{load factor}). Mientras no pase de una constante, buscar, poner y quitar cuestan
 $O(1)$ en promedio. Para eso la tabla crece: cuando hay más pares que casillas, el ejemplo
-duplica las casillas y reubica todo, porque al cambiar la capacidad cambia el resto de la
-división. Esa vez cuesta $O(n)$, pero repartido es constante, igual que en el arreglo
+duplica las casillas y reubica todo, porque con otra capacidad el resto de la división
+puede ser otro: el 11 pasa de la casilla 3 a la 11. Esa vez cuesta $O(n)$, pero repartido es constante, igual que en el arreglo
 dinámico.
 
 En el \emph{peor caso}, todas las claves caen en la misma casilla y buscar es recorrer una
-lista: $O(n)$. Con una buena función de dispersión casi no pasa por azar, pero alguien
+lista: $O(n)$. Puede pasar porque las claves siguen un patrón: con 8 casillas, los
+múltiplos de 8 van todos a la casilla 0 (el \texttt{dict} se defiende usando también el
+resto de los bits del número al probar otra casilla). Y alguien
 puede buscarlo a propósito, mandando a un servidor miles de textos que chocan. Por eso
 Python mezcla un número al azar en el \texttt{hash} de los textos, distinto en cada
 ejecución: \texttt{hash(\textquotedbl{}a\textquotedbl{})} no da lo mismo al volver a correr

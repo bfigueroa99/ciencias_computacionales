@@ -75,6 +75,15 @@ def test_nunca_hay_mas_pares_que_casillas():
     assert len(t._casillas) == 1024
 
 
+def test_crece_recien_con_mas_pares_que_casillas():
+    t = TablaHash(8)
+    for i in range(8):
+        t.poner(i, i)
+    assert len(t._casillas) == 8
+    t.poner(8, 8)
+    assert len(t._casillas) == 16
+
+
 def test_si_todas_chocan_buscar_es_lineal():
     t = TablaHash()
     for i in range(100):

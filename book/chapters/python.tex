@@ -77,6 +77,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
 \end{itemize}
 
 \subsection{Colecciones}
+\label{sec:colecciones}
 \begin{table}[htbp]
   \centering
   \caption{Las colecciones de Python}
@@ -95,7 +96,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
 
 Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
 \emph{hashables}: en la práctica, inmutables (números, textos, tuplas de inmutables).
-Una lista no puede ser clave.
+Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
 
 \subsection{Mutables e inmutables}
 Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre

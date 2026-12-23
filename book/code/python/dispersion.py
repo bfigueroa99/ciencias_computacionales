@@ -5,7 +5,7 @@ class TablaHash:
         self._casillas = [[] for _ in range(capacidad)]
         self._largo = 0
 
-    def _casilla(self, clave):  # la misma clave cae siempre en la misma casilla
+    def _casilla(self, clave):  # con la misma capacidad, siempre la misma
         return self._casillas[hash(clave) % len(self._casillas)]
 
     def poner(self, clave, valor):  # O(1) en promedio
@@ -34,7 +34,7 @@ class TablaHash:
                 return
         raise KeyError(clave)
 
-    def _agrandar(self):  # al cambiar la capacidad, cada clave cambia de casilla
+    def _agrandar(self):  # con otra capacidad, una clave puede cambiar de casilla
         pares = [par for casilla in self._casillas for par in casilla]
         self._casillas = [[] for _ in range(2 * len(self._casillas))]
         for clave, valor in pares:
