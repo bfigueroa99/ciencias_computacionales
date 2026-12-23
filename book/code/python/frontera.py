@@ -29,4 +29,4 @@ def cuantas_veces(datos, x):
 
 def raiz_entera(n):
     """El mayor r con r * r <= n, para n >= 0. No hay lista: se busca un número."""
-    return primera_que_cumple(n + 2, lambda r: r * r > n) - 1
+    return primera_que_cumple(n + 1, lambda r: r * r > n) - 1

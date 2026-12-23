@@ -62,8 +62,10 @@ mirarlo como una pregunta de sí o no. En \mbox{\texttt{[1, 3, 3, 3, 7]}}, la pr
 primer sí no vuelve a haber un no: hay una sola \textbf{frontera}, y buscarla es encontrar
 el primer sí, que está en la posición 1.
 
-El ciclo mantiene siempre lo mismo: a la izquierda de \texttt{izq} todas son no, y desde
-\texttt{der} en adelante todas son sí. Algo que es cierto en cada vuelta de un ciclo se
+El ciclo parte con \texttt{izq = 0} y \texttt{der = n}, uno más allá de la última
+posición, y mantiene siempre lo mismo: a la izquierda de \texttt{izq} todas son no, y desde
+\texttt{der} en adelante todas son sí. Al partir es cierto porque ahí todavía no hay
+ninguna. Algo que es cierto en cada vuelta de un ciclo se
 llama \textbf{invariante} (\emph{loop invariant}), y sirve para escribirlo sin errores:
 \begin{itemize}
   \item Si en \texttt{medio} hay un no, la frontera está más a la derecha:
@@ -78,10 +80,14 @@ $\lfloor \log_2 n \rfloor + 1$, igual que antes.
 
 Con esa sola función salen las demás. El 3 empieza en el primer «es 3 o más», la posición
 1, y termina antes del primer «es más que 3», la posición 4: está $4 - 1 = 3$ veces, sin
-contarlas. Tampoco hace falta una lista: \texttt{raiz\_entera} busca, entre los números, el
+contarlas. Si el buscado no está, la frontera igual existe: es el lugar donde habría que
+insertarlo para que la lista siga ordenada, y las dos fronteras coinciden, así que está 0
+veces. Tampoco hace falta una lista: \texttt{raiz\_entera} busca, entre los números, el
 primero cuyo cuadrado se pasa de $n$, y responde el anterior. Para $n = 10^{12}$ le bastan
-40 preguntas. Python trae las dos primeras en el módulo \texttt{bisect}:
-\texttt{bisect\_left} da dónde empieza y \texttt{bisect\_right}, dónde termina.
+40 preguntas. Python trae las dos fronteras en el módulo \texttt{bisect}:
+\texttt{bisect\_left(datos, x)} da la posición donde empieza \texttt{x}, y
+\texttt{bisect\_right(datos, x)}, la \emph{siguiente} a la última; su resta es cuántas
+veces está.
 
 \lstinputlisting[language=Python, caption={Buscar una frontera: dónde empieza, cuántas hay y la raíz entera}]{code/python/frontera.py}
 
