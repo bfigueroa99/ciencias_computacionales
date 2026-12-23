@@ -422,3 +422,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #54
 - Siguiente: árboles y grafos no están en el libro; Python no tiene sección de funciones, clases ni excepciones.
+
+## Loop 40 · EJEMPLOS · 2026-12-23
+- Qué: «Buscar una frontera», con `book/code/python/frontera.py`: el primer «sí» de una pregunta sobre datos ordenados, y de ahí dónde empieza un repetido, cuántas veces está y la raíz entera; presenta el invariante de un ciclo. 11 pruebas.
+- Por qué: la búsqueda binaria del libro da «alguna» posición de un repetido, y el tema no tenía ejemplo.
+- Verificación: vistas fallar sin el módulo; siete mutaciones atrapadas; contra `bisect_left`, `count` y `math.isqrt`; las preguntas contadas (a lo más ⌊log₂ n⌋ + 1; 40 para la raíz de 10¹²); `python3 loop/loop.py puerta` → VERDE con 254 pruebas (base 254) y `pdf: el PDF compila (37 páginas, 0 cajas desbordadas, base 0)` (base anterior, 243).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria; de turno source-driven-development (lo dicho de `bisect` sale de su documentación en Python 3.13)
+- Revisión: subagente (listo con reservas; aplicados los cuatro: `bisect_right` da la posición siguiente a la última, qué pasa si no está, cómo parte el ciclo, un `n + 2` sin motivo)
+- Issues: sin pedidos
+- PR: #55
