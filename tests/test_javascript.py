@@ -1,8 +1,9 @@
 """Los listados de JavaScript del libro, ejecutados con Node.
 
 Van escritos en el capítulo (`lstlisting`), así que se sacan de ahí: lo que se
-corre es lo que se lee. Un comentario al final de una línea con `console.log`
-dice lo que esa línea escribe, y tiene que ser cierto.
+corre es lo que se lee. Todos se ejecutan, y lo que escriben tiene que ser lo
+que anuncian sus comentarios (`console.log(x); // 3`) o lo que se anota aquí en
+SIN_COMENTARIO. Un listado que necesita otra cosa va en APARTE, con su prueba.
 
 Sin `node` estas pruebas se saltan; la puerta del loop, en cambio, lo exige.
 """
@@ -14,15 +15,19 @@ from pathlib import Path
 
 import pytest
 
-CAPITULOS = Path(__file__).resolve().parent.parent / "book" / "chapters"
-ABRE = r"\\begin\{lstlisting\}\[language=JavaScript,\s*caption=([^\n]*)\]\n"
-LISTADOS = {
-    titulo: codigo
-    for ruta in sorted(CAPITULOS.glob("*.tex"))
-    for titulo, codigo in re.findall(ABRE + r"(.*?)\\end\{lstlisting\}", ruta.read_text(encoding="utf-8"), re.S)
-}
+LIBRO = Path(__file__).resolve().parent.parent / "book"
+TEX = {r: re.sub(r"(?<!\\)%.*", "", r.read_text(encoding="utf-8")) for r in sorted(LIBRO.rglob("*.tex"))}
+LISTADO = re.compile(r"\\begin\{lstlisting\}\[language=(\w+), caption=([^\n]*)\]\n(.*?)\\end\{lstlisting\}", re.S)
+LISTADOS = [(titulo, codigo) for texto in TEX.values() for lenguaje, titulo, codigo in LISTADO.findall(texto)
+            if lenguaje == "JavaScript"]
 
-pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
+SIN_COMENTARIO = {
+    'setTimeout(() => console.log("tres"), 0)': ["uno", "dos", "tres"],
+    "¡Hola, Mundo!": ["¡Hola, Mundo!"],
+}
+APARTE = ("const a = 1\n", "document.querySelector")  # el que falla a propósito y el que necesita una página
+
+con_node = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
 
 
 def correr(tmp_path, codigo):
@@ -33,50 +38,53 @@ def correr(tmp_path, codigo):
 
 def listado(palabra):
     """El único listado que tiene esa palabra."""
-    encontrados = [c for c in LISTADOS.values() if palabra in c]
+    encontrados = [c for _, c in LISTADOS if palabra in c]
     assert len(encontrados) == 1, f"{len(encontrados)} listados con «{palabra}»"
     return encontrados[0]
 
 
 def anunciado(codigo):
     """Lo que el listado dice que escribe, una pieza por línea de salida."""
-    return [
-        pieza
-        for comentario in re.findall(r"console\.log\(.*\);\s*//\s*(.+)", codigo)
-        for pieza in comentario.strip().split(", ")
-    ]
+    for palabra, salida in SIN_COMENTARIO.items():
+        if palabra in codigo:
+            return salida
+    comentarios = re.findall(r"console\.log\(.*\);?\s*//\s*(.+)", codigo)
+    return [pieza for c in comentarios for pieza in c.strip().split(", ")]
 
 
-def test_se_leen_todos_los_listados_de_javascript():
-    texto = "".join(r.read_text(encoding="utf-8") for r in CAPITULOS.glob("*.tex"))
-    assert len(LISTADOS) == len(re.findall(r"\\begin\{lstlisting\}[^\n]*JavaScript", texto)) > 0
+def test_no_hay_un_listado_que_esta_prueba_no_vea():
+    # Con otra forma de escribirlo (sin lenguaje, en minúscula, desde un archivo) pasaría sin probarse.
+    assert LISTADOS
+    for ruta, texto in TEX.items():
+        lenguajes = [m[0] for m in LISTADO.findall(texto)]
+        assert len(lenguajes) == texto.count(r"\begin{lstlisting}"), f"{ruta.name}: [language=…, caption=…] en una línea"
+        assert set(lenguajes) <= {"Python", "JavaScript"}, ruta.name
+        assert not re.search(r"\\lstset\{[^}]*language", texto), ruta.name
+        for opciones, archivo in re.findall(r"\\lstinputlisting\[([^\n]*)\]\{([^}]*)\}", texto):
+            assert "language=Python" in opciones and archivo.endswith(".py"), f"{archivo} no tiene quién lo pruebe"
 
 
-@pytest.mark.parametrize("titulo", LISTADOS)
-def test_cada_listado_esta_bien_escrito(titulo, tmp_path):
-    ruta = tmp_path / "listado.js"
-    ruta.write_text(LISTADOS[titulo], encoding="utf-8")
-    r = subprocess.run(["node", "--check", str(ruta)], capture_output=True, text=True, timeout=30)
+def test_los_que_se_tratan_aparte_existen():
+    for palabra in (*SIN_COMENTARIO, *APARTE):
+        listado(palabra)
+
+
+@con_node
+@pytest.mark.parametrize("titulo, codigo", [x for x in LISTADOS if not any(p in x[1] for p in APARTE)])
+def test_corre_y_escribe_lo_que_anuncia(titulo, codigo, tmp_path):
+    r = correr(tmp_path, codigo)
     assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == anunciado(codigo)
 
 
-@pytest.mark.parametrize("titulo", [t for t, c in LISTADOS.items() if anunciado(c)])
-def test_lo_que_anuncia_el_comentario_es_lo_que_escribe(titulo, tmp_path):
-    r = correr(tmp_path, LISTADOS[titulo])
-    assert r.returncode == 0, r.stderr
-    assert r.stdout.splitlines() == anunciado(LISTADOS[titulo])
-
-
-def test_el_temporizador_escribe_al_final(tmp_path):
-    assert correr(tmp_path, listado("setTimeout")).stdout.split() == ["uno", "dos", "tres"]
-
-
+@con_node
 def test_sin_punto_y_coma_las_dos_lineas_son_una(tmp_path):
     r = correr(tmp_path, listado("const a = 1\n"))
     assert r.returncode != 0
     assert "TypeError: 1 is not a function" in r.stderr
 
 
+@con_node
 def test_las_dos_formas_de_escribir_una_funcion(tmp_path):
     codigo = listado("function triple") + "console.log(triple(2), doble(2));"
     assert correr(tmp_path, codigo).stdout.split() == ["6", "4"]
@@ -93,6 +101,7 @@ CON_LOS_DOS = """{
 }"""
 
 
+@con_node
 def test_el_contador_cuenta_los_clics(tmp_path):
     clics = "elementos['#sumar'].click(); elementos['#sumar'].click();"
     salida = "console.log(typeof total.textContent, total.textContent);"
@@ -100,6 +109,9 @@ def test_el_contador_cuenta_los_clics(tmp_path):
     assert r.stdout.split() == ["string", "2"], r.stderr
 
 
-def test_el_contador_no_falla_si_falta_un_elemento(tmp_path):
-    r = correr(tmp_path, DOM % "{}" + listado("addEventListener"))
+@con_node
+@pytest.mark.parametrize("falta", ["#sumar", "#total"])
+def test_el_contador_no_falla_si_falta_un_elemento(falta, tmp_path):
+    r = correr(tmp_path, DOM % CON_LOS_DOS + f"delete elementos['{falta}'];" + listado("addEventListener")
+               + "elementos['#sumar']?.click?.();")
     assert r.returncode == 0, r.stderr

@@ -37,7 +37,8 @@ Corre cuatro grupos de pruebas:
   `\lstinputlisting` apunte a un archivo que existe, que los entornos y las llaves cierren, que no se repitan
   etiquetas y que todo ejemplo de `code/` aparezca en el libro.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
-  saltan. Si una línea con `console.log` termina en un comentario, el comentario tiene que decir lo que escribe.
+  saltan. Cada `console.log` termina en un comentario con lo que escribe (`// 3`), y la prueba lo comprueba; un listado
+  que no pueda llevarlo, o que necesite una página, se anota en ese archivo.
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
 
 ## Agregar un ejemplo de código
