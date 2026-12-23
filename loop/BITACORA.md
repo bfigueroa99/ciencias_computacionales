@@ -584,3 +584,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #69
 - Siguiente: árboles de búsqueda (el capítulo pasa de tablas de dispersión a grafos sin ellos); el título largo de «Tipos de datos» llega hasta el número de página en el índice de listados
+
+## Loop 55 · CONTENIDO · 2026-12-23
+- Qué: sección «Árboles de Búsqueda»: qué son, buscar, insertar, recorrer en orden y por rango, los tres casos de borrar, el costo según la altura, los equilibrados (la idea), figura, tabla comparativa y `arbol.py` con pruebas.
+- Por qué: el capítulo pasaba de las tablas de dispersión, que no guardan orden, a los grafos.
+- Verificación: el código contra un `set` con operaciones al azar; la figura contra el árbol que arma el código; las alturas medidas (unos 21 con mil datos al azar); `python3 loop/loop.py puerta` → VERDE con 354 pruebas (base 354) y `pdf: el PDF compila (58 páginas, 0 cajas desbordadas, base 0)` (base anterior, 345).
+- Rinde: producto
+- Skills: revision-adversaria; de turno plain-language (cada término se define con una frase corta antes de usarlo y los tres casos de borrar van en una lista con el ejemplo de la figura)
+- Revisión: subagente (la primera, no: la prueba de la figura no leía los rótulos y «arista» salía antes de definirse; la segunda, listo con reservas, aplicadas)
+- Issues: sin pedidos
+- PR: #70
+- Siguiente: Dijkstra (el capítulo dice que el recorrido en anchura no alcanza con largos distintos y ahí termina); generadores y módulos en Python
