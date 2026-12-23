@@ -16,8 +16,10 @@ from pathlib import Path
 import pytest
 
 LIBRO = Path(__file__).resolve().parent.parent / "book"
-TEX = {r: re.sub(r"(?<!\\)%.*", "", r.read_text(encoding="utf-8")) for r in sorted(LIBRO.rglob("*.tex"))}
-LISTADO = re.compile(r"\\begin\{lstlisting\}\[language=(\w+), caption=([^\n]*)\]\n(.*?)\\end\{lstlisting\}", re.S)
+# Sin tocar el texto: dentro de un listado, % no es un comentario de TeX sino el resto de una división.
+TEX = {r: r.read_text(encoding="utf-8") for r in sorted(LIBRO.rglob("*.tex"))}
+LISTADO = re.compile(r"^\\begin\{lstlisting\}\[language=(\w+), caption=([^\n]*)\]\n(.*?)^\\end\{lstlisting\}", re.S | re.M)
+DE_ARCHIVO = re.compile(r"^\\lstinputlisting\[language=Python, [^\n]*\]\{code/python/\w+\.py\}$", re.M)
 LISTADOS = [(titulo, codigo) for texto in TEX.values() for lenguaje, titulo, codigo in LISTADO.findall(texto)
             if lenguaje == "JavaScript"]
 
@@ -25,7 +27,8 @@ SIN_COMENTARIO = {
     'setTimeout(() => console.log("tres"), 0)': ["uno", "dos", "tres"],
     "¡Hola, Mundo!": ["¡Hola, Mundo!"],
 }
-APARTE = ("const a = 1\n", "document.querySelector")  # el que falla a propósito y el que necesita una página
+# El que falla a propósito, el que solo define y el que necesita una página.
+APARTE = ("const a = 1\n", "function triple", "document.querySelector")
 
 con_node = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
 
@@ -43,25 +46,31 @@ def listado(palabra):
     return encontrados[0]
 
 
+ANUNCIO = re.compile(r"console\.log\(.*\);?\s*//\s*(.+)")
+
+
 def anunciado(codigo):
     """Lo que el listado dice que escribe, una pieza por línea de salida."""
     for palabra, salida in SIN_COMENTARIO.items():
         if palabra in codigo:
             return salida
-    comentarios = re.findall(r"console\.log\(.*\);?\s*//\s*(.+)", codigo)
-    return [pieza for c in comentarios for pieza in c.strip().split(", ")]
+    return [pieza for c in ANUNCIO.findall(codigo) for pieza in c.strip().split(", ")]
 
 
 def test_no_hay_un_listado_que_esta_prueba_no_vea():
     # Con otra forma de escribirlo (sin lenguaje, en minúscula, desde un archivo) pasaría sin probarse.
     assert LISTADOS
     for ruta, texto in TEX.items():
-        lenguajes = [m[0] for m in LISTADO.findall(texto)]
-        assert len(lenguajes) == texto.count(r"\begin{lstlisting}"), f"{ruta.name}: [language=…, caption=…] en una línea"
-        assert set(lenguajes) <= {"Python", "JavaScript"}, ruta.name
-        assert not re.search(r"\\lstset\{[^}]*language", texto), ruta.name
-        for opciones, archivo in re.findall(r"\\lstinputlisting\[([^\n]*)\]\{([^}]*)\}", texto):
-            assert "language=Python" in opciones and archivo.endswith(".py"), f"{archivo} no tiene quién lo pruebe"
+        if ruta.name == "preamble.tex":
+            continue  # define los estilos; no tiene listados
+        listados = LISTADO.findall(texto)
+        assert len(listados) == texto.count(r"\begin{lstlisting}"), f"{ruta.name}: va [language=…, caption=…], en una línea"
+        assert len(DE_ARCHIVO.findall(texto)) == texto.count(r"\lstinputlisting"), f"{ruta.name}: un archivo que nadie prueba"
+        assert not re.search(r"\\lstset|\\begin\{(verbatim|minted)", texto), ruta.name
+        for lenguaje, titulo, codigo in listados:
+            assert lenguaje in ("Python", "JavaScript"), titulo
+            if lenguaje == "Python":
+                compile(codigo, titulo, "exec")
 
 
 def test_los_que_se_tratan_aparte_existen():
@@ -74,7 +83,9 @@ def test_los_que_se_tratan_aparte_existen():
 def test_corre_y_escribe_lo_que_anuncia(titulo, codigo, tmp_path):
     r = correr(tmp_path, codigo)
     assert r.returncode == 0, r.stderr
-    assert r.stdout.splitlines() == anunciado(codigo)
+    assert r.stdout.splitlines() == anunciado(codigo) != [], "un listado que no escribe nada va en APARTE"
+    if not any(p in codigo for p in SIN_COMENTARIO):
+        assert codigo.count("console.log(") == len(ANUNCIO.findall(codigo)), "un console.log sin comentario"
 
 
 @con_node

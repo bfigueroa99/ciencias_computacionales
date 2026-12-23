@@ -511,7 +511,7 @@ def paso_check() -> tuple[str, str]:
 
 
 PRUEBAS_JS = "tests/test_javascript.py"
-FALTA_NODE = "no hay node, y los listados de JavaScript se prueban con él (apt-get install nodejs, o nodejs.org)"
+FALTA_NODE = "no hay node, y los listados de JavaScript se prueban con él (versión 18 o más, de nodejs.org)"
 
 
 def paso_pruebas(base: dict) -> tuple[str, str]:
