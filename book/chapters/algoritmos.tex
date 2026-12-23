@@ -46,6 +46,9 @@ buscado no puede estar; repite con la mitad que queda. Como cada mirada parte el
 problema en dos, le bastan $\lfloor \log_2 n \rfloor + 1$ miradas: con un millón de
 elementos, a lo más 20, contra el millón de la lineal en el peor caso.
 
+Los listados están en Python. Si no lo conoces, la sección~\ref{sec:atajos} explica las escrituras cortas que
+usan, como \texttt{//} (división entera) o \texttt{a, b = b, a}.
+
 \lstinputlisting[language=Python, caption={Búsqueda lineal y binaria, contando cuántos elementos miran}]{code/python/busqueda.py}
 
 Cómo están guardados los datos decidió el costo: si la lista se mantiene ordenada, se
@@ -685,7 +688,7 @@ cualquier clave: guarda los datos en un arreglo de \textbf{casillas} (\emph{buck
 \emph{calcula} la casilla a partir de la clave. El cálculo tiene dos pasos. Primero, una
 \textbf{función de dispersión} (\emph{hash function}) convierte la clave en un número
 entero; en Python es \texttt{hash(clave)}. Después, el resto de dividirlo por la cantidad
-de casillas da una posición válida: \texttt{hash(clave) \% capacidad}. Para buscar se
+de casillas da una posición válida: \texttt{hash(clave) \symbol{37} capacidad}. Para buscar se
 repite la cuenta y se mira solo esa casilla.
 
 Para que funcione, dos claves iguales tienen que dar el mismo número, y ese número no

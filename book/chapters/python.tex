@@ -53,7 +53,8 @@ Tres instrucciones deciden qué se ejecuta y cuántas veces:
 
 \subsection{Escrituras cortas que usan los ejemplos}
 \label{sec:atajos}
-La tabla~\ref{tab:atajos} junta las que más se repiten en los listados de este libro.
+La tabla~\ref{tab:atajos} junta expresiones que aparecen en los listados de este libro y que no se adivinan
+al leerlas.
 
 \begin{table}[htbp]
   \centering
@@ -64,13 +65,15 @@ La tabla~\ref{tab:atajos} junta las que más se repiten en los listados de este 
     Expresión & Da & Qué es \\
     \hline
     \texttt{17 // 5} & \texttt{3} & división entera \\
-    \texttt{17 \% 5} & \texttt{2} & el resto de esa división \\
+    \texttt{17 \symbol{37} 5} & \texttt{2} & el resto de esa división \\
     \texttt{2 ** 10} & \texttt{1024} & potencia \\
     \texttt{1 \textless{}= 5 \textless{} 5} & \texttt{False} & tienen que cumplirse las dos \\
     \texttt{[5, 6, 7, 8][1:3]} & \texttt{[6, 7]} & de la 1 hasta \emph{antes} de la 3 \\
     \texttt{[5, 6, 7, 8][:2]} & \texttt{[5, 6]} & desde el principio \\
     \texttt{[5, 6, 7, 8][2:]} & \texttt{[7, 8]} & hasta el final \\
     \texttt{[5, 6, 7, 8][-1]} & \texttt{8} & contando desde el final \\
+    \texttt{[0] * 3} & \texttt{[0, 0, 0]} & el contenido repetido \\
+    \texttt{6 in [5, 6, 7]} & \texttt{True} & si está adentro; al revés, \texttt{not in} \\
     \texttt{\textquotedbl{}sí\textquotedbl{} if 3 \textgreater{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} & un \texttt{if} que da un valor \\
     \texttt{f\textquotedbl{}van \{2 + 1\}\textquotedbl{}} & \texttt{\textquotedbl{}van 3\textquotedbl{}} & un texto con valores adentro \\
     \hline
@@ -78,20 +81,24 @@ La tabla~\ref{tab:atajos} junta las que más se repiten en los listados de este 
 \end{table}
 
 Las posiciones se cuentan desde 0, y como el tramo no incluye el elemento donde termina, \texttt{datos[:k]} y
-\texttt{datos[k:]} parten la lista en dos sin repetir ni perder nada. El tramo es una lista \emph{nueva}: copiarlo
+\texttt{datos[k:]} parten la lista en dos sin repetir ni perder nada. El tramo de una lista es una lista \emph{nueva}: copiarlo
 cuesta lo que mide. La división entera redondea hacia abajo, también con negativos: \texttt{-7 // 2} da
 \texttt{-4}.
 
 Otras son órdenes completas:
 \begin{itemize}
-  \item \texttt{suma += x} es lo mismo que \texttt{suma = suma + x}. También hay \texttt{-=}, \texttt{*=} y
-        \texttt{//=}.
+  \item \texttt{suma += x}, con números y textos, es lo mismo que \texttt{suma = suma + x}. También hay
+        \texttt{-=}, \texttt{*=} y \texttt{//=}. Con una lista, \texttt{+=} agrega a esa \emph{misma} lista, y
+        lo ven todos los que la usan (sección~\ref{sec:mutables}).
   \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
-        intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos.
+        intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos,
+        y con \texttt{i = j = 0}, el mismo a los dos.
   \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
         con dos nombres, sirve para los pares de un \texttt{dict}: \texttt{for clave, valor in d.items():}.
-  \item \texttt{while lote := siguiente():} asigna y además usa el valor como condición. El ciclo sigue mientras
-        no sea vacío, cero ni \texttt{None}, que en una condición cuentan como falsos.
+  \item \texttt{while lote := siguiente():} asigna y además usa el valor como condición.
+  \item \texttt{while cola:} sigue mientras la cola tenga algo. En una condición cuentan como falsos lo vacío,
+        el cero y \texttt{None}. Para preguntar solo por \texttt{None} se escribe \texttt{x is None}, o
+        \texttt{x is not None}.
 \end{itemize}
 
 \section{Tipos de Datos}
@@ -143,6 +150,7 @@ textos, tuplas de inmutables).
 Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
 
 \subsection{Mutables e inmutables}
+\label{sec:mutables}
 Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre
 para el \emph{mismo} objeto. Con un inmutable (\texttt{int}, \texttt{str},
 \texttt{tuple}) da igual, porque nadie lo puede cambiar (ojo: una tupla no cambia,
@@ -211,9 +219,9 @@ función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso s
 cada llamada a \texttt{contador} crea una \texttt{cuenta} nueva y devuelve una función que
 la recuerda, así que dos contadores no se mezclan.
 
-El listado usa dos abreviaturas de Python. Un texto con una \texttt{f} delante
-(\emph{f-string}) reemplaza cada nombre entre llaves por su valor. Y
-\texttt{[funcion(x) for x in valores]}, una \emph{comprensión de lista}, arma una lista con
+El listado usa dos abreviaturas de Python. Una es el texto con una \texttt{f} delante
+(\emph{f-string}) de la tabla~\ref{tab:atajos}: lo que va entre llaves se reemplaza por su valor. La otra es
+la \emph{comprensión de lista}: \texttt{[funcion(x) for x in valores]} arma una lista con
 el resultado para cada elemento. Con un \texttt{if} al final entran solo los que cumplen:
 \mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
 por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
