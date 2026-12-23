@@ -782,32 +782,35 @@ Puerto son $1 + 2 = 3$.
 
 El \textbf{algoritmo de Dijkstra} es el recorrido en anchura con otra regla para elegir el
 siguiente nodo: en vez del que entró primero, el que está \emph{más cerca del origen}. Lleva
-anotada la mejor distancia conocida a cada nodo y repite dos pasos:
+anotada la mejor distancia conocida a cada nodo. Los que ya tienen una anotación y no se han
+cerrado están \emph{pendientes}. Repite dos pasos:
 \begin{enumerate}
     \item Toma el nodo pendiente más cercano y lo da por cerrado: su distancia ya es la final.
-    \item Mira a sus vecinos. Si pasando por él se llega a alguno por menos de lo anotado, corrige la
-    anotación.
+    \item Mira a sus vecinos. Si alguno no tenía anotación, la escribe; si pasando por este nodo se
+    llega por menos de lo anotado, la corrige.
 \end{enumerate}
 
 Desde Plaza (0), anota Museo 4 y Puerto 1. Cierra Puerto, el más cercano, y corrige: Museo queda en 3 y
 Parque en 9. Cierra Museo, y Parque baja a 8. Cierra Parque, anota Estadio 11 y lo cierra.
 
-\textbf{Por qué cerrar es seguro.} Cualquier otro camino al nodo más cercano tendría que salir
-primero hacia otro pendiente, que ya está igual de lejos o más, y seguir desde ahí. Como ningún
-tramo resta, no puede terminar siendo más corto. Por eso el algoritmo exige que \emph{no haya
+\textbf{Por qué cerrar es seguro.} La anotación ya considera todos los caminos que llegan al nodo
+pasando solo por cerrados. Cualquier otro tendría que pasar antes por otro pendiente, que está
+igual de lejos o más, y seguir desde ahí. Como ningún tramo resta, no puede terminar siendo más
+corto. Por eso el algoritmo exige que \emph{no haya
 largos negativos}: con uno, un camino que parece malo podría mejorar después, cuando el nodo ya se cerró.
 
 \textbf{Sacar el más cercano.} Buscarlo entre todos los pendientes cada vez sería lento. El módulo
 \texttt{heapq} mantiene una lista como \textbf{cola de prioridad} (\emph{priority queue}):
 \texttt{heappush} agrega y \texttt{heappop} saca siempre el menor, las dos en $O(\log n)$. Compara
-tuplas por su primer elemento, así que se guardan pares \texttt{(distancia, nodo)}. No tiene cómo
+tuplas por su primer elemento, así que se guardan pares \texttt{(distancia, nodo)}. (Si empatan
+compara el segundo: los nodos tienen que poder compararse entre sí, como los textos.) No tiene cómo
 corregir un par que ya está adentro: se agrega otro con la distancia nueva, y cuando sale
 el viejo, su nodo ya está cerrado y se ignora.
 
-\textbf{Costo.} Cada arista agrega a lo más un par por sentido, y cada par entra y sale una vez en $O(\log V)$: en
-total, $O((V + E) \log V)$. (Puede haber hasta $E$ pares y no $V$, pero $E < V^2$, y entonces
-$\log E < 2 \log V$: es el mismo orden.) Con todos los largos iguales, conviene el recorrido en
-anchura, que da lo mismo en $O(V + E)$.
+\textbf{Costo.} Cada arista agrega a lo más un par por sentido, así que hay menos de $V^2$ pares.
+Cada uno entra y sale una vez, en $O(\log V)$, porque $\log V^2$ es solo $2 \log V$. En total,
+$O((V + E) \log V)$. Con todos los largos iguales conviene el recorrido en anchura, que encuentra
+los mismos caminos en $O(V + E)$.
 
 \lstinputlisting[language=Python, caption={Dijkstra: el camino más corto con largos}]{code/python/dijkstra.py}
 

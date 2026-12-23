@@ -37,7 +37,8 @@ def test_la_figura_es_el_metro_del_ejemplo():
     assert tramos | {(b, a): m for (a, b), m in tramos.items()} == {
         (a, b): m for a in MINUTOS for b, m in MINUTOS[a].items()}
     # Los tramos gruesos son el camino que da el código, y suman lo que dice la leyenda.
-    gruesos = re.search(r"\{([^{}]*)\}\s*\\draw\[arista, line width", figura).group(1)
+    gruesos, grosor = re.search(r"\{([^{}]*)\}\s*\\draw\[arista, line width=([\d.]+)pt", figura).groups()
+    assert float(grosor) >= 1.2  # los demás van a 0.4pt
     distancia, anterior = dijkstra(MINUTOS, "Plaza")
     paradas = camino(anterior, "Estadio")
     assert re.findall(r"(\w+)/(\w+)/", gruesos) == list(zip(paradas, paradas[1:]))
