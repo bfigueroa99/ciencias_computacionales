@@ -518,3 +518,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #63
 - Siguiente: los ejemplos de JavaScript siguen sin archivo ni prueba
+
+## Loop 49 · CORRECCION · 2026-12-23
+- Qué: términos que el libro usaba sin decir qué son: DOM, HTML y selector; `this`, con un listado; NP-completo; bytecode, máquina virtual y multiparadigma.
+- Por qué: lo anotó la auditoría del loop 45; la convención del libro promete explicar cada término la primera vez.
+- Verificación: `this` ejecutado en Node 22 en un método, suelto, en una flecha y en una función de retorno; el listado nuevo da 700; `python3 loop/loop.py puerta` → VERDE con 303 pruebas (base 303) y `pdf: el PDF compila (47 páginas, 0 cajas desbordadas, base 0)` (base anterior, 303).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz, saltada (son definiciones, sin un dato que graficar); en su lugar source-driven-development (cada definición contra MDN y el glosario de Python)
+- Revisión: subagente (listo con reservas; aplicadas las cuatro: el `this` que se pierde al llamar suelta la función, `class` de HTML contra clase de Python, portabilidad de un `.py` y qué se comprueba en NP-completo)
+- Issues: sin pedidos
+- PR: #64
+- Siguiente: comprobar con `node` los listados de JavaScript en la puerta (META), para que tengan archivo y prueba como los de Python
