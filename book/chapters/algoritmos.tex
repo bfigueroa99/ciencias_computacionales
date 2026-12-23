@@ -173,6 +173,48 @@ búsqueda exhaustiva solo es práctica cuando $n$ es chico.
 
 \lstinputlisting[language=Python, caption={Todos los subconjuntos y la suma exacta por fuerza bruta}]{code/python/subconjuntos.py}
 
+\subsection{Volver atrás a tiempo: las ocho reinas}
+\label{sec:reinas}
+¿Se pueden poner ocho reinas en un tablero de ajedrez sin que ninguna ataque a otra? Una reina ataca en su
+fila, en su columna y en sus diagonales, así que va una por fila, y falta elegir la columna de cada una. Probarlo
+todo son $8^8 = 16\,777\,216$ tableros.
+
+La mayoría se descarta mucho antes de llenarse. Si las dos primeras reinas ya se atacan, da lo mismo dónde
+vayan las otras seis: son $8^6 = 262\,144$ tableros que no hace falta mirar. La \textbf{vuelta atrás}
+(\emph{backtracking}) construye la respuesta de a un paso y revisa en cada uno:
+\begin{itemize}
+  \item Si la reina nueva no ataca a las que están, sigue con la fila de abajo.
+  \item Si ataca, prueba la columna siguiente.
+  \item Si se acaban las columnas, el error viene de antes: vuelve a la fila anterior y mueve esa reina.
+\end{itemize}
+
+Con un tablero de 4 por 4 se puede seguir a mano. Con la primera reina en la esquina no hay cómo terminar, y
+hay que volver hasta ella. En la segunda columna sí, y la respuesta es \texttt{(1, 3, 0, 2)}, la columna de cada
+fila contando desde 0:
+\begin{center}
+  \begin{tabular}{|c|c|c|c|}
+    \hline
+    & R & & \\ \hline
+    & & & R \\ \hline
+    R & & & \\ \hline
+    & & R & \\ \hline
+  \end{tabular}
+\end{center}
+
+En el código, bajar es llamarse a sí misma con una reina más, y volver es que esa llamada termine: el
+\texttt{for} de la fila de arriba sigue con su próxima columna. \texttt{reinas} es un generador
+(sección~\ref{sec:generadores}), así que se le puede pedir una sola respuesta, con \texttt{next(reinas(8))}, o
+recorrerlas todas.
+
+Con ocho reinas, para la primera respuesta basta preguntar 876 veces si una casilla está atacada; para las 92
+que hay, 15\,720. Igual sigue siendo exponencial: con 10 reinas ya son 348\,150 para pedirlas todas, y
+cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}: mientras antes se
+note que un camino no sirve, más se ahorra. Así se resuelven
+también un sudoku, un laberinto o la suma exacta, si los números son positivos y se corta apenas uno se pasa del
+objetivo.
+
+\lstinputlisting[language=Python, caption={Las $n$ reinas, probando y volviendo atrás}]{code/python/reinas.py}
+
 \section{Algoritmos de Ordenamiento}
 Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
 número mismo, el largo de una palabra, la fecha de un registro\ldots). Los
