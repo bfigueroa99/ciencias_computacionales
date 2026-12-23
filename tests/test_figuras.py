@@ -193,6 +193,22 @@ def _minutos(figura):
                               f"{distancia['Estadio']} minutos: los tramos gruesos.")
 
 
+@ilustra("fig:monticulo")
+def _monticulo(figura):
+    from monticulo import Monticulo
+
+    datos = Monticulo([5, 8, 3, 9, 1, 7])._datos
+    lugar = [figura.nodos[str(x)] for x in datos]
+    assert len(figura.nodos) == len(datos)
+    # La posición de cada uno, bajo su nodo.
+    assert figura.notas == {(x, round(y - 0.6, 6)): str(i) for i, (x, y) in enumerate(lugar)}
+    assert figura.lineas == [Linea(str(datos[(i - 1) // 2]), str(datos[i]), "", "arista") for i in range(1, len(datos))]
+    # Nivel por nivel y de izquierda a derecha, en el orden de la lista.
+    assert sorted(lugar, key=lambda xy: (-xy[1], xy[0])) == lugar
+    assert all((lugar[i][0] < lugar[(i - 1) // 2][0]) == (i % 2 == 1) for i in range(1, len(datos)))
+    assert figura.leyenda == rf"El montículo \texttt{{{datos}}}. Bajo cada nodo, su posición en la lista."
+
+
 def test_cada_figura_del_libro_tiene_su_comprobacion():
     assert set(_figuras()) == set(ILUSTRA)
     assert len(_entornos("tikzpicture")) == len(ILUSTRA)  # ninguna suelta, fuera de un figure

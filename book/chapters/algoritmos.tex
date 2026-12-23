@@ -685,6 +685,88 @@ Recorrer en orden & $O(n)$ & $O(n \log n)$ & $O(n)$ \\
 
 \lstinputlisting[language=Python, caption={Árbol binario de búsqueda}]{code/python/arbol.py}
 
+\section{Montículos}
+\label{sec:monticulos}
+Muchas veces no hace falta tener todo ordenado, sino saber cuál es \emph{el menor}: el
+próximo paciente según su urgencia, la próxima tarea que vence. Eso es una \textbf{cola de
+prioridad} (\emph{priority queue}): entran datos en cualquier orden y sale siempre el menor. Una lista
+ordenada lo hace, pero insertar en ella cuesta $O(n)$. Un \textbf{montículo} (\emph{heap}) pone y saca en
+$O(\log n)$, y mira el menor en $O(1)$.
+
+\subsection{Un árbol dentro de una lista}
+Es un árbol binario con dos reglas:
+\begin{itemize}
+    \item \textbf{Orden}: cada nodo es menor o igual que sus hijos. Así el menor de todos queda
+    en la raíz. Entre hermanos no hay orden, y por eso no sirve para buscar un dato cualquiera.
+    \item \textbf{Forma}: los niveles se llenan de arriba hacia abajo y de izquierda a derecha, sin
+    huecos. Así su altura es siempre $\lfloor \log_2 n \rfloor$, lleguen como lleguen los datos.
+\end{itemize}
+
+Como no hay huecos, no se necesitan referencias. El árbol se guarda en una lista, nivel por nivel: los
+hijos del que está en la posición $i$ están en $2i + 1$ y $2i + 2$, y su padre, en
+$\lfloor (i - 1) / 2 \rfloor$. En la figura~\ref{fig:monticulo}, el 5 está en la posición 1 y sus
+hijos, 9 y 8, en la 3 y la 4.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[nodo/.append style={minimum width=2.2em}]
+    \node[nodo] (p0) at (0, 0) {1};
+    \node[nodo] (p1) at (-2, -1.4) {5};
+    \node[nodo] (p2) at (2, -1.4) {3};
+    \node[nodo] (p3) at (-3, -2.8) {9};
+    \node[nodo] (p4) at (-1, -2.8) {8};
+    \node[nodo] (p5) at (1, -2.8) {7};
+    \foreach \de/\a in {p0/p1, p0/p2, p1/p3, p1/p4, p2/p5}
+      \draw[arista] (\de) -- (\a);
+    % la posición de cada uno en la lista, bajo su nodo
+    \foreach \x/\y/\i in {0/-0.6/0, -2/-2/1, 2/-2/2, -3/-3.4/3, -1/-3.4/4, 1/-3.4/5}
+      \node[nota] at (\x, \y) {\i};
+  \end{tikzpicture}
+  \caption[Un montículo y su lista]{El montículo \texttt{[1, 5, 3, 9, 8, 7]}. Bajo cada nodo, su
+    posición en la lista.}
+  \label{fig:monticulo}
+\end{figure}
+
+\subsection{Poner y sacar}
+\textbf{Poner} agrega el dato al final de la lista, que es el primer hueco del árbol, y lo
+\emph{sube}: mientras sea menor que su padre, se cambian de lugar. Al poner un 2 en el montículo de
+la figura queda bajo el 3; se cambia con él, y bajo el 1 se detiene:
+\mbox{\texttt{[1, 5, 2, 9, 8, 7, 3]}}.
+
+\textbf{Sacar} entrega la raíz. En su lugar va el último de la lista, para no dejar un hueco, y se lo
+\emph{hunde}: mientras sea mayor que alguno de sus hijos, se cambia con el menor de ellos. (Con el otro
+no serviría: quedaría de padre de uno menor.) De nuevo desde la figura, al sacar el 1 pasa el 7 a la
+raíz, se cambia con el 3 y queda \mbox{\texttt{[3, 5, 7, 9, 8]}}.
+
+Las dos recorren a lo más un camino entre la raíz y una hoja: $O(\log n)$.
+
+\textbf{Armarlo de una vez.} Poner $n$ datos de a uno cuesta $O(n \log n)$ en el peor caso. Si ya están todos en
+una lista, basta hundir los que tienen hijos, del último al primero, y eso es $O(n)$. La
+razón es que casi todos están cerca del fondo: la mitad son hojas y no se mueven, un cuarto
+baja a lo más un nivel, un octavo a lo más dos. En total, los cambios de lugar son a lo más
+\[ \frac{n}{4} \cdot 1 + \frac{n}{8} \cdot 2 + \frac{n}{16} \cdot 3 + \dots \]
+y eso no pasa de $n$, por muchos términos que se sumen. Se ve contando un nivel a la vez: $\frac{n}{4} +
+\frac{n}{8} + \dots$ no pasa de $\frac{n}{2}$; los que bajan un segundo nivel, $\frac{n}{8} +
+\frac{n}{16} + \dots$, de $\frac{n}{4}$; un tercero, de $\frac{n}{8}$, y todo junto,
+$\frac{n}{2} + \frac{n}{4} + \frac{n}{8} + \dots$, de $n$.
+
+\subsection{Para qué sirve}
+\textbf{Ordenar} (\emph{heapsort}): se arma el montículo y se saca el menor $n$ veces. Son $O(n \log n)$
+también en el peor caso, como la mezcla. No es estable, porque los cambios saltan entre
+posiciones lejanas. Su ventaja es que se puede hacer dentro de la misma lista, sin memoria extra; el
+ejemplo no lo intenta, y arma una lista nueva.
+
+\textbf{Los $k$ mayores} de muchos datos, como las diez ventas más altas del año, no necesitan
+ordenarlo todo. Basta guardar $k$ en un montículo: cada dato nuevo entra, y si sobran, sale el menor.
+Cuesta $O(n \log k)$ y nunca guarda más de $k + 1$, así que sirve aunque los datos no quepan en
+memoria.
+
+En Python no hay que escribirlo: el módulo \texttt{heapq} hace lo mismo sobre una lista
+común, con \texttt{heapify}, \texttt{heappush} y \texttt{heappop}, y trae \texttt{nlargest} para los
+$k$ mayores (los da de mayor a menor).
+
+\lstinputlisting[language=Python, caption={Montículo, ordenar con él y los $k$ mayores}]{code/python/monticulo.py}
+
 \section{Grafos}
 \label{sec:grafos}
 Un \textbf{grafo} (\emph{graph}) son cosas y conexiones entre ellas. Las cosas se llaman
@@ -799,9 +881,9 @@ igual de lejos o más, y seguir desde ahí. Como ningún tramo resta, no puede t
 corto. Por eso el algoritmo exige que \emph{no haya
 largos negativos}: con uno, un camino que parece malo podría mejorar después, cuando el nodo ya se cerró.
 
-\textbf{Sacar el más cercano.} Buscarlo entre todos los pendientes cada vez sería lento. El módulo
-\texttt{heapq} mantiene una lista como \textbf{cola de prioridad} (\emph{priority queue}):
-\texttt{heappush} agrega y \texttt{heappop} saca siempre el menor, las dos en $O(\log n)$. Compara
+\textbf{Sacar el más cercano.} Buscarlo entre todos los pendientes cada vez sería lento. Para eso está el
+montículo (sección~\ref{sec:monticulos}), aquí con el módulo \texttt{heapq}:
+\texttt{heappush} pone y \texttt{heappop} saca el menor, las dos en $O(\log n)$. Compara
 tuplas por su primer elemento, así que se guardan pares \texttt{(distancia, nodo)}. (Si empatan
 compara el segundo: los nodos tienen que poder compararse entre sí, como los textos.) No tiene cómo
 corregir un par que ya está adentro: se agrega otro con la distancia nueva, y cuando sale
