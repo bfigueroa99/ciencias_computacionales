@@ -77,7 +77,7 @@ tocó, o para mirar el diff antes del PR si ya está dado. Lo que encuentre de m
 pendientes del loop, no a este cambio. Queda en el cuerpo de un commit de la iteración
 (`Skill-de-turno: <nombre>`, y `Skill-de-turno-saltada: <nombre> (<motivo>)` por cada una que no
 calzó) y en el campo «Skills» de la bitácora. Sin skillsf99 a mano, o si la orden sale 3, se sigue
-sin ella y se dice.
+sin ella y el campo «Skills» dice «sin skill de turno: <motivo>». `cierre` exige la línea o el motivo.
 
 Uno, del modo que tocó, que quien estudia con el libro note (LOOP.md §5 dice qué es un buen cambio en cada modo).
 Antes, mira si otra rama del remoto ya trae esa sección (LOOP.md §2, «Ramas que no son del loop»). Lo que vale en

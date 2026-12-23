@@ -113,15 +113,16 @@ Al final de `loop/BITACORA.md`, una entrada por iteración, sin reescribir las d
 - Por qué: el hallazgo o el pedido.
 - Verificación: cada orden con su salida (la puerta, las pruebas, la compilación si la hubo).
 - Rinde: producto | evidencia | borde | loop | nada (y por qué)
-- Skills: las de la tabla que se usaron, o «ninguna».
+- Skills: las de la tabla que se usaron y la de turno, o «ninguna; sin skill de turno: <motivo>».
 - Revisión: subagente | propia
 - Issues: Refs #K, o «sin pedidos».
 - PR: #K
 - Siguiente: (opcional) lo que quedó.
 ```
 
-`cierre` exige todos los campos menos «Siguiente». Las lecciones van en `loop/LECCIONES.md` con contador; vista dos
-veces, una lección se vuelve prueba o guarda.
+`cierre` exige todos los campos menos «Siguiente», y en un commit de la rama la línea `Skill-de-turno: <nombre>` (la
+que `rotar` lee para no repetir); si no se pudo usar una, el motivo va en «Skills» como «sin skill de turno: …».
+Las lecciones van en `loop/LECCIONES.md` con contador; vista dos veces, una lección se vuelve prueba o guarda.
 
 ## Issues de GitHub
 

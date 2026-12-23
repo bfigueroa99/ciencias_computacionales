@@ -357,3 +357,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #46
 - Siguiente: #6 espera al dueño; la puerta sigue expuesta a avisos en latin-1 hasta que entre #21.
+
+## Loop 34 · META · 2026-12-23
+- Qué: `cierre` exige que un commit de la rama lleve `Skill-de-turno: <nombre>`, con la misma forma que lee `rotar`, o que «Skills» diga «sin skill de turno: motivo»; LOOP.md §6 y la skill dicen lo mismo.
+- Por qué: la rotación vivía como nota; sin la línea, `rotar` nombra siempre la misma skill.
+- Verificación: seis pruebas de `SkillDeTurno` sobre un repo git temporal, vistas fallar sin el cambio (y la de «ya fusionada», con la mutación `if ents:`); `python3 loop/loop.py puerta` → VERDE con 63 pruebas del loop, 213 del libro (base 213) y `pdf: el PDF compila (30 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: loop (una guarda; el libro no cambia)
+- Skills: verification-before-completion, revision-adversaria; de turno python-patterns (la regla quedó en una función pura y la orden solo la llama)
+- Revisión: subagente (listo con reservas; aplicados: la forma aceptada no era la de `rotar`, faltaba la prueba de la rama ya fusionada, la plantilla sin llenar pasaba; anotado: una línea heredada de otra rama sin fusionar también cuenta)
+- Issues: sin pedidos
+- PR: #49
+- Siguiente: el paso `loop` de la puerta tarda unos 19 s, casi todo git en repos temporales; correr los pasos en paralelo la acortaría.
