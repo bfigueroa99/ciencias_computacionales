@@ -617,3 +617,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #72
 - Siguiente: montículos; objetos, `map` y `filter` en JavaScript
+
+## Loop 58 · META · 2026-12-23
+- Qué: `tests/test_figuras.py`: un solo lector para las figuras (rótulos, lugares, notas, líneas, estilos y leyenda), que rechaza lo que no sabe leer; cada figura se declara con `@ilustra` y se rompe a propósito de ocho o nueve formas. Toda figura y tabla tiene que nombrarse en el texto: dos tablas no lo estaban.
+- Por qué: cada figura traía su propia prueba, y las revisiones de los loops 55 y 56 encontraron cosas que no miraban.
+- Verificación: las roturas encontraron dos comprobaciones flojas al escribirlas; la página de la mezcla se ve igual; `python3 loop/loop.py puerta` → VERDE con 397 pruebas (base 397) y `pdf: el PDF compila (60 páginas, 0 cajas desbordadas, base 0)` (base anterior, 360).
+- Rinde: loop
+- Skills: revision-adversaria; de turno python-testing (roturas parametrizadas por figura, con nombre en cada caso)
+- Revisión: subagente (la primera, no: se perdía el nodo sin nombre y no se veían notas ni estilos; la segunda, listo con reservas, aplicadas las que un descuido podría causar)
+- Issues: sin pedidos
+- PR: #73
+- Siguiente: montículos; objetos, `map` y `filter` en JavaScript
