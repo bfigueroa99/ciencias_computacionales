@@ -44,8 +44,8 @@ def test_la_cota_vale_para_todo_n():
     # Para n >= 1, n.bit_length() es exactamente floor(log2 n) + 1; para n = 0 es 0.
     for n in range(0, 300):
         datos = list(range(n))
-        for x in range(-1, n + 1):
-            assert busqueda_binaria(datos, x)[1] <= n.bit_length()
+        miradas = [busqueda_binaria(datos, x)[1] for x in range(-1, n + 1)]
+        assert max(miradas) == n.bit_length()  # y hay un x que las necesita todas
 
 
 def test_cuantas_comparaciones():

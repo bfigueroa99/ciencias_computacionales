@@ -9,6 +9,9 @@ def test_cada_objeto_tiene_sus_atributos():
     assert (ana.saldo, beto.saldo) == (1500, 0)
     ana.girar(1500)  # justo lo que hay
     assert ana.saldo == 0
+    ana.depositar(1)  # el menor monto que sirve
+    ana.girar(1)
+    assert ana.saldo == 0
 
 
 def test_un_metodo_es_una_funcion_con_el_objeto_como_primer_argumento():

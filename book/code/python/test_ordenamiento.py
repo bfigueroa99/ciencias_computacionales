@@ -53,3 +53,51 @@ def test_es_estable(ordenar):
     datos = [(2, "a"), (1, "b"), (2, "c"), (1, "d"), (0, "e")]
     resultado = ordenar(datos, clave=lambda par: par[0])
     assert resultado == [(0, "e"), (1, "b"), (1, "d"), (2, "a"), (2, "c")]
+
+
+class Contado:
+    """Un número que cuenta cuántas veces se lo compara."""
+
+    veces = 0
+
+    def __init__(self, n):
+        self.n = n
+
+    def __lt__(self, otro):
+        Contado.veces += 1
+        return self.n < otro.n
+
+    def __gt__(self, otro):
+        return otro < self
+
+    def __le__(self, otro):
+        return not otro < self
+
+
+def _comparaciones(ordenar, numeros):
+    Contado.veces = 0
+    ordenar([Contado(n) for n in numeros])
+    return Contado.veces
+
+
+def test_burbuja_e_insercion_son_lineales_si_ya_esta_ordenada():
+    for ordenar in (ordenar_burbuja, ordenar_insercion):
+        assert _comparaciones(ordenar, range(200)) == 199
+        assert _comparaciones(ordenar, range(200, 0, -1)) == 200 * 199 // 2  # al revés, todos los pares
+
+
+def test_la_insercion_es_lineal_si_casi_esta_ordenada():
+    casi = [n ^ 1 for n in range(200)]  # 1, 0, 3, 2, 5, 4...: cada uno a un lugar del suyo
+    assert _comparaciones(ordenar_insercion, casi) < 2 * 200
+
+
+@pytest.mark.parametrize("numeros", [range(256), range(256, 0, -1), random.Random(65).sample(range(256), 256)])
+def test_la_mezcla_no_pasa_de_n_log_n(numeros):
+    assert 256 * 8 // 2 <= _comparaciones(ordenar_mezcla, numeros) <= 256 * 8
+
+
+def test_las_cuentas_de_comparaciones_del_libro():
+    casi = [2, 3, 4, 5, 1]
+    assert (_comparaciones(ordenar_insercion, casi), _comparaciones(ordenar_burbuja, casi)) == (7, 10)
+    assert _comparaciones(ordenar_mezcla, [1, 2, 3, 4]) == 4
+    assert _comparaciones(ordenar_mezcla, [1, 3, 2, 4]) == 5

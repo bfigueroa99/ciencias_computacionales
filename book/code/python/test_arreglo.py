@@ -40,16 +40,17 @@ def test_la_capacidad_se_duplica_al_llenarse():
     for x in range(9):
         a.agregar(x)
         capacidades.append(a.capacidad)
+        assert len(a._bloque) == a.capacidad
     assert capacidades == [1, 2, 4, 4, 8, 8, 8, 8, 16]
 
 
 def test_agregar_n_veces_copia_menos_de_2n_elementos():
     # Costo amortizado O(1): sumando todas las copias, cada agregar paga menos de 2.
-    for n in (1, 2, 3, 100, 1000, 1025):
+    for n, copias in [(1, 0), (2, 1), (3, 1 + 2), (5, 1 + 2 + 4), (1000, 1023), (1025, 2047)]:
         a = ArregloDinamico()
         for x in range(n):
             a.agregar(x)
-        assert a.copias < 2 * n, (n, a.copias)
+        assert a.copias == copias < 2 * n
 
 
 def test_sacar_devuelve_el_ultimo():

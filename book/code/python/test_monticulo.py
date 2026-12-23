@@ -25,9 +25,9 @@ def test_el_ejemplo_del_libro():
 
 def test_vacio_y_uno():
     m = Monticulo()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="montículo vacío"):
         m.sacar()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="montículo vacío"):
         m.menor()
     m.poner(4)
     assert (m.menor(), len(m), m.sacar(), len(m)) == (4, 1, 4, 0)

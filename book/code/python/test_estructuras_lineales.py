@@ -20,9 +20,9 @@ def test_pila_lifo():
 
 def test_pila_vacia_lanza_error():
     pila = Pila()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="pila vacía"):
         pila.desapilar()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="pila vacía"):
         pila.cima()
 
 
@@ -38,9 +38,9 @@ def test_cola_fifo():
 
 def test_cola_vacia_lanza_error():
     cola = Cola()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="cola vacía"):
         cola.desencolar()
-    with pytest.raises(IndexError):
+    with pytest.raises(IndexError, match="cola vacía"):
         cola.frente()
 
 
