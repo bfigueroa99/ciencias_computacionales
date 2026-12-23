@@ -35,6 +35,7 @@ def test_un_generador_se_recorre_una_sola_vez():
 
 def test_contar_no_termina_y_se_corta_desde_afuera():
     assert list(islice(contar(5), 3)) == [5, 6, 7]
+    assert next(contar()) == 0
 
 
 def test_la_memoria_no_crece_con_la_cantidad():
@@ -58,6 +59,7 @@ def test_promedio():
 def test_lotes():
     assert list(islice(lotes(range(7), 3), 4)) == [[0, 1, 2], [3, 4, 5], [6]]
     assert list(lotes([], 3)) == []
+    assert list(lotes([1, 2], 1)) == [[1], [2]]
     assert next(lotes(count(), 2)) == [0, 1]  # también de un recorrido sin fin
 
 

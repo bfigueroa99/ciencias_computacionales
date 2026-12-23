@@ -16,6 +16,10 @@ def test_bordes():
         assert buscar([1, 3, 5, 7], 4)[0] == -1
 
 
+def test_cuenta_tambien_la_mirada_que_acierta():
+    assert [busqueda_binaria([1, 3, 5], x) for x in (3, 1, 5)] == [(1, 1), (0, 2), (2, 2)]
+
+
 def test_lineal_devuelve_la_primera_aparicion():
     assert busqueda_lineal([4, 2, 4], 4) == (0, 1)
 
@@ -44,8 +48,8 @@ def test_la_cota_vale_para_todo_n():
     # Para n >= 1, n.bit_length() es exactamente floor(log2 n) + 1; para n = 0 es 0.
     for n in range(0, 300):
         datos = list(range(n))
-        for x in range(-1, n + 1):
-            assert busqueda_binaria(datos, x)[1] <= n.bit_length()
+        miradas = [busqueda_binaria(datos, x)[1] for x in range(-1, n + 1)]
+        assert max(miradas) == n.bit_length()  # y hay un x que las necesita todas
 
 
 def test_cuantas_comparaciones():
