@@ -19,7 +19,7 @@ def agregar_sin_tocar(lista, elemento):
 
     La original no cambia.
     """
-    return [*lista, elemento]
+    return [*lista, elemento]  # * pone aquí los de lista, uno por uno
 
 
 def agregar_en_el_lugar(lista, elemento):

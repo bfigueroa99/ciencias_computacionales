@@ -71,7 +71,9 @@ Por eso se recomienda escribirlo siempre. Hay casos al revés, que ese hábito n
 El más común es \texttt{return}: ahí el lenguaje sí corta al final de la línea. Con
 \texttt{return} en una línea y \texttt{42;} en la de abajo, la función devuelve
 \texttt{undefined}, el valor de lo que no tiene valor (el que da también una función sin
-\texttt{return}). Con \mbox{\texttt{\{a: 1\}}} abajo pasa lo mismo, sin aviso, porque esas
+\texttt{return}). Lo mismo pasa, sin aviso, con un objeto. En JavaScript se
+puede escribir sin tener una clase, con sus propiedades entre llaves: \mbox{\texttt{\{a: 1\}}} es
+un objeto cuya propiedad \texttt{a} vale 1. Pero en la línea de abajo esas
 llaves se leen como un bloque; con \mbox{\texttt{\{a: 1, b: 2\}}}, que no se puede leer así,
 el programa ni siquiera parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
 
@@ -93,8 +95,7 @@ Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
 
 \subsection{Funciones y ciclos}
 Una función se puede declarar con \texttt{function} o escribir como función flecha
-(\emph{arrow function}), que es más corta. Las dos son valores: se pueden guardar en una
-variable o pasar a otra función.
+(\emph{arrow function}), que es más corta.
 \begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
 function triple(x) { return x * 3; }
 const doble = (x) => x * 2;

@@ -562,3 +562,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #67
 - Siguiente: JavaScript no explica cómo se escribe un objeto ni `map` y `filter`
+
+## Loop 53 · CORRECCION · 2026-12-23
+- Qué: ocho puntos de una segunda auditoría: remisiones que faltaban (`lambda`, valores por omisión, comprensiones, `yield`, objetos de JavaScript), un docstring que se leía al revés y tres explicaciones repetidas.
+- Por qué: el libro creció mucho en pocos días; la auditoría no encontró afirmaciones falsas, sí sintaxis usada antes de explicarse sin decir dónde.
+- Verificación: `leer_notas` con líneas en blanco y el objeto bajo `return`, ejecutados; `python3 loop/loop.py puerta` → VERDE con 344 pruebas (base 344) y `pdf: el PDF compila (52 páginas, 0 cajas desbordadas, base 0)` (base anterior, 344).
+- Rinde: producto
+- Skills: revision-adversaria; de turno data-visualization, saltada (es texto; se usó en las figuras del loop 46); en su lugar writing-shape (cada término con su remisión antes del primer listado que lo usa)
+- Revisión: subagente (listo con reservas; aplicadas las tres: las comprensiones con `if` y dos `for` ahora sí están explicadas donde apunta la remisión)
+- Issues: sin pedidos
+- PR: #68
+- Siguiente: árboles y montículos no están en el libro

@@ -14,7 +14,10 @@ def leer_nota(texto):
 
 
 def leer_notas(ruta):
-    """Lee una nota por línea (sin líneas en blanco). with lo cierra aunque haya un error."""
+    """Lee una nota por línea; una línea en blanco es un error.
+
+    with cierra el archivo aunque algo falle.
+    """
     with open(ruta, encoding="utf-8") as archivo:
         return [leer_nota(linea.strip()) for linea in archivo]
 
