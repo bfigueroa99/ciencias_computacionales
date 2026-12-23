@@ -734,3 +734,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #82
 - Siguiente: EJEMPLOS, el orden topológico (el libro dice que el recorrido en profundidad sirve para ordenar tareas y no lo muestra).
+
+## Loop 68 · EJEMPLOS · 2026-12-23
+
+- Qué: subsección «Tareas que dependen de otras: el orden topológico» en «Grafos», con la figura de una malla de cursos, cómo se detecta un ciclo y el primer semestre en que se puede tomar cada curso. Ejemplo `requisitos.py` con 13 pruebas.
+- Por qué: el libro decía que un recorrido sirve para ordenar tareas que dependen unas de otras y no lo mostraba.
+- Verificación: se compara con todos los órdenes posibles y con `graphlib` en 300 mallas al azar, con y sin ciclos; `loop/mutar.py requisitos`: 14 cambios, 0 sin notar; la figura se revisa contra el código; `python3 loop/loop.py puerta` → VERDE con 495 pruebas (base 495) y `pdf: el PDF compila (73 páginas, 0 cajas desbordadas, base 0)` (base anterior, 472).
+- Rinde: producto
+- Skills: revision-adversaria; de turno source-driven-development (lo que se dice de `graphlib` sale de su documentación y se prueba)
+- Revisión: subagente (listo con reservas: no se explicaba que la malla guarda las flechas al revés que la lista de adyacencia, y `static_order` reclama al recorrerlo; corregido)
+- Issues: sin pedidos
+- PR: #83
+- Siguiente: CORRECCION, lo que las secciones nuevas dejaron suelto: el mismo problema de los dos números que suman, resuelto en dos partes que no se nombran, y la introducción.
