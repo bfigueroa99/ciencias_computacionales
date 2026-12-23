@@ -250,3 +250,56 @@ una lista. Si heredara de \texttt{list}, tendría también un \texttt{insert}, q
 elementos por cualquier parte.
 
 \lstinputlisting[language=Python, caption={Una clase, sus métodos especiales y una subclase}]{code/python/cuenta.py}
+
+\section{Errores y Excepciones}
+\label{sec:excepciones}
+Hay errores que se ven antes de partir: un archivo mal escrito da
+\texttt{SyntaxError} y no se ejecuta nada de él. Los otros aparecen al correr: dividir por cero, abrir un
+archivo que no existe, pedir \texttt{float(\textquotedbl{}siete\textquotedbl{})}. Cada uno es una
+\textbf{excepción} (\emph{exception}): un objeto que dice qué pasó y que corta lo que se estaba
+haciendo.
+
+\subsection{Cómo viaja un error}
+Lanzar una excepción (\texttt{raise}) no solo termina la función: el error pasa a quien la
+llamó, y de ahí a quien llamó a ese, hasta que alguien lo atrapa. Si nadie lo hace, el programa
+termina y muestra el \emph{traceback}: la lista de llamadas que estaban pendientes, con la más
+reciente al final. Conviene leerlo de abajo hacia arriba: la última línea dice
+qué falló, la llamada de más abajo, dónde, y las de más arriba, cómo se llegó ahí.
+
+\subsection{Atrapar solo lo que se sabe arreglar}
+El código que puede fallar va en \texttt{try}, y qué hacer si falla, en \texttt{except}, con el
+tipo de error que se espera:
+\begin{itemize}
+  \item \texttt{except FileNotFoundError:} corre si el error es de ese tipo o de una subclase
+        suya. Los demás siguen su camino.
+        Con \texttt{except ValueError as error:} queda además en la variable \texttt{error}.
+  \item \texttt{else:} corre si no hubo error.
+  \item \texttt{finally:} corre siempre, con error o sin él. Es para dejar las cosas en orden.
+\end{itemize}
+
+En el ejemplo, \texttt{promedio\_del\_archivo} responde \texttt{None} si el archivo no existe o está vacío,
+porque para eso sí tiene respuesta. Si el archivo trae una nota mal escrita no la esconde: no
+sabe cuál era, y un promedio calculado sin ella sería falso. Por eso es mala idea un
+\texttt{except} sin tipo, o uno que atrape \texttt{Exception} y siga como si nada: también
+esconde los errores propios, como un nombre mal escrito.
+
+\subsection{Lanzar los propios}
+Con \texttt{raise} una función avisa que no puede cumplir. La otra opción es devolver un valor
+especial, como el $-1$ de las búsquedas del capítulo~\ref{chap:algoritmos}. Sirve cuando no
+encontrar es una respuesta normal, y su riesgo es que alguien lo use sin mirar:
+\texttt{datos[-1]} existe, y es el último. Un error no se puede pasar por alto así. A veces basta un error de Python con un
+mensaje claro (\texttt{ValueError} si el valor no sirve, \texttt{TypeError} si no es del tipo que
+corresponde). Un tipo propio es una clase que hereda de otra excepción
+(sección~\ref{sec:clases}). \texttt{NotaInvalida} hereda de \texttt{ValueError}, así que la atrapa
+también quien solo espera ese. Con \texttt{from error} queda dicho que ese
+otro error fue la causa, y el \emph{traceback} muestra los dos.
+
+\subsection{\texttt{with}: cerrar lo que se abrió}
+Un archivo abierto hay que cerrarlo, también si algo falla entremedio. \texttt{with} se encarga:
+al salir del bloque lo cierra, haya terminado bien, con un \texttt{return} o con un error. Sirve
+con cualquier objeto que tenga dos métodos especiales: \texttt{\_\_enter\_\_}, que corre al
+entrar y entrega lo que recibe el \texttt{as}, y \texttt{\_\_exit\_\_}, que corre al salir y
+recibe el error, si hubo. Si \texttt{\_\_exit\_\_} devuelve algo verdadero, el error se da por
+resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
+
+\lstinputlisting[language=Python, caption={Lanzar, atrapar y limpiar: \texttt{try}, \texttt{raise} y \texttt{with}}]{code/python/excepciones.py}
