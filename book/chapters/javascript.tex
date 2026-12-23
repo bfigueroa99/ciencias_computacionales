@@ -102,8 +102,22 @@ const doble = (x) => x * 2;
 Se diferencian en \texttt{this}. Dentro de una \texttt{function} es el objeto sobre el que se
 la llamó: en \texttt{cuenta.girar(500)}, \texttt{this} es \texttt{cuenta}, como el
 \texttt{self} de Python (sección~\ref{sec:clases}), pero sin escribirlo entre los parámetros.
+A diferencia de Python, el objeto no viaja con la función: si se la guarda en una variable y se
+llama suelta, o si la llama otro como función de retorno, \texttt{this} ya no es la cuenta.
 Una función flecha no tiene uno propio y usa el del lugar donde se escribió. Por eso sirve
-para una función de retorno dentro de un método, y no para el método mismo.
+para una función de retorno dentro de un método, y no para el método mismo:
+\begin{lstlisting}[language=JavaScript, caption={\texttt{this} en un método y en una función de retorno}]
+const cuenta = {
+  saldo: 1000,
+  girarTodos: function (montos) {
+    // con function en vez de =>, this no sería la cuenta
+    montos.forEach((monto) => { this.saldo -= monto; });
+  },
+};
+cuenta.girarTodos([100, 200]);
+console.log(cuenta.saldo); // 700
+\end{lstlisting}
+\texttt{forEach} llama a la función una vez por cada elemento del arreglo.
 
 Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of} da los \emph{valores}, y \texttt{for\ldots in} da los
 nombres de las propiedades (\emph{properties}), que en un arreglo son los índices, y como texto:
@@ -124,9 +138,11 @@ por el navegador, puesta como objetos que JavaScript puede consultar y cambiar. 
 árbol, porque cada elemento cuelga del que lo contiene.
 
 Para encontrar un elemento se usa un \textbf{selector}, un texto escrito como en las hojas de
-estilo (CSS). \texttt{\textquotedbl{}\#sumar\textquotedbl{}} es el elemento cuyo atributo
-\texttt{id} es \texttt{sumar}; \texttt{\textquotedbl{}.aviso\textquotedbl{}}, los de clase
-\texttt{aviso}, y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
+estilo (CSS). El botón \mbox{\texttt{<button id=\textquotedbl{}sumar\textquotedbl{}>}} se encuentra con
+\texttt{\textquotedbl{}\#sumar\textquotedbl{}}, por su \texttt{id}. Con un punto,
+\texttt{\textquotedbl{}.aviso\textquotedbl{}} busca los que tienen
+\mbox{\texttt{class=\textquotedbl{}aviso\textquotedbl{}}} (una clase de HTML es un nombre para agrupar
+elementos, no una clase de Python), y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
 \texttt{querySelector} devuelve el primero que calce, o \texttt{null} si no hay ninguno.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
 sin interpretarlo como HTML. Se puede probar en una página que tenga un botón
