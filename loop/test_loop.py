@@ -975,6 +975,7 @@ class Mutar(unittest.TestCase):
             return [nuevo for _, _, nuevo in mutar.mutantes(codigo)]
         self.assertEqual(cambiado("0 <= i < n"), ["0 < i < n", "0 <= i <= n", "1 <= i < n"])
         self.assertEqual(cambiado("a + b"), ["a - b"])
+        self.assertEqual(cambiado("a * b"), ["a + b"])
         self.assertEqual(cambiado("a -= b"), ["a += b"])
         self.assertEqual(cambiado("a and b"), ["a or b"])
         self.assertEqual(cambiado("a or b"), ["a and b"])

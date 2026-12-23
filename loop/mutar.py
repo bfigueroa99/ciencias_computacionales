@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,6 +24,7 @@ EJEMPLOS = Path(__file__).resolve().parent.parent / "book/code/python"
 SEGUNDOS = 15  # un cambio puede dejar un ciclo sin fin: si no termina, se notó
 MEMORIA = 2 * 1024 ** 3
 EN_CURSO = set()  # los pytest que corren, por si hay que cortarlos
+CORTADA = threading.Event()
 
 COMPARACIONES = {ast.Lt: ast.LtE, ast.Gt: ast.GtE, ast.Eq: ast.NotEq, ast.Is: ast.IsNot, ast.In: ast.NotIn}
 COMPARACIONES |= {b: a for a, b in COMPARACIONES.items()}
@@ -76,6 +78,8 @@ def correr(modulo, codigo, pruebas, carpeta):
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
             preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (MEMORIA, MEMORIA)))
         EN_CURSO.add(p.pid)
+        if CORTADA.is_set():  # partió justo cuando se cortaba: nadie más lo cerraría
+            _cerrar(p.pid)
         try:
             codigo_de_salida = p.wait(SEGUNDOS)
         except subprocess.TimeoutExpired:
@@ -97,10 +101,11 @@ def _cerrar(pid):
 
 def correr_todos(modulo, cambios, pruebas, carpeta):
     with ThreadPoolExecutor(os.cpu_count()) as hilos:
-        futuros = [hilos.submit(correr, modulo, codigo, pruebas, carpeta) for _, _, codigo in cambios]
         try:
+            futuros = [hilos.submit(correr, modulo, codigo, pruebas, carpeta) for _, _, codigo in cambios]
             return [f.result() for f in futuros]
         except BaseException:  # también al cortarla: no quedan procesos ni copias
+            CORTADA.set()
             hilos.shutdown(wait=False, cancel_futures=True)
             for pid in list(EN_CURSO):
                 _cerrar(pid)
@@ -118,8 +123,9 @@ def main(modulos, carpeta=EJEMPLOS):
             print(f"{modulo}: no hay ejemplo con ese nombre, o ninguna prueba lo importa")
             return 2
         codigo = ruta.read_text(encoding="utf-8")
-        if correr(modulo, codigo, pruebas, carpeta) != "verde":
-            print(f"{modulo}: sus pruebas no pasan sin cambiar nada")
+        if (salida := correr(modulo, codigo, pruebas, carpeta)) != "verde":
+            motivo = "fallan o no terminan" if salida == "notado" else salida
+            print(f"{modulo}: sin cambiar nada, sus pruebas no sirven de base ({motivo})")
             return 1
         cambios = list(mutantes(codigo))
         salidas = correr_todos(modulo, cambios, pruebas, carpeta)
