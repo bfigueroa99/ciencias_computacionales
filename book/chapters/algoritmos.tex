@@ -92,6 +92,7 @@ veces está.
 \lstinputlisting[language=Python, caption={Buscar una frontera: dónde empieza, cuántas hay y la raíz entera}]{code/python/frontera.py}
 
 \subsection{Cuando el costo explota: todos los subconjuntos}
+\label{sec:subconjuntos}
 La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
 subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
 elemento, y con $n$ elementos, $2 \cdot 2 \cdots 2 = 2^n$ subconjuntos. Para
@@ -110,8 +111,8 @@ suma en $O(n)$: $O(n \cdot 2^n)$. Agregar un elemento duplica el trabajo. Con 20
 elementos son $2^{20} = 1\,048\,576$ subconjuntos; con 40, más de un billón
 ($\approx 1{,}1 \times 10^{12}$). Para este problema no se conoce un algoritmo de
 tiempo polinomial (que crezca como $n^k$) para cualquier entrada: es NP-completo. Con
-números pequeños hay métodos mejores, pero la búsqueda exhaustiva solo es práctica
-cuando $n$ es chico.
+números pequeños hay métodos mejores (uno está en la sección~\ref{sec:dinamica}), pero la
+búsqueda exhaustiva solo es práctica cuando $n$ es chico.
 
 \lstinputlisting[language=Python, caption={Todos los subconjuntos y la suma exacta por fuerza bruta}]{code/python/subconjuntos.py}
 
@@ -633,3 +634,59 @@ vecinos: a lo más, $O(V + E)$. Si las aristas tienen un largo o un costo distin
 menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza.
 
 \lstinputlisting[language=Python, caption={Grafos: recorrido en anchura, camino más corto y recorrido en profundidad}]{code/python/grafos.py}
+
+\section{Programación Dinámica}
+\label{sec:dinamica}
+Algunos problemas se resuelven con la respuesta de otros más chicos \emph{del mismo tipo}, y
+esos más chicos se repiten. La \textbf{programación dinámica} (\emph{dynamic programming}) es
+resolver cada uno una sola vez y anotar el resultado. Se paga memoria para ahorrar tiempo.
+
+\subsection{El problema: rehacer la misma cuenta}
+En la sucesión de Fibonacci cada número es la suma de los dos anteriores: 0, 1, 1, 2, 3, 5,
+8\dots{} Escrita tal cual, \texttt{fibonacci(n)} se llama a sí misma dos veces. Para el 5 pide
+el 4 y el 3; pero el 4 también pide el 3, que se calcula de nuevo desde cero. Cada vez que
+$n$ crece en uno el trabajo se multiplica por cerca de 1{,}6: con $n = 10$ son 177 llamadas, y con
+$n = 30$, 2\,692\,537.
+
+El arreglo es una libreta. \texttt{fibonacci\_memo} mira primero si ya anotó la respuesta, y
+solo la calcula si no está. Con $n = 30$ quedan 59 llamadas: $O(n)$. Eso se llama
+\textbf{memoización} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
+\texttt{@functools.cache} en la línea de arriba del \texttt{def}. En el listado,
+\texttt{llamadas} es una lista que solo sirve para contarlas.
+
+\lstinputlisting[language=Python, caption={Fibonacci, sin anotar y anotando}]{code/python/fibonacci.py}
+
+\subsection{De abajo hacia arriba: pagar con pocas monedas}
+También se puede partir por los problemas más chicos y llenar una tabla, sin recursión. Se
+quiere pagar un monto con la menor cantidad de monedas. Lo que haría cualquiera es usar
+siempre la más grande que quepa. Con monedas de 1, 3 y 4, para pagar 6 eso da
+$4 + 1 + 1$, tres monedas, y bastaban dos: $3 + 3$. (Con las monedas de Chile, en cambio, esa
+receta sí da siempre el mínimo.)
+
+La tabla dice cuántas monedas hacen falta para 0, para 1, para 2, y así hasta el monto. Para
+pagar $m$, la última moneda tiene que ser alguna; si es de valor $c$, lo demás se paga con lo que
+dice la tabla para $m - c$, que ya está calculado. Se prueba cada moneda y se guarda la mejor:
+\begin{center}
+  \begin{tabular}{l|ccccccc}
+    Monto & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+    \hline
+    Cuántas monedas & 0 & 1 & 2 & 1 & 1 & 2 & 2 \\
+    Última moneda & -- & 1 & 1 & 3 & 4 & 1 & 3 \\
+  \end{tabular}
+\end{center}
+Con la última moneda de cada monto se arma el pago hacia atrás: el 6 usa un 3 y deja 3, que usa
+otro 3 y deja 0. Cuesta $O(n \cdot k)$ para un monto $n$ con $k$ tipos de monedas.
+
+\subsection{La suma exacta, otra vez}
+La fuerza bruta de la sección~\ref{sec:subconjuntos} revisa $2^n$ subconjuntos, pero muchos
+suman lo mismo. Con números enteros no negativos, \texttt{hay\_suma} anota solo las
+\emph{sumas} distintas que se pueden formar hasta el objetivo. Cada elemento nuevo agrega, a
+las que había, las mismas más él. Nunca hay más de $\mathit{objetivo} + 1$ sumas anotadas, así
+que cuesta $O(n \cdot \mathit{objetivo})$: con 40 números y objetivo 1000, a lo más unos
+40\,000 pasos en vez de un billón.
+
+No contradice que el problema sea NP-completo. El costo depende del \emph{valor} del objetivo
+y no de cuántas cifras tiene: una cifra más lo multiplica por diez. Con objetivos de 30 cifras
+este método tampoco sirve.
+
+\lstinputlisting[language=Python, caption={Programación dinámica: menos monedas y suma exacta}]{code/python/dinamica.py}
