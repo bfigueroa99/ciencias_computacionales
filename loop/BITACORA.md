@@ -746,3 +746,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #83
 - Siguiente: CORRECCION, lo que las secciones nuevas dejaron suelto: el mismo problema de los dos números que suman, resuelto en dos partes que no se nombran, y la introducción.
+
+## Loop 69 · CORRECCION · 2026-12-23
+
+- Qué: frases que las secciones nuevas dejaron viejas: los algoritmos de ordenamiento ya no son tres, los dos números que suman se resuelven en dos partes que ahora se nombran con cuándo conviene cada una, el montículo dice que comparando no se baja de $n \log n$, y la introducción nombra los generadores.
+- Por qué: desde el loop 63 entraron cinco secciones y nadie había releído lo que las rodea.
+- Verificación: el revisor comparó las dos soluciones de los números que suman en 20 000 listas; `loop/mutar.py` sobre nueve ejemplos, 166 cambios, 2 sin notar y sin efecto; `python3 loop/loop.py puerta` → VERDE con 495 pruebas (base 495) y `pdf: el PDF compila (73 páginas, 0 cajas desbordadas, base 0)` (base anterior, 495).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (buscar qué dejó desactualizado cada sección agregada)
+- Revisión: subagente (listo con reservas: quedaba otra frase con «los tres» y faltaba decir qué pide el conteo; corregido)
+- Issues: sin pedidos
+- PR: #84
+- Siguiente: CONTENIDO, módulos y paquetes en Python.
