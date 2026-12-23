@@ -770,3 +770,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #85
 - Siguiente: CONTENIDO, módulos y paquetes en Python.
+
+## Loop 71 · CONTENIDO · 2026-12-23
+
+- Qué: sección «Módulos y Paquetes» en el capítulo de Python: qué hace `import`, dónde busca, los dos errores clásicos (un `random.py` propio y el import circular), paquetes, `-m`, `pip` y entornos virtuales.
+- Por qué: los ejemplos del libro se importan unos a otros y no se explicaba.
+- Verificación: 11 pruebas arman archivos y los corren en un Python aparte, una por afirmación; pasan también con el entorno cambiado (color, `PYTHONPATH`, rutas con espacios) y el revisor las corrió en 3.9, 3.12 y 3.14; `python3 loop/loop.py puerta` → VERDE con 523 pruebas (base 523) y `pdf: el PDF compila (74 páginas, 0 cajas desbordadas, base 0)` (base anterior, 512).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (cada afirmación se comprueba corriéndola)
+- Revisión: subagente (dos veces: el primero lo vetó porque las pruebas dependían del entorno y faltaban excepciones; el segundo, listo con reservas: no se decía para qué está el punto ni qué hace `-m`, corregido)
+- Issues: sin pedidos
+- PR: #86
+- Siguiente: EJEMPLOS, las ocho reinas (vuelta atrás), al lado de la fuerza bruta.
