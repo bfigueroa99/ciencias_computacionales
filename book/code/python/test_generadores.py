@@ -56,9 +56,27 @@ def test_promedio():
 
 
 def test_lotes():
-    assert list(lotes(range(7), 3)) == [[0, 1, 2], [3, 4, 5], [6]]
+    assert list(islice(lotes(range(7), 3), 4)) == [[0, 1, 2], [3, 4, 5], [6]]
     assert list(lotes([], 3)) == []
     assert next(lotes(count(), 2)) == [0, 1]  # también de un recorrido sin fin
+
+
+def test_iter_de_una_lista_es_nuevo_y_el_de_un_generador_es_el_mismo():
+    valores, recorrido = [1, 2], contar()
+    assert next(iter(valores)) == next(iter(valores)) == 1
+    assert iter(recorrido) is recorrido
+    with pytest.raises(TypeError):
+        next(valores)
+
+
+def test_leer_fuera_del_with_falla(tmp_path):
+    ruta = tmp_path / "notas.txt"
+    ruta.write_text("6.0\n4.0\n", encoding="utf-8")
+    with open(ruta, encoding="utf-8") as archivo:
+        assert promedio(notas(archivo)) == 5.0
+        pendientes = notas(archivo)
+    with pytest.raises(ValueError, match="closed file"):
+        next(pendientes)
 
 
 def test_un_generador_no_tiene_largo_ni_posiciones():

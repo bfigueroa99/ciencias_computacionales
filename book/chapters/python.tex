@@ -321,18 +321,23 @@ a medida que se los piden.
 Una función que tiene un \texttt{yield} en su cuerpo es un generador, y llamarla no corre nada:
 devuelve un objeto que está al principio, en pausa. Cada \texttt{next} lo hace avanzar hasta el
 \texttt{yield} que sigue, que entrega su valor y lo deja en pausa otra vez, con todas sus variables
-como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}. El \texttt{for}
-hace justamente eso: pide con \texttt{next} hasta que llega ese error, y ahí termina el ciclo.
+como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}.
+
+El \texttt{for} hace justamente eso con cualquier cosa que se pueda recorrer. Primero llama a
+\texttt{iter}, que devuelve un \textbf{iterador} (\emph{iterator}): el que recuerda por dónde va.
+Después le pide con \texttt{next} hasta que llega ese error, y ahí termina el ciclo. Cada
+\texttt{iter} de una lista da un iterador nuevo que parte del principio; el de un generador es él
+mismo. Por eso una lista se puede recorrer muchas veces y un generador, una.
 
 Como cada valor se calcula cuando se pide, la secuencia puede no tener fin. \texttt{contar} es un
 \texttt{while True} y no cuelga el programa: quien lo recorre decide cuándo parar, con un
 \texttt{break} o con \texttt{islice}, que toma los primeros que se le pidan. Convertirlo en lista,
-en cambio, no termina nunca.
+en cambio, sigue hasta que se acaba la memoria.
 
 \subsection{Encadenar pasos}
 Los generadores se conectan uno con otro. Un archivo abierto ya entrega sus líneas de a una, así que
 \mbox{\texttt{promedio(notas(archivo))}} lee una línea, la convierte, la suma y recién entonces lee
-la otra. En memoria hay una nota a la vez: $O(1)$, aunque el archivo tenga $n$ líneas. El tiempo
+la siguiente. En memoria hay una nota a la vez: $O(1)$, aunque el archivo tenga $n$ líneas. El tiempo
 sigue siendo $O(n)$.
 
 Para un paso corto no hace falta una función. Una \textbf{expresión generadora}
@@ -343,7 +348,12 @@ paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con
 
 Y para entregar todo lo que entrega otro generador está \texttt{yield from}. En \texttt{hojas}, que es
 recursiva, un \texttt{yield hojas(rama)} entregaría el generador mismo, sin recorrer, en vez de sus
-hojas.
+hojas. Hace lo mismo que \texttt{aplanar\_recursivo} (sección~\ref{sec:pilas}), con el mismo límite de
+profundidad, pero sin esperar a tener la lista completa.
+
+\texttt{lotes} junta los valores de a varios, por ejemplo para guardar 500 registros por vez y no uno
+por uno. Le pide a un solo iterador, y así cada \texttt{islice} sigue donde quedó el anterior; si
+pidiera a la lista, todos los lotes serían el primero.
 
 \subsection{Lo que hay que recordar}
 \begin{itemize}
@@ -353,7 +363,9 @@ hojas.
         viene todavía no existe. Preguntar \mbox{\texttt{x in g}} funciona, pero gasta lo que
         recorre.
   \item \textbf{Los errores llegan tarde}. \texttt{lotes(valores, 0)} no reclama al llamarla, sino al
-        pedirle el primer lote, que puede ser en otra parte del programa.
+        pedirle el primer lote, que puede ser en otra parte del programa. Lo mismo con un archivo:
+        si \texttt{notas(archivo)} se recorre después de salir del \texttt{with}, ya está cerrado y
+        falla.
 \end{itemize}
 Una lista conviene si los datos son pocos o se van a usar más de una vez; un generador, si son
 muchos y basta con verlos pasar.
