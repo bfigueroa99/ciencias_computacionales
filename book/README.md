@@ -49,5 +49,6 @@ Corre cuatro grupos de pruebas:
    (la ruta es relativa a `book/`). Así el libro muestra exactamente el código que pasa las pruebas.
 3. Corre `python3 -m pytest`.
 
-Para fragmentos muy cortos que no vale la pena probar (un `print`), basta un entorno `lstlisting`. Las tildes, la
+Para fragmentos muy cortos (un `print`), basta un entorno `lstlisting`; también se ejecuta, así que tiene que correr
+solo. Las tildes, la
 ñ y los signos ¡ ¿ dentro del código funcionan gracias al mapa `literate` de `structure/preamble.tex`.

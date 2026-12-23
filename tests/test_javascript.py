@@ -10,6 +10,7 @@ Sin `node` estas pruebas se saltan; la puerta del loop, en cambio, lo exige.
 
 import inspect
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -43,13 +44,15 @@ con_node = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
 def correr(tmp_path, codigo):
     ruta = tmp_path / "listado.js"
     ruta.write_text(codigo, encoding="utf-8")
-    return subprocess.run(["node", str(ruta)], capture_output=True, text=True, timeout=30)
+    return subprocess.run(["node", str(ruta)], capture_output=True, text=True, timeout=30,
+                          env={**os.environ, "FORCE_COLOR": "0"})
 
 
 def listado(palabra):
     """El único listado que tiene esa palabra."""
     encontrados = [c for _, c in LISTADOS if palabra in c]
-    assert len(encontrados) == 1, f"{len(encontrados)} listados con «{palabra}»"
+    assert len(encontrados) == 1, (f"{len(encontrados)} listados con «{palabra}»: en este archivo, elige para cada uno un "
+                                   "texto que solo él tenga")
     return encontrados[0]
 
 
@@ -75,7 +78,8 @@ def falta_en_la_salida(codigo, lineas):
         # Dentro de un ciclo, una sola línea escribe varias: se anuncian separadas por «, ».
         esperado = [c] if lineas[i:i + 1] == [c] else c.split(", ")
         if lineas[i:i + len(esperado)] != esperado:
-            return f"el comentario dice «{c}» y escribe {lineas[i:i + len(esperado)]}"
+            return (f"el comentario dice «{c}» y escribe {lineas[i:i + len(esperado)]}; "
+                    "si está bien y solo cambia el orden (una promesa, un ciclo), anótalo en SALIDA")
         i += len(esperado)
     return f"escribe de más: {lineas[i:]}" if lineas[i:] else ""
 
@@ -122,7 +126,8 @@ def test_como_se_compara_la_salida(codigo, lineas, motivo):
 @pytest.mark.parametrize("titulo, codigo", [x for x in LISTADOS if not any(p in x[1] for p in APARTE)])
 def test_corre_y_escribe_lo_que_anuncia(titulo, codigo, tmp_path):
     r = correr(tmp_path, codigo)
-    assert r.returncode == 0, r.stderr
+    assert not r.stderr and r.returncode == 0, (
+        f"{r.stderr}\nSi falla a propósito o necesita una página, anótalo en APARTE con su prueba")
     falta = falta_en_la_salida(codigo, r.stdout.splitlines())
     assert not falta, falta
 
