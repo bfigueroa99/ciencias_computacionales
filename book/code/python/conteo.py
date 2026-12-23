@@ -1,10 +1,12 @@
 from math import factorial
 
 
-def minimo_de_comparaciones(n):
-    """Con menos, nadie que solo compare puede ordenar siempre n datos."""
-    # el menor k con 2^k >= n!: tantas respuestas distintas como órdenes posibles
-    return (factorial(n) - 1).bit_length()
+def cota_de_comparaciones(n):
+    """Con menos, nadie que solo compare ordena n datos en el peor caso."""
+    k = 0
+    while 2 ** k < factorial(n):  # faltan series de respuestas para tantos órdenes
+        k += 1
+    return k
 
 
 def ordenar_conteo(datos, tope, clave=lambda x: x):
