@@ -435,6 +435,33 @@ class Pruebas(unittest.TestCase):
                 self.assertEqual(loop.paso_pruebas({"pruebas": 0})[0], "rojo")
 
 
+class PasoLoop(unittest.TestCase):
+    """El paso `loop` reparte sus propias pruebas en procesos: que repartir no esconda una roja ni pierda una."""
+
+    CABEZA = "import unittest\n\n\nclass A(unittest.TestCase):\n    def test_a(self):\n        pass\n"
+
+    def correr(self, resto):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "loop").mkdir()
+            Path(d, "loop/test_loop.py").write_text(self.CABEZA + resto, encoding="utf-8")
+            return loop.paso_loop(Path(d))
+
+    def test_suma_las_de_todas_las_clases(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        pass\n\n    def test_c(self):\n        pass\n"
+        self.assertEqual(self.correr(otra), ("verde", "3 pruebas"))
+
+    def test_una_roja_en_cualquier_clase_es_rojo(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        self.fail('motivo visible')\n"
+        estado, detalle = self.correr(otra)
+        self.assertEqual(estado, "rojo")
+        self.assertIn("motivo visible", detalle)
+
+    def test_una_clase_que_no_se_reparte_se_nota(self):
+        estado, detalle = self.correr("\n\nclass B(A):\n    def test_b(self):\n        pass\n")
+        self.assertEqual(estado, "rojo")
+        self.assertIn("corrieron 1 pruebas de las 2", detalle)
+
+
 class Frontera(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

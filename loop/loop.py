@@ -461,10 +461,32 @@ def archivos_prueba(raiz: Path | None = None) -> list[str]:
     return sorted(res)
 
 
-def paso_loop() -> tuple[str, str]:
-    r = sh(sys.executable, "-m", "unittest", "-q", "loop/test_loop.py", timeout=300)
-    m = re.search(r"Ran (\d+) test", r.stderr)
-    return ("verde" if r.returncode == 0 else "rojo"), (f"{m.group(1) if m else '?'} pruebas" if r.returncode == 0 else r.stderr[-1500:])
+PRUEBAS_LOOP = "loop/test_loop.py"
+CLASE_DE_PRUEBA = re.compile(r"^class (\w+)\(unittest\.TestCase\):", re.M)
+
+
+def paso_loop(raiz: Path | None = None) -> tuple[str, str]:
+    """Las pruebas de la herramienta, una clase por proceso y a la vez: casi todo su tiempo es esperar a git.
+
+    Repartir no puede perder pruebas: las que corrieron tienen que ser tantas como `def test_` hay en el archivo.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    raiz = raiz or RAIZ
+    texto = (raiz / PRUEBAS_LOOP).read_text(encoding="utf-8")
+    escritas = len(re.findall(r"^    def test_", texto, re.M))
+
+    def correr(clase: str) -> subprocess.CompletedProcess:
+        return sh(sys.executable, "-m", "unittest", "-q", f"loop.test_loop.{clase}", cwd=raiz, timeout=300)
+
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as grupo:
+        corridas = list(grupo.map(correr, CLASE_DE_PRUEBA.findall(texto)))
+    fallas = [r.stderr[-1500:] for r in corridas if r.returncode != 0]
+    if fallas:
+        return "rojo", "\n".join(fallas)
+    corrieron = sum(int(n) for r in corridas for n in re.findall(r"^Ran (\d+) test", r.stderr, re.M))
+    if corrieron != escritas or not corrieron:
+        return "rojo", f"corrieron {corrieron} pruebas de las {escritas} escritas en {PRUEBAS_LOOP}"
+    return "verde", f"{corrieron} pruebas"
 
 
 def paso_check() -> tuple[str, str]:
