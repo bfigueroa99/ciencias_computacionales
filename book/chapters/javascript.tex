@@ -136,7 +136,8 @@ de \texttt{elif}.
 Un \textbf{objeto} (\emph{object}) junta valores con nombre, como un \texttt{dict} de Python con claves de
 texto. Se escribe entre llaves, y cada \emph{propiedad} se lee y se cambia con un punto. Con corchetes
 el nombre puede estar en una variable. \texttt{Object.keys} da un arreglo con los nombres, y \texttt{join} pega los elementos de un arreglo en
-un texto. Pedir una propiedad que no existe no es un error: da \texttt{undefined}. Lo que sí falla es seguir de largo, porque \texttt{undefined} no tiene propiedades; con
+un texto, con lo que se le dé entre uno y otro. Pedir una propiedad que no existe no es un error, a diferencia de lo que pasa
+en un \texttt{dict}: da \texttt{undefined}. Lo que sí falla es seguir de largo, porque \texttt{undefined} no tiene propiedades; con
 \texttt{?.} la cuenta se detiene ahí y da \texttt{undefined} también.
 \begin{lstlisting}[language=JavaScript, caption={Un objeto: leer, cambiar y lo que no está}]
 const ana = { nombre: "Ana", nota: 5.5 };
@@ -151,9 +152,9 @@ console.log(Object.keys(ana).join(" ")); // nombre nota curso
 
 Asignar un objeto no lo copia, igual que en Python: los dos nombres llevan al mismo. Para copiarlo
 se \emph{esparcen} (\emph{spread}) sus propiedades en uno nuevo con \texttt{...}, y las que se escriben
-después reemplazan a las copiadas. La copia es de un solo nivel: si una propiedad es un arreglo, las dos
-comparten el mismo. Y \texttt{===} entre dos objetos pregunta si son el \emph{mismo}, no si tienen
-lo mismo.
+después reemplazan a las copiadas. La copia es de un solo nivel: si una propiedad es un arreglo, el original y
+la copia comparten el mismo. Y \texttt{===} entre dos objetos pregunta si son el \emph{mismo}, como
+\texttt{is} en Python, no si tienen lo mismo.
 \begin{lstlisting}[language=JavaScript, caption={Copiar un objeto}]
 const ana = { nombre: "Ana", notas: [6, 5] };
 const beto = { ...ana, nombre: "Beto" };
@@ -164,10 +165,11 @@ console.log({ a: 1 } === { a: 1 }); // false
 
 Un \textbf{arreglo} (\emph{array}) es como la \texttt{list} de Python: \texttt{push} agrega al final,
 \texttt{length} da el largo y el primero es el 0. Los índices negativos no cuentan desde el final:
-\texttt{notas[-1]} da \texttt{undefined}, y el último es \texttt{notas.at(-1)}.
+\texttt{ana.notas[-1]} da \texttt{undefined}, y el último es \texttt{ana.notas.at(-1)}. También se
+copia esparciéndolo, entre corchetes: \texttt{[...ana.notas]}.
 
-Lo que en Python se hace con una comprensión, aquí se hace con métodos que reciben una función y
-no tocan el arreglo original:
+Para transformar un arreglo hay métodos que reciben una función y no tocan el original. Los dos
+primeros hacen lo que en Python una comprensión de lista (sección~\ref{sec:funciones}):
 \begin{itemize}
     \item \texttt{map} la aplica a cada elemento y devuelve un arreglo con los resultados.
     \item \texttt{filter} devuelve otro con los elementos para los que da verdadero.
@@ -188,8 +190,9 @@ console.log(suma / alumnos.length); // 5
 
 \texttt{sort} tiene dos trampas. Sin argumentos compara los elementos \emph{como texto}, y el 10 queda
 antes que el 9. Para ordenar números se le da una función que reciba dos y devuelva un número negativo si
-el primero va antes, positivo si va después y 0 si da lo mismo. Y ordena el arreglo ahí mismo, no uno
-nuevo; para no tocar el original se ordena una copia.
+el primero va antes, positivo si va después y 0 si da lo mismo. Y ordena el arreglo ahí mismo, como el \texttt{sort} de
+Python, pero además lo devuelve: \texttt{const b = a.sort()} parece una copia, y \texttt{a} también quedó
+ordenado. Para no tocar el original se ordena una copia.
 \begin{lstlisting}[language=JavaScript, caption={Ordenar números, y sin tocar el original}]
 const numeros = [10, 9, 1];
 console.log([...numeros].sort().join(" ")); // 1 10 9
