@@ -529,3 +529,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #64
 - Siguiente: comprobar con `node` los listados de JavaScript en la puerta (META), para que tengan archivo y prueba como los de Python
+
+## Loop 50 · META · 2026-12-23
+- Qué: la puerta ejecuta con `node` todos los listados de JavaScript del libro (`tests/test_javascript.py`) y compara lo que escriben con sus comentarios; sin `node` sale 3.
+- Por qué: los listados de Python tenían prueba y los de JavaScript no: un error ahí no lo veía nadie.
+- Verificación: `SinNode` falla sin el cambio; más de diez listados rotos a propósito en rojo; `python3 loop/loop.py puerta` → VERDE con 321 pruebas (base 321) y `pdf: el PDF compila (47 páginas, 0 cajas desbordadas, base 0)` (base anterior, 303).
+- Rinde: loop
+- Skills: revision-adversaria; de turno plain-language (cada rojo dice qué falta y dónde anotarlo)
+- Revisión: subagente, cuatro vueltas. Las tres primeras vetaron: listados que no se ejecutaban, el `%` de JavaScript leído como comentario de TeX, y salidas con comas en rojo. Al tercer veto se preguntó al dueño, que pidió corregir y revisar una vez más; la cuarta, listo con reservas (aplicadas: mensajes, salida de error y color; anotado: un comentario en una línea sin `console.log` no se comprueba)
+- Issues: sin pedidos
+- PR: #65
+- Siguiente: el capítulo de JavaScript no explica promesas ni objetos, y ahora sus ejemplos se prueban

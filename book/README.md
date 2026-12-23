@@ -30,12 +30,16 @@ Desde la raíz del repo, con Python 3 y pytest:
 python3 -m pytest
 ```
 
-Corre tres grupos de pruebas:
+Corre cuatro grupos de pruebas:
 
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
 - `tests/test_libro.py`: chequeos del `.tex` que no necesitan TeX: que cada `\input`, `\include` y
   `\lstinputlisting` apunte a un archivo que existe, que los entornos y las llaves cierren, que no se repitan
   etiquetas y que todo ejemplo de `code/` aparezca en el libro.
+- `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
+  saltan. Cada `console.log` termina en un comentario con lo que escribe (`// 3`), y la prueba lo comprueba; un listado
+  que no pueda llevarlo se anota ahí en SALIDA, y uno que necesite una página, en APARTE con su prueba. Si una línea
+  escribe varias veces, dentro de un ciclo, el comentario las separa con «, ».
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
 
 ## Agregar un ejemplo de código
@@ -45,5 +49,6 @@ Corre tres grupos de pruebas:
    (la ruta es relativa a `book/`). Así el libro muestra exactamente el código que pasa las pruebas.
 3. Corre `python3 -m pytest`.
 
-Para fragmentos muy cortos que no vale la pena probar (un `print`), basta un entorno `lstlisting`. Las tildes, la
+Para fragmentos muy cortos (un `print`), basta un entorno `lstlisting`; también se ejecuta, así que tiene que correr
+solo. Las tildes, la
 ñ y los signos ¡ ¿ dentro del código funcionan gracias al mapa `literate` de `structure/preamble.tex`.

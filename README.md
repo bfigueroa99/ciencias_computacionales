@@ -1,7 +1,7 @@
 # Notas de estudio: Ciencias de la Computación y Programación
 
 Libro de estudio personal en LaTeX: conceptos de ciencias de la computación (algoritmos, notación O, ordenamiento,
-estructuras de datos), Python y JavaScript, con ejemplos de Python (en `book/code/`) que se ejecutan y tienen prueba.
+estructuras de datos), Python y JavaScript, con ejemplos de Python (en `book/code/`) y de JavaScript que se ejecutan y tienen prueba.
 
 ## Leer el libro
 
