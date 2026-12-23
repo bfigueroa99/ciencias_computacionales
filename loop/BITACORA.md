@@ -485,3 +485,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #60
 - Siguiente: hay términos usados sin explicar: DOM y selector, `this`, NP-completo, `yield` y las clases de los listados
+
+## Loop 46 · FORMATO · 2026-12-23
+- Qué: las dos primeras figuras del libro (TikZ): la mezcla nivel por nivel, que reemplaza una tabla de texto, y el metro de «Grafos» ordenado por capas; estilo común en el preámbulo y vuelve `\listoffigures`.
+- Por qué: partir y juntar una lista, y las capas de un recorrido en anchura, se ven mejor de lo que se cuentan; el índice de figuras esperaba la primera desde el issue #9.
+- Verificación: PDF mirado en las páginas de las figuras; dos pruebas nuevas comparan las figuras con los datos (el metro con `METRO` y sus distancias), vistas fallar al cambiar un tramo, un rótulo y una mitad; `python3 loop/loop.py puerta` → VERDE con 275 pruebas (base 275) y `pdf: el PDF compila (43 páginas, 0 cajas desbordadas, base 0)` (base anterior, 273).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (una figura a mano se desactualiza en silencio: se compara con los datos del código); data-visualization (nada depende del color, rótulos escritos en el dibujo)
+- Revisión: subagente (listo con reservas; aplicados los cuatro menores: pies exactos, línea base de los rótulos y prueba también para la mezcla)
+- Issues: sin pedidos
+- PR: #61
+- Siguiente: el título largo de «Tipos de datos» llega hasta el número de página en el índice de listados
