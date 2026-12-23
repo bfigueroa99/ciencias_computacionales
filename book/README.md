@@ -52,7 +52,8 @@ preámbulo. La `\caption[corto]{largo}` lleva un título corto para el índice d
 un ejemplo, una prueba la lee del `.tex` y la compara con el código: así no quedan distintos cuando uno cambia. Se
 declara en `tests/test_figuras.py` con `@ilustra("fig:…")`; una figura sin declarar deja la prueba en rojo. Esa prueba
 sabe leer tres órdenes, sueltas o en un `\foreach`: `\node[nodo] (nombre) at (x, y) {rótulo};`,
-`\node[nota] at (x, y) {texto};` y `\draw[arista] (a) -- (b);`. Si la figura necesita otra, se le enseña ahí. El texto
+`\node[nota] at (x, y) {texto};` y `\draw[arista] (a) -- (b);`, esta con un número en medio si se escribe
+`-- node[largo] {4} (b)`. Si la figura necesita otra, se le enseña ahí. El texto
 tiene que nombrar cada figura y cada tabla con `\ref`.
 
 ## Agregar un ejemplo de código

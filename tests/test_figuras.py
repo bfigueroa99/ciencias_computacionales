@@ -5,7 +5,6 @@ el lector (rótulos, lugares, notas, líneas y leyenda) y rechaza lo que no sabe
 revisar. Cada figura se declara con `@ilustra` y compara todo eso con lo que da el código.
 """
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -75,11 +74,13 @@ def interpretar(texto):
     for m in _NODO.finditer(dibujo):
         lugar = float(m["x"]), float(m["y"])
         assert m["rotulo"] not in nodos, f"rótulo repetido: {m['rotulo']}"
-        assert all(math.dist(lugar, otro) >= 1 for otro in nodos.values()), f"{m['rotulo']} tapa a otro"
+        assert all(abs(lugar[0] - x) >= 2 or abs(lugar[1] - y) >= 1 for x, y in nodos.values()), f"{m['rotulo']} tapa a otro"
         nodos[m["rotulo"]] = lugar
         nombres[m["nombre"]] = m["rotulo"]
     for m in _NOTA.finditer(dibujo):
-        notas[float(m["x"]), float(m["y"])] = m["rotulo"]
+        lugar = float(m["x"]), float(m["y"])
+        assert lugar not in notas, f"dos notas en {lugar}"
+        notas[lugar] = m["rotulo"]
     lineas = [Linea(nombres[m["de"]], nombres[m["a"]], m["rotulo"] or "", m["estilo"]) for m in _LINEA.finditer(dibujo)]
     # Lo que quede sin leer es algo que nadie estaría revisando.
     for orden in (_NODO, _NOTA, _LINEA):
@@ -126,8 +127,8 @@ def _mezcla(figura):
     centro = {n: x for n, (x, _) in figura.nodos.items()}
     for grande, p, q in ((a, b1, b2), (b1, c1, c2), (b2, c3, c4), (d1, c1, c2), (d2, c3, c4), (e, d1, d2)):
         assert (centro[str(p)] + centro[str(q)]) / 2 == centro[str(grande)]
-    notas = {round(y, 6): texto for (_, y), texto in figura.notas.items()}
-    assert notas == dict(zip((round((y + z) / 2, 6) for y, z in zip(altos, altos[1:])), (
+    assert {x for x, _ in figura.notas} == {4.2} and max(centro.values()) == 3  # a la derecha del dibujo
+    assert {round(y, 6): texto for (_, y), texto in figura.notas.items()} == dict(zip((round((y + z) / 2, 6) for y, z in zip(altos, altos[1:])), (
         "se parte", "se vuelve a partir", "se mezcla de a pares", "se mezcla lo que quedó"), strict=True))
     assert figura.leyenda == (rf"La mezcla ordena \texttt{{{entera}}}: las flechas cortadas parten y las enteras "
                               "juntan en orden.")
@@ -146,6 +147,7 @@ def _metro(figura):
     assert figura.notas == {(x, -2): texto for x, texto in columna.items()}
     assert {n: columna[x] for n, (x, _) in figura.nodos.items()} == {
         n: f"distancia {d[n]}" if n in d else "no se llega" for n in METRO}
+    assert [columna[x] for x in sorted(columna)] == sorted(columna.values())  # de izquierda a derecha
     assert all(abs(y) <= 1 for _, y in figura.nodos.values())  # sobre sus notas
     assert max(d, key=d.get) == "Estadio" and set(METRO) - set(d) == {"Isla"} and METRO["Isla"] == []
     assert figura.leyenda == ("El metro del ejemplo, ordenado por capas: de Plaza a Estadio, cada columna está una "
@@ -155,10 +157,10 @@ def _metro(figura):
 @ilustra("fig:arbol")
 def _arbol(figura):
     from arbol import ArbolBusqueda
+    from test_arbol import DEL_LIBRO
 
-    datos = [8, 3, 10, 1, 6, 14, 4]
-    arbol = ArbolBusqueda(datos)
-    *primeros, ultimo = datos
+    arbol = ArbolBusqueda(DEL_LIBRO)
+    *primeros, ultimo = DEL_LIBRO
     assert figura.leyenda == (rf"Al insertar {', '.join(map(str, primeros))} y {ultimo}, en ese orden, queda este árbol, "
                               rf"de altura {arbol.altura()} (sección~\ref{{sec:altura}}).")
 
@@ -212,7 +214,7 @@ def _con_un_nodo_corrido(texto):
 
 
 def _con_una_linea_menos(texto):
-    return re.sub(r"(\\foreach \\de/\\a[^{]*\{)[^,}]*, ", r"\1", texto, count=1)
+    return re.sub(r"\\draw[^;]*;", "", _desplegar(texto), count=1)
 
 
 def _con(orden):
