@@ -507,3 +507,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #62
 - Siguiente: excepciones y `with`, comprensiones y módulos no tienen sección en Python
+
+## Loop 48 · EJEMPLOS · 2026-12-23
+- Qué: sección «Programación Dinámica» (`sec:dinamica`) con `fibonacci.py` y `dinamica.py`: memoización contada en llamadas, pagar con pocas monedas y la suma exacta anotando sumas.
+- Por qué: el libro decía que para la suma exacta «con números pequeños hay métodos mejores» y no mostraba ninguno.
+- Verificación: 14 pruebas nuevas contra fuerza bruta y contra `suma_exacta`, con las cifras del texto fijadas (2 692 537 y 59 llamadas); seis cambios a propósito las hacen fallar; `python3 loop/loop.py puerta` → VERDE con 303 pruebas (base 303) y `pdf: el PDF compila (47 páginas, 0 cajas desbordadas, base 0)` (base anterior, 289).
+- Rinde: producto
+- Skills: revision-adversaria; de turno writing-shape (cada parte abre con el problema antes del nombre de la técnica)
+- Revisión: subagente (listo con reservas; aplicadas las cinco: `functools.cache` no acepta la lista del listado, prueba del corte por el objetivo, docstring, montos que no se pueden pagar y el límite de llamadas)
+- Issues: sin pedidos
+- PR: #63
+- Siguiente: los ejemplos de JavaScript siguen sin archivo ni prueba
