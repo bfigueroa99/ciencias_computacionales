@@ -628,3 +628,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #73
 - Siguiente: montículos; objetos, `map` y `filter` en JavaScript
+
+## Loop 59 · CONTENIDO · 2026-12-23
+- Qué: sección «Montículos»: cola de prioridad, el árbol guardado en una lista (con figura), poner y sacar, armarlo en O(n), heapsort y los k mayores, con `monticulo.py` y sus pruebas; Dijkstra remite ahí.
+- Por qué: Dijkstra usaba `heapq` sin que el libro contara cómo funciona.
+- Verificación: contra `heapq` y `sorted` con operaciones al azar; las comparaciones contadas contra los costos que dice el texto; la figura contra el código; `python3 loop/loop.py puerta` → VERDE con 416 pruebas (base 416) y `pdf: el PDF compila (63 páginas, 0 cajas desbordadas, base 0)` (base anterior, 397).
+- Rinde: producto
+- Skills: revision-adversaria; de turno writing-shape (la sección parte por el problema y cada operación se cuenta sobre la misma figura)
+- Revisión: subagente (listo con reservas: la traza de sacar no decía de dónde parte y la cota se afirmaba sin razón, aplicadas)
+- Issues: sin pedidos
+- PR: #74
+- Siguiente: generadores y módulos en Python; cota inferior de ordenar comparando
