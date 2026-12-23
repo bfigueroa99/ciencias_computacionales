@@ -639,3 +639,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #74
 - Siguiente: generadores y módulos en Python; cota inferior de ordenar comparando
+
+## Loop 60 · EJEMPLOS · 2026-12-23
+- Qué: sección «Objetos y arreglos» en JavaScript, con cuatro listados que se ejecutan: propiedades y `undefined`, copiar con `...`, `map`, `filter` y `reduce`, y las trampas de `sort`.
+- Por qué: el capítulo usaba objetos y arreglos sin explicarlos.
+- Verificación: los listados corren con Node y escriben lo que dicen sus comentarios; `python3 loop/loop.py puerta` → VERDE con 420 pruebas (base 420) y `pdf: el PDF compila (64 páginas, 0 cajas desbordadas, base 0)` (base anterior, 416).
+- Rinde: producto
+- Skills: revision-adversaria; de turno code-simplification (los listados usan datos que se siguen de memoria, una idea cada uno, y sin variables que no aporten)
+- Revisión: subagente (listo con reservas: `reduce` quedaba como comprensión y la copia de un arreglo no se explicaba, aplicadas)
+- Issues: sin pedidos
+- PR: #75
+- Siguiente: el índice de listados: un título llega al número de página y dos se parten; generadores y módulos en Python
