@@ -525,10 +525,12 @@ def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
 def test_un_titulo_largo_no_llega_a_su_numero_de_pagina_en_el_indice(tmp_path):
     # Los puntos del medio podían medir 0: un título que justo cabía tocaba el número («repetidos 49»).
     # Si sobran 0,5em antes del número, el título tiene que pasar a dos líneas; si sobran 3em, no.
-    medir = r"""\makeatletter\newcommand{\titulo}{Un título de prueba con varias palabras que se pueda partir en dos}%
+    medir = r"""\makeatletter\newcommand{\titulo}{Para qué sirve: costo de las operaciones en estructuras lineales de Python}%
       \newcommand{\alto}[2]{\setbox0\hbox{\titulo}\dimen0=\wd0
       \advance\dimen0 1.5em \advance\dimen0 \@pnumwidth \advance\dimen0 #2
       \setbox0\vbox{\hsize=\dimen0 \@dottedtocline{1}{1.5em}{2.8em}{\titulo}{49}}%
       \typeout{#1: \the\ht0}}\alto{justo}{0.5em}\alto{holgado}{3em}\makeatother"""
-    alto = {n: float(a) for n, a in re.findall(r"^(justo|holgado): ([\d.]+)pt", _log_de_compilar(tmp_path, medir), re.M)}
+    log = _log_de_compilar(tmp_path, medir)
+    assert not re.findall(r"^(?:Over|Under)full.*", log, re.M)
+    alto = {n: float(a) for n, a in re.findall(r"^(justo|holgado): ([\d.]+)pt", log, re.M)}
     assert alto["justo"] > alto["holgado"] + 10
