@@ -452,3 +452,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (tres ciclos: las dos primeras lo frenaron porque una subclase, una clase generada o un `load_tests` podían no correr y salir verdes; la tercera, listo con reservas, aplicada: una prueba que imprime sin salto final daba rojo)
 - Issues: sin pedidos
 - PR: #57
+
+## Loop 43 · CONTENIDO · 2026-12-23
+- Qué: sección «Funciones» en el capítulo de Python, con `book/code/python/funciones.py`: argumentos por posición y por nombre, valor por omisión y su trampa con una lista, `*`, dónde vive cada nombre, funciones como valores y clausuras. 9 pruebas.
+- Por qué: el capítulo decía de las funciones solo cómo se definen.
+- Verificación: vistas fallar sin el módulo; cinco mutaciones atrapadas; `python3 loop/loop.py puerta` → VERDE con 265 pruebas (base 265) y `pdf: el PDF compila (39 páginas, 0 cajas desbordadas, base 0)` (base anterior, 256).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria; de turno python-patterns (su lista de antipatrones puso al centro la lista por omisión, la mala y la buena lado a lado)
+- Revisión: subagente (listo con reservas; aplicados los seis: «local» decía que muere con la llamada y la clausura lo desmiente, la función dentro de otra, la f-string y la comprensión sin explicar, dos docstrings)
+- Issues: sin pedidos
+- PR: #58
+- Siguiente: el capítulo de Python no tiene clases, excepciones ni comprensiones.

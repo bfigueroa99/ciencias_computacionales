@@ -109,3 +109,67 @@ sorprender a quien llama, una función puede devolver una colección nueva en ve
 modificar la que recibe.
 
 \lstinputlisting[language=Python, caption={Tipos de datos: comparar \texttt{float}, copiar o modificar listas, quitar repetidos}]{code/python/tipos.py}
+
+\section{Funciones}
+\label{sec:funciones}
+Una función le pone nombre a un trabajo para poder pedirlo muchas veces, con datos
+distintos, sin copiar el código. Conviene separar dos palabras: los \textbf{parámetros} son
+los nombres que van en el \texttt{def}, y los \textbf{argumentos}, los valores que se
+entregan al llamarla.
+
+\subsection{Cómo se pasan los argumentos}
+Los argumentos calzan con los parámetros \emph{por posición}, en orden, o \emph{por
+nombre}, como en \mbox{\texttt{saludo=\textquotedbl{}Chao\textquotedbl{}}}. Los que van por
+nombre pueden ir en cualquier orden, siempre después de los de posición. Un parámetro puede tener un
+\textbf{valor por omisión} (\emph{default}), que se usa si no se entrega otro. Por eso
+\mbox{\texttt{saludar(\textquotedbl{}Ana\textquotedbl{})}} da \texttt{Hola, Ana.}
+
+Los que van después de un \texttt{*} solo se aceptan por nombre. Sirve cuando el valor
+suelto no diría qué es: al leer la llamada,
+\mbox{\texttt{signo=\textquotedbl{}!\textquotedbl{}}} se entiende, y un
+\mbox{\texttt{\textquotedbl{}!\textquotedbl{}}} solo, no.
+
+Un \texttt{*} pegado a un parámetro, en cambio, junta en una tupla todos los argumentos de
+posición que sobren: por eso \texttt{promedio} acepta la cantidad que sea. Al llamar hace
+lo contrario: \texttt{promedio(*notas)} reparte los elementos de la lista \texttt{notas}
+como argumentos separados.
+
+\subsection{La trampa del valor por omisión mutable}
+El valor por omisión se calcula \emph{una sola vez}, cuando se ejecuta el \texttt{def}, y no
+en cada llamada. Con un número o un texto fijo da lo mismo, porque no cambian. Con una lista es
+un error clásico: en \texttt{anotar\_mal} todas las llamadas que no entregan una lista
+comparten la misma, y la segunda se encuentra con lo que dejó la primera. Lo usual es poner
+\texttt{None} y crear la lista adentro, como en \texttt{anotar}. Ahí se pregunta con
+\texttt{is None} y no con \texttt{if not lista}, porque una lista vacía también cuenta como
+falsa, y no se usaría la que sí entregaron. (\texttt{anotar} modifica la lista que recibe; que
+a veces convenga devolver una nueva es otro tema, el de la sección anterior.)
+
+\subsection{Dónde vive cada nombre}
+Un nombre al que se le asigna algo dentro de una función es \textbf{local}, igual que sus
+parámetros: pertenece a esa llamada y no toca a otro que se llame igual afuera. Si la
+función solo lo \emph{lee}, Python lo busca hacia afuera. Un \texttt{def} puede ir dentro de
+otro, así que primero mira en la función que la contiene, si hay una,
+después en el módulo y al final entre los nombres del lenguaje, como \texttt{len}.
+
+Como basta una asignación para que sea local en toda la función, \texttt{cuenta += 1} sobre
+un nombre de afuera lanza \texttt{UnboundLocalError}: intenta leer una variable local que
+todavía no tiene valor. Con \texttt{nonlocal} se avisa que el nombre es el de la función que
+la contiene, y con \texttt{global}, que es el del módulo. En general es mejor devolver un
+valor que cambiar algo de afuera: la función se entiende y se prueba sola.
+
+\subsection{Las funciones son valores}
+Una función se puede guardar en una variable, pasar como argumento y devolver. Ya se usó en
+este libro: los ordenamientos reciben una función \texttt{clave}. Para una función de una
+sola expresión existe \texttt{lambda}, sin nombre: \texttt{lambda x: x * 2}.
+
+Lo normal es que las variables locales desaparezcan cuando la llamada termina. Pero si una
+función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso se llama \textbf{clausura} (\emph{closure}). En el ejemplo,
+cada llamada a \texttt{contador} crea una \texttt{cuenta} nueva y devuelve una función que
+la recuerda, así que dos contadores no se mezclan.
+
+El listado usa dos abreviaturas de Python. Un texto con una \texttt{f} delante
+(\emph{f-string}) reemplaza cada nombre entre llaves por su valor. Y
+\texttt{[funcion(x) for x in valores]}, una \emph{comprensión de lista}, arma una lista con
+el resultado para cada elemento.
+
+\lstinputlisting[language=Python, caption={Funciones: argumentos, valor por omisión, clausura y funciones como valores}]{code/python/funciones.py}
