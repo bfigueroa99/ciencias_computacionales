@@ -402,6 +402,36 @@ de otra manera, así que al terminar hay que saber cuál de los seis era. Dos pr
 $2 \cdot 2 = 4$ series de respuestas. Como son menos que seis, hay dos órdenes que responden lo mismo,
 el algoritmo los trata igual y con uno de los dos se equivoca. En el peor caso hacen falta al menos tres.
 
+La figura~\ref{fig:decisiones} muestra un algoritmo que ordena tres elementos con esas tres preguntas. Se parte
+de arriba, cada caja pregunta y cada respuesta baja por un lado. Abajo está el resultado, y hay seis: uno por cada
+orden de llegada. Cualquier algoritmo que solo compare se puede dibujar así, como un \textbf{árbol de decisión}
+(\emph{decision tree}). Su peor caso es el camino más largo de arriba abajo, y tiene que haber un final distinto
+para cada orden.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[largo/.style={nota, fill=white, inner sep=2pt}, final/.style={draw=none, fill=none}]
+    \node[nodo] (ab) at (0, 0) {¿$a < b$?};
+    \node[nodo] (bc) at (-3.4, -1.8) {¿$b < c$?};
+    \node[nodo] (ca) at (3.4, -1.8) {¿$c < a$?};
+    \node[nodo, final] (abc) at (-4.8, -3.6) {$a, b, c$};
+    \node[nodo] (ac) at (-2.2, -3.6) {¿$a < c$?};
+    \node[nodo] (cb) at (2.2, -3.6) {¿$c < b$?};
+    \node[nodo, final] (bac) at (4.8, -3.6) {$b, a, c$};
+    \node[nodo, final] (acb) at (-3.3, -5.4) {$a, c, b$};
+    \node[nodo, final] (cab) at (-1.1, -5.4) {$c, a, b$};
+    \node[nodo, final] (cba) at (1.1, -5.4) {$c, b, a$};
+    \node[nodo, final] (bca) at (3.3, -5.4) {$b, c, a$};
+    \foreach \de/\a in {ab/bc, bc/abc, ac/acb, ca/cb, cb/cba}
+      \draw[arista] (\de) -- node[largo] {sí} (\a);
+    \foreach \de/\a in {ab/ca, bc/ac, ac/cab, ca/bac, cb/bca}
+      \draw[arista] (\de) -- node[largo] {no} (\a);
+  \end{tikzpicture}
+  \caption[Un árbol de decisión para ordenar tres elementos]{Ordenar $a$, $b$ y $c$ comparando. Abajo, cada orden de
+    menor a mayor. Dos se saben con dos preguntas; los otros cuatro necesitan tres.}
+  \label{fig:decisiones}
+\end{figure}
+
 Con $n$ elementos los órdenes son $n! = n \cdot (n-1) \cdots 2 \cdot 1$ (\emph{factorial}), y $k$
 preguntas separan a lo más $2^k$. Entonces, en el peor caso, $2^k \geq n!$, es decir,
 $k \geq \log_2 n!$. ¿Cuánto es eso? En el producto $n!$, la mitad más grande de los factores vale

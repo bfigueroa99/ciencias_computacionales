@@ -28,12 +28,13 @@ class Figura(NamedTuple):
     notas: dict  # (x, y) -> texto suelto
     lineas: list  # Linea, por los rótulos de sus nodos
     leyenda: str
+    finales: set  # rótulos de los nodos sin caja
 
 
 _NUMERO = r"-?\d+(?:\.\d+)?"
 _LUGAR = rf"\((?P<x>{_NUMERO}), (?P<y>{_NUMERO})\)"
 # Las tres órdenes que se saben leer: un nodo con nombre, una nota suelta y una línea entre dos nodos.
-_NODO = re.compile(rf"\\node\[nodo\] \((?P<nombre>\w+)\) at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
+_NODO = re.compile(rf"\\node\[nodo(?P<final>, final)?\] \((?P<nombre>\w+)\) at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _NOTA = re.compile(rf"\\node\[nota(?:, anchor=\w+)?\] at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _LINEA = re.compile(r"\\draw\[(?P<estilo>[^\]]*)\] \((?P<de>\w+)\) -- (?:node\[largo\] \{(?P<rotulo>[^{}]*)\} )?\((?P<a>\w+)\);")
 _CICLO = re.compile(r"\\foreach (?P<variables>[\\\w/]+) in \{(?P<valores>[^{}]*)\}\s*(?P<cuerpo>\\(?:node|draw)[^;]*;)")
@@ -70,13 +71,15 @@ def _desplegar(dibujo):
 def interpretar(texto):
     dibujo, = re.findall(r"\\begin\{tikzpicture\}(?:\[.*\]\n)?(.*?)\\end\{tikzpicture\}", texto, re.S)
     dibujo = _desplegar(dibujo)
-    nodos, notas, nombres = {}, {}, {}
+    nodos, notas, nombres, finales = {}, {}, {}, set()
     for m in _NODO.finditer(dibujo):
         lugar = float(m["x"]), float(m["y"])
         assert m["rotulo"] not in nodos, f"rótulo repetido: {m['rotulo']}"
         assert all(abs(lugar[0] - x) >= 2 or abs(lugar[1] - y) >= 1 for x, y in nodos.values()), f"{m['rotulo']} tapa a otro"
         nodos[m["rotulo"]] = lugar
         nombres[m["nombre"]] = m["rotulo"]
+        if m["final"]:
+            finales.add(m["rotulo"])
     for m in _NOTA.finditer(dibujo):
         lugar = float(m["x"]), float(m["y"])
         assert lugar not in notas, f"dos notas en {lugar}"
@@ -87,16 +90,19 @@ def interpretar(texto):
         dibujo = orden.sub("", dibujo)
     assert not dibujo.strip(), f"la prueba no sabe leer: {dibujo.strip()}"
     leyenda = re.search(r"\\caption\[[^\]]*\]\{(.*)\}\s*\\label", texto, re.S).group(1)
-    return Figura(nodos, notas, lineas, " ".join(leyenda.split()))
+    return Figura(nodos, notas, lineas, " ".join(leyenda.split()), finales)
 
 
 ILUSTRA = {}
 
 
-def ilustra(etiqueta):
+def ilustra(etiqueta, con_finales=False):
     """Registra la comprobación de una figura: recibe la Figura y falla si no es la del código."""
     def registrar(comprobar):
-        ILUSTRA[etiqueta] = comprobar
+        def comprobar_todo(figura):
+            assert con_finales or not figura.finales, "nodos sin caja que nadie revisa"
+            comprobar(figura)
+        ILUSTRA[etiqueta] = comprobar_todo
         return comprobar
     return registrar
 
@@ -210,6 +216,43 @@ def _minutos(figura):
                               f"{distancia['Estadio']} minutos: los tramos gruesos.")
 
 
+@ilustra("fig:decisiones", con_finales=True)
+def _decisiones(figura):
+    from itertools import permutations
+
+    from conteo import cota_de_comparaciones
+
+    hijos = {}
+    for linea in figura.lineas:
+        assert linea.estilo == "arista" and (linea.de, linea.rotulo) not in hijos
+        hijos[linea.de, linea.rotulo] = linea.a
+        # hacia abajo, el sí a la izquierda y el no a la derecha
+        (x, y), (x2, y2) = figura.nodos[linea.de], figura.nodos[linea.a]
+        assert y2 == round(y - 1.8, 6) and (x2 < x if linea.rotulo == "sí" else x2 > x)
+    raiz, = set(figura.nodos) - set(hijos.values())
+
+    def de_izquierda_a_derecha(nodo):
+        if nodo in figura.finales:
+            return [nodo]
+        return de_izquierda_a_derecha(hijos[nodo, "sí"]) + [nodo] + de_izquierda_a_derecha(hijos[nodo, "no"])
+
+    en_orden = de_izquierda_a_derecha(raiz)
+    assert en_orden == sorted(en_orden, key=lambda nodo: figura.nodos[nodo][0])  # ninguna rama cruza a otra
+    preguntas = {}
+    for valores in permutations((1, 2, 3)):
+        valor = dict(zip("abc", valores))
+        nodo, cuantas = raiz, 0
+        while nodo not in figura.finales:  # se contesta con los valores y se baja
+            (x, y), = re.findall(r"^¿\$([abc]) < ([abc])\$\?$", nodo)
+            nodo, cuantas = hijos[nodo, "sí" if valor[x] < valor[y] else "no"], cuantas + 1
+        assert nodo == f"${', '.join(sorted(valor, key=valor.get))}$"
+        preguntas[nodo] = cuantas
+    assert set(preguntas) == figura.finales and len(figura.nodos) == 11 and not figura.notas
+    assert sorted(preguntas.values()) == [2, 2, 3, 3, 3, 3] and max(preguntas.values()) == cota_de_comparaciones(3)
+    assert figura.leyenda == ("Ordenar $a$, $b$ y $c$ comparando. Abajo, cada orden de menor a mayor. Dos se saben con "
+                              "dos preguntas; los otros cuatro necesitan tres.")
+
+
 @ilustra("fig:monticulo")
 def _monticulo(figura):
     from monticulo import Monticulo
@@ -271,6 +314,7 @@ ROTURAS = {
     "nodo corrido": _con_un_nodo_corrido,
     "línea de menos": _con_una_linea_menos,
     "otro grosor": _con_otra_linea,
+    "nodo sin caja": lambda texto: texto.replace(r"\node[nodo]", r"\node[nodo, final]", 1),
     "otra leyenda": _con_otra_leyenda,
     "nodo de más": _con(r"\node[nodo] (zz) at (20, -20) {99};"),
     "nota de más": _con(r"\node[nota] at (20, -20) {99};"),
