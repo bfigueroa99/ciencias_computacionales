@@ -1,6 +1,7 @@
 """Pruebas de dinamica.py y fibonacci.py contra referencias por fuerza bruta."""
 import itertools
 import random
+import tracemalloc
 
 import pytest
 from dinamica import hay_suma, menos_monedas
@@ -89,5 +90,17 @@ def test_hay_suma_usa_cada_elemento_una_vez():
     assert hay_suma([5, 5], 10)
 
 
-def test_hay_suma_con_40_numeros_es_rapida():
-    assert not hay_suma([2 * i for i in range(1, 41)], 999)  # todas pares: no hay
+def test_hay_suma_no_anota_sumas_mas_grandes_que_el_objetivo():
+    # 2, 4, 8…: sin ese corte serían 2^18 sumas distintas (varios MB), y no a lo más 1000.
+    tracemalloc.start()
+    try:
+        assert not hay_suma([2 ** i for i in range(1, 19)], 999)
+        maximo = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert maximo < 500_000
+
+
+def test_el_memo_recursivo_topa_con_el_limite_de_llamadas():
+    with pytest.raises(RecursionError):
+        fibonacci_memo(1000, [])

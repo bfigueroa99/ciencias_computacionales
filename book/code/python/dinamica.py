@@ -1,5 +1,5 @@
 def menos_monedas(monedas, monto):
-    """La menor cantidad de monedas que suma monto, o None si no se puede.
+    """Paga monto con la menor cantidad de monedas. None si no se puede.
 
     Tiempo: O(monto * len(monedas)). Espacio: O(monto).
     """

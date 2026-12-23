@@ -651,13 +651,17 @@ $n = 30$, 2\,692\,537.
 El arreglo es una libreta. \texttt{fibonacci\_memo} mira primero si ya anotó la respuesta, y
 solo la calcula si no está. Con $n = 30$ quedan 59 llamadas: $O(n)$. Eso se llama
 \textbf{memoización} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
-\texttt{@functools.cache} en la línea de arriba del \texttt{def}. En el listado,
-\texttt{llamadas} es una lista que solo sirve para contarlas.
+\texttt{@functools.cache} en la línea de arriba del \texttt{def}, si todos los argumentos son
+\emph{hashables}, porque los usa como clave. En el listado,
+\texttt{llamadas} es una lista que solo sirve para contarlas: con \texttt{cache} hay que
+sacarla.
 
 \lstinputlisting[language=Python, caption={Fibonacci, sin anotar y anotando}]{code/python/fibonacci.py}
 
 \subsection{De abajo hacia arriba: pagar con pocas monedas}
-También se puede partir por los problemas más chicos y llenar una tabla, sin recursión. Se
+También se puede partir por los problemas más chicos y llenar una tabla, sin recursión. Así
+tampoco se topa con el límite de llamadas pendientes: \texttt{fibonacci\_memo(1000, [])} da
+\texttt{RecursionError}. Se
 quiere pagar un monto con la menor cantidad de monedas. Lo que haría cualquiera es usar
 siempre la más grande que quepa. Con monedas de 1, 3 y 4, para pagar 6 eso da
 $4 + 1 + 1$, tres monedas, y bastaban dos: $3 + 3$. (Con las monedas de Chile, en cambio, esa
@@ -665,7 +669,9 @@ receta sí da siempre el mínimo.)
 
 La tabla dice cuántas monedas hacen falta para 0, para 1, para 2, y así hasta el monto. Para
 pagar $m$, la última moneda tiene que ser alguna; si es de valor $c$, lo demás se paga con lo que
-dice la tabla para $m - c$, que ya está calculado. Se prueba cada moneda y se guarda la mejor:
+dice la tabla para $m - c$, que ya está calculado. Se prueba cada moneda que quepa y deje algo
+que se pueda pagar, y se guarda la mejor. Si no hay ninguna, ese monto no se puede pagar.
+Con 1, 3 y 4:
 \begin{center}
   \begin{tabular}{l|ccccccc}
     Monto & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
