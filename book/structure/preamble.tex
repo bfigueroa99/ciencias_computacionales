@@ -114,6 +114,27 @@
 
 \lstset{style=beautifulStyle}
 
+% El Python de listings es el 2: deja sin color a None, True, with o yield, y se lo da a palabras que en
+% Python 3 son nombres cualquiera (file, long). La primera lista es la de keyword.kwlist; la segunda, las
+% funciones y los tipos que se usan sin importar nada. Una prueba compara las dos con las de Python.
+\lstdefinelanguage[3]{Python}{
+  morekeywords={False, None, True, and, as, assert, async, await, break, class, continue, def, del, elif, else,
+    except, finally, for, from, global, if, import, in, is, lambda, nonlocal, not, or, pass, raise, return, try,
+    while, with, yield},
+  morekeywords=[2]{abs, all, any, ascii, bin, bool, breakpoint, bytearray, bytes, callable, chr, classmethod,
+    compile, complex, delattr, dict, dir, divmod, enumerate, eval, exec, filter, float, format, frozenset,
+    getattr, globals, hasattr, hash, help, hex, id, input, int, isinstance, issubclass, iter, len, list, locals,
+    map, max, memoryview, min, next, object, oct, open, ord, pow, print, property, range, repr, reversed, round,
+    set, setattr, slice, sorted, staticmethod, str, sum, super, tuple, type, vars, zip},
+  sensitive=true,
+  morecomment=[l]\#,
+  morecomment=[s]{'''}{'''},
+  morecomment=[s]{"""}{"""},
+  morestring=[b]',
+  morestring=[b]"
+}
+\lstset{defaultdialect=[3]Python}
+
 % Un listado no empieza al pie de la página con su título solo o con una línea de código: si no
 % quedan siete renglones, empieza en la página siguiente. Justo después de un título de sección
 % (\if@nobreak) no se pide: ahí el corte dejaría solo al título de la sección.

@@ -1,4 +1,4 @@
-"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (dos compilan un ejemplo mínimo).
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (tres compilan un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
@@ -7,6 +7,8 @@ etiquetas repetidas y código de ejemplo que el libro ya no muestra.
 Correr desde la raíz del repo:  python3 -m pytest
 """
 
+import builtins
+import keyword
 import os
 import re
 import shutil
@@ -534,3 +536,21 @@ def test_un_titulo_largo_no_llega_a_su_numero_de_pagina_en_el_indice(tmp_path):
     assert not re.findall(r"^(?:Over|Under)full.*", log, re.M)
     alto = {n: float(a) for n, a in re.findall(r"^(justo|holgado): ([\d.]+)pt", log, re.M)}
     assert alto["justo"] > alto["holgado"] + 10
+
+
+@con_tex
+def test_los_listados_resaltan_las_palabras_de_python_3(tmp_path):
+    # listings trae las de Python 2: None, with y yield salían como un nombre cualquiera
+    integradas = {n for n in vars(builtins) if n[0].islower()}
+    del_sitio = {"copyright", "credits", "exit", "license", "quit"}  # las pone el módulo site, para la consola
+    opcionales = {"aiter", "anext"}  # de Python 3.10, el libro no las usa
+    resaltadas = set(keyword.kwlist) | integradas - del_sitio - opcionales
+    palabras = sorted(resaltadas | {"file", "long", "access", "xrange", "total"})
+    log = _log_de_compilar(tmp_path, r"\setbox0\hbox{\lstinline[language=Python]|" + " ".join(palabras) + "|}"
+                           r"\showboxbreadth=10000 \showboxdepth=9 \showbox0")
+    # cada palabra queda en su propia caja, una letra por renglón: «\T1/fvm/b/n/10 y» es una y en negrita
+    cajas = re.findall(r"((?:^\.+\\T1/fvm/\w+/n/10 \w\n)+)", log, re.M)
+    peso = {"".join(re.findall(r"(\w)$", c, re.M)): "/b/" in c for c in cajas}
+    assert set(peso) == set(palabras)
+    negrita = {p for p, fuerte in peso.items() if fuerte}
+    assert negrita == resaltadas
