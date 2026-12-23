@@ -1,4 +1,4 @@
-"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (uno compila un ejemplo mínimo).
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (dos compilan un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
@@ -352,20 +352,26 @@ class B:
 """
 
 
-@pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live (la puerta lo exige)")
+con_tex = pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live (la puerta lo exige)")
+
+
+def _log_de_compilar(carpeta, cuerpo):
+    """Lo que TeX escribe en el .log al compilar `cuerpo` con el preámbulo del libro."""
+    (carpeta / "prueba.tex").write_text(
+        r"\documentclass[12pt,a4paper]{book}\input{structure/preamble}\begin{document}" + cuerpo + r"\end{document}",
+        encoding="utf-8")
+    subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=carpeta, capture_output=True, timeout=120,
+                   env={**os.environ, "TEXINPUTS": f"{LIBRO}:"})
+    return (carpeta / "prueba.log").read_text(encoding="latin-1")
+
+
+@con_tex
 def test_un_listado_se_parte_en_las_lineas_en_blanco_y_no_entre_dos_seguidas(tmp_path):
     # listings deja cortar en cualquier línea: de 14 listados partidos, 11 quedaban a mitad de una
     # función. \showlists escribe en el .log la penalización que TeX ve antes de cada línea.
     (tmp_path / "ejemplo.py").write_text(CODIGO_CON_CORTES, encoding="utf-8")
-    (tmp_path / "prueba.tex").write_text(
-        r"\documentclass[12pt,a4paper]{book}\input{structure/preamble}\begin{document}"
-        r"\showboxdepth=0 \showboxbreadth=1000 Hola.\par"
-        r"\lstinputlisting[language=Python,caption=T]{ejemplo.py}\showlists\end{document}",
-        encoding="utf-8")
-    entorno = {**os.environ, "TEXINPUTS": f"{LIBRO}:"}
-    subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=tmp_path, env=entorno,
-                   capture_output=True, timeout=120)
-    log = (tmp_path / "prueba.log").read_text(encoding="latin-1")
+    log = _log_de_compilar(tmp_path, r"\showboxdepth=0 \showboxbreadth=1000 Hola.\par"
+                           r"\lstinputlisting[language=Python,caption=T]{ejemplo.py}\showlists")
     pagina = log[log.index("### current page:"):log.index("### recent contributions:")]
     titulo = pagina.index("\\vbox(")
     # Entre el título y la primera línea no hay dónde cortar.
@@ -513,3 +519,18 @@ def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
         PREAMBULO.read_text(encoding="utf-8"),
     )
     assert m and float(m.group(1)) >= 2.8
+
+
+@con_tex
+def test_un_titulo_largo_no_llega_a_su_numero_de_pagina_en_el_indice(tmp_path):
+    # Los puntos del medio podían medir 0: un título que justo cabía tocaba el número («repetidos 49»).
+    # Si sobran 0,5em antes del número, el título tiene que pasar a dos líneas; si sobran 3em, no.
+    medir = r"""\makeatletter\newcommand{\titulo}{Para qué sirve: costo de las operaciones en estructuras lineales de Python}%
+      \newcommand{\alto}[2]{\setbox0\hbox{\titulo}\dimen0=\wd0
+      \advance\dimen0 1.5em \advance\dimen0 \@pnumwidth \advance\dimen0 #2
+      \setbox0\vbox{\hsize=\dimen0 \@dottedtocline{1}{1.5em}{2.8em}{\titulo}{49}}%
+      \typeout{#1: \the\ht0}}\alto{justo}{0.5em}\alto{holgado}{3em}\makeatother"""
+    log = _log_de_compilar(tmp_path, medir)
+    assert not re.findall(r"^(?:Over|Under)full.*", log, re.M)
+    alto = {n: float(a) for n, a in re.findall(r"^(justo|holgado): ([\d.]+)pt", log, re.M)}
+    assert alto["justo"] > alto["holgado"] + 10
