@@ -782,3 +782,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #86
 - Siguiente: EJEMPLOS, las ocho reinas (vuelta atrás), al lado de la fuerza bruta.
+
+## Loop 72 · EJEMPLOS · 2026-12-23
+
+- Qué: subsección «Volver atrás a tiempo: las ocho reinas» al lado de la fuerza bruta, con el tablero de 4 por 4 seguido paso a paso y cuánto se ahorra. Ejemplo `reinas.py` con 11 pruebas.
+- Por qué: el libro mostraba cómo probarlo todo y no la forma más simple de probar menos.
+- Verificación: se compara con todos los órdenes posibles hasta 7 reinas; las cifras del texto se cuentan en una prueba y el revisor las rehízo por su lado; `loop/mutar.py reinas`: 11 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 534 pruebas (base 534) y `pdf: el PDF compila (75 páginas, 0 cajas desbordadas, base 0)` (base anterior, 523).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-patterns (respuestas entregadas con un generador recursivo y una tupla que no se comparte: no hay nada que deshacer al volver)
+- Revisión: subagente (listo con reservas: el texto decía que se podía seguir a mano y no lo seguía, y una prueba no miraba la diagonal que decía; corregido)
+- Issues: sin pedidos
+- PR: #87
+- Siguiente: CORRECCION, sintaxis que los ejemplos usan y el libro no explica: `//`, `%`, tramos de lista, asignar varios a la vez, `x if c else y`, textos con `f`.
