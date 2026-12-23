@@ -595,3 +595,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #70
 - Siguiente: Dijkstra (el capítulo dice que el recorrido en anchura no alcanza con largos distintos y ahí termina); generadores y módulos en Python
+
+## Loop 56 · EJEMPLOS · 2026-12-23
+- Qué: Dijkstra: `dijkstra.py`, el paso a paso, por qué cerrar es seguro, `heapq` como cola de prioridad, el costo y una figura con el camino más corto marcado.
+- Por qué: el capítulo decía que el recorrido en anchura no alcanza con largos distintos y ahí terminaba.
+- Verificación: contra Bellman-Ford en 200 grafos al azar y contra el recorrido en anchura con largos 1; la figura contra el ejemplo y el camino que da el código; `python3 loop/loop.py puerta` → VERDE con 360 pruebas (base 360) y `pdf: el PDF compila (60 páginas, 0 cajas desbordadas, base 0)` (base anterior, 354).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz (la figura destaca el camino más corto con el grosor y no solo con color, y la leyenda dice el resultado)
+- Revisión: subagente (listo con reservas: «pendiente» sin definir, un caso que faltaba en el argumento y los empates de `heapq`, aplicadas)
+- Issues: sin pedidos
+- PR: #71
+- Siguiente: montículos (`heapq` se usa sin contar cómo funciona por dentro); objetos, `map` y `filter` en JavaScript
