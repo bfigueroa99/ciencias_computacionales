@@ -25,7 +25,6 @@ def test_bordes(requisitos):
     assert _vale(orden_topologico(requisitos), requisitos)
 
 
-@pytest.mark.parametrize("requisitos", [{"a": ["a"]}, {"a": ["b"], "b": ["a"]}, {**MALLA, "Programación": ["Tesis"]}])
 def test_un_requisito_que_no_es_curso_es_un_error():
     with pytest.raises(KeyError):
         orden_topologico({"b": ["a"]})
@@ -37,6 +36,7 @@ def test_graphlib_reclama_el_ciclo_al_recorrer_y_no_al_pedir_el_orden():
         next(orden)
 
 
+@pytest.mark.parametrize("requisitos", [{"a": ["a"]}, {"a": ["b"], "b": ["a"]}, {**MALLA, "Programación": ["Tesis"]}])
 def test_con_un_ciclo_no_hay_orden(requisitos):
     with pytest.raises(ValueError, match="ciclo"):
         orden_topologico(requisitos)
