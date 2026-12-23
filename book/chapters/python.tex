@@ -231,8 +231,9 @@ clave de un \texttt{dict} mientras solo sean iguales a sí mismos; al definirlo 
 \emph{hashables}. Tiene sentido: ahora la igualdad depende del saldo, que cambia, y una clave
 no debe cambiar (sección~\ref{sec:hash}).
 
-Otro especial, \texttt{\_\_iter\_\_}, permite recorrer el objeto con \texttt{for}. Lo usa la
-lista enlazada de la sección~\ref{sec:enlazadas}, escrito con \texttt{yield}: esa palabra
+Otro especial, \texttt{\_\_iter\_\_}, permite recorrer el objeto con \texttt{for}. Lo usan la
+lista enlazada (sección~\ref{sec:enlazadas}) y el árbol de búsqueda
+(sección~\ref{sec:arboles}), escrito con \texttt{yield}: esa palabra
 entrega un valor, deja la función en pausa y, cuando el \texttt{for} pide el siguiente, sigue
 desde ahí. El recorrido termina cuando termina la función.
 

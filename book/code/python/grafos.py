@@ -25,7 +25,7 @@ def distancias(grafo, origen):
     return distancia
 
 
-def camino_mas_corto(grafo, origen, destino):
+def camino_con_menos_aristas(grafo, origen, destino):
     """Un camino con la menor cantidad de aristas, o None si no hay."""
     anterior = {origen: None}  # desde dónde se llegó a cada nodo
     cola = deque([origen])

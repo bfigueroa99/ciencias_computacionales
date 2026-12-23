@@ -1,4 +1,4 @@
-"""Chequeos estáticos del libro LaTeX que corren sin TeX instalado.
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (uno compila un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
