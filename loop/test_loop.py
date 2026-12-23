@@ -435,6 +435,30 @@ class Pruebas(unittest.TestCase):
                 self.assertEqual(loop.paso_pruebas({"pruebas": 0})[0], "rojo")
 
 
+class SinNode(unittest.TestCase):
+    """Sin node, pytest se salta los listados de JavaScript: la puerta no puede darlos por probados."""
+
+    def probar(self, archivo, paso):
+        with tempfile.TemporaryDirectory() as d:
+            q = Path(d, archivo)
+            q.parent.mkdir()
+            q.write_text("def test_a():\n    assert True\n")
+            with mock.patch.object(loop, "RAIZ", Path(d)), mock.patch.object(loop, "hay_pytest", return_value=True), \
+                    mock.patch.object(loop.shutil, "which", side_effect=lambda p: None if p == "node" else "/usr/bin/" + p):
+                return paso()
+
+    def test_la_puerta_no_aprueba(self):
+        estado, detalle = self.probar(loop.PRUEBAS_JS, lambda: loop.paso_pruebas({"pruebas": 0}))
+        self.assertEqual(estado, "entorno")
+        self.assertIn("node", detalle)
+
+    def test_el_entorno_lo_dice(self):
+        self.assertIn(loop.FALTA_NODE, self.probar(loop.PRUEBAS_JS, loop.faltas_entorno))
+
+    def test_sin_listados_de_javascript_no_se_pide(self):
+        self.assertNotIn(loop.FALTA_NODE, self.probar("tests/test_x.py", loop.faltas_entorno))
+
+
 class PasoLoop(unittest.TestCase):
     """El paso `loop` reparte sus propias pruebas en procesos: que repartir no esconda una roja ni pierda una."""
 

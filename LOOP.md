@@ -26,8 +26,8 @@ Llenar el libro antes que adornarlo:
 **Nunca se toca sin un issue del dueño**: la estructura de partes del libro (`book/main.tex`: qué
 partes y capítulos hay y en qué orden), la portada (`book/structure/titlepage.tex`), la clase y el tamaño del
 documento, sumar paquetes de LaTeX que no traiga una instalación estándar de TeX Live, y borrar contenido que el
-dueño escribió (se corrige, no se borra). Los capítulos de JavaScript se prueban solo si hay `node`; si no, su código
-va en `lstlisting` y el PR lo dice.
+dueño escribió (se corrige, no se borra). Los listados de JavaScript van en `lstlisting` y se
+prueban con `node` (`tests/test_javascript.py` los saca del capítulo); sin `node` la puerta sale 3 y no aprueba.
 
 ## 2. Modos y turno
 

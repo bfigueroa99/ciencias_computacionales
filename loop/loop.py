@@ -510,6 +510,10 @@ def paso_check() -> tuple[str, str]:
     return ("verde", "ok") if not errores else ("rojo", "\n".join(errores))
 
 
+PRUEBAS_JS = "tests/test_javascript.py"
+FALTA_NODE = "no hay node, y los listados de JavaScript se prueban con él (apt-get install nodejs, o nodejs.org)"
+
+
 def paso_pruebas(base: dict) -> tuple[str, str]:
     arch = archivos_prueba()
     if not arch:
@@ -518,6 +522,8 @@ def paso_pruebas(base: dict) -> tuple[str, str]:
         return "verde", "0 pruebas (base 0)"
     if not hay_pytest():
         return "entorno", "no hay pytest (python3 loop/loop.py entorno --instalar)"
+    if PRUEBAS_JS in arch and not shutil.which("node"):
+        return "entorno", FALTA_NODE  # se saltarían, y lo que no corrió no aprueba
     r = sh(sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *arch, timeout=600)
     m = re.search(r"(\d+) passed", r.stdout)
     n = int(m.group(1)) if m else 0
@@ -1020,6 +1026,8 @@ def faltas_entorno() -> list[str]:
         f.append("no hay git")
     if not hay_pytest():
         f.append("no hay pytest (python3 loop/loop.py entorno --instalar)")
+    if (RAIZ / PRUEBAS_JS).exists() and not shutil.which("node"):
+        f.append(FALTA_NODE)
     if not shutil.which("latexmk"):
         f.append("no hay latexmk (python3 loop/loop.py entorno --instalar)")
     elif instalando(dir_instalacion()):
