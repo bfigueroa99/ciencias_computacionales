@@ -432,3 +432,13 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Revisión: subagente (listo con reservas; aplicados los cuatro: `bisect_right` da la posición siguiente a la última, qué pasa si no está, cómo parte el ciclo, un `n + 2` sin motivo)
 - Issues: sin pedidos
 - PR: #55
+
+## Loop 41 · CORRECCION · 2026-12-23
+- Qué: `contar_vocales`, el ejemplo de `for` del capítulo de Python, cuenta también la «ü».
+- Por qué: `contar_vocales("pingüino")` daba 3; la lista tenía las tildes y no la diéresis.
+- Verificación: dos casos nuevos vistos fallar sin el arreglo; las demás funciones de los ejemplos probadas una por una con bordes (vacío, repetidos, iteradores, negativos, anidados) sin otra falla; `python3 loop/loop.py puerta` → VERDE con 256 pruebas (base 256) y `pdf: el PDF compila (37 páginas, 0 cajas desbordadas, base 0)` (base anterior, 254).
+- Rinde: producto
+- Skills: verification-before-completion, revision-adversaria; de turno cazar-bugs (recorrer función por función encontró esta)
+- Revisión: subagente (no encontró cómo romperlo; anotado: el commit dice que es el primer `for` sobre un texto del libro y el de `pila.py` sale antes)
+- Issues: sin pedidos
+- PR: #56
