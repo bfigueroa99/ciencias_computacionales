@@ -138,7 +138,8 @@ def test_dos_esperas_juntas_tardan_lo_que_la_mas_lenta(tmp_path):
     codigo = listado("Promise.all").replace("console.log(seguidas > juntas)", "console.log(seguidas, juntas)")
     _, tiempos = correr(tmp_path, codigo).stdout.splitlines()
     seguidas, juntas = map(int, tiempos.split())
-    assert seguidas >= 195 and 95 <= juntas < seguidas
+    assert seguidas >= 175  # 100 + 80
+    assert 95 <= juntas < 170  # la más lenta, 100; una tras otra serían 180
 
 
 @con_node

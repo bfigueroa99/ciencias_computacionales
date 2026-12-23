@@ -144,7 +144,11 @@ como \texttt{fetch}, que pide datos por la red.
 La forma más clara de usarla es \texttt{await}: detiene \emph{esa función} hasta que la promesa
 se cumpla, y entrega el valor. Solo se puede escribir dentro de una función marcada con
 \texttt{async} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
-construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos:
+construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos.
+\texttt{new Promise} (\texttt{new} crea un objeto) recibe una función y la llama enseguida,
+entregándole otra, aquí \texttt{cumplir}: el día que alguien la llame con un valor, la promesa
+queda cumplida con él. Se necesita solo para envolver algo que usa funciones de retorno, como
+\texttt{setTimeout}:
 \begin{lstlisting}[language=JavaScript, caption={\texttt{await} detiene la función, no el programa}]
 const esperar = (ms, valor) =>
   new Promise((cumplir) => setTimeout(() => cumplir(valor), ms));
@@ -158,19 +162,22 @@ saludar();
 console.log("mientras tanto"); // mientras tanto
 \end{lstlisting}
 Escribe \texttt{antes}, \texttt{mientras tanto} y \texttt{después, Ana}. El hilo no se queda
-parado: al llegar al \texttt{await}, la función se suspende, el programa sigue, y el bucle de
-eventos la retoma cuando la promesa se cumple.
+parado: al llegar al \texttt{await}, la función se suspende y ese trabajo termina; lo que queda
+de ella es otro trabajo, que el bucle de eventos corre cuando la promesa se cumple.
 
 \subsection{Lo que devuelve y los errores}
 Una función \texttt{async} siempre devuelve una promesa, aunque adentro diga
-\texttt{return 3}. Olvidar el \texttt{await} es el error más común: se obtiene la promesa y no el
-valor.
+\texttt{return 3}. Olvidar el \texttt{await} es un error común: se obtiene la promesa y no el
+valor. La llamada \texttt{saludar();} no lo lleva porque nadie usa lo que devuelve y nada
+tiene que esperarla.
 
 En JavaScript un error se lanza con \texttt{throw} y se atrapa con \texttt{try} y
 \texttt{catch}, que hacen de \texttt{raise}, \texttt{try} y \texttt{except}
 (sección~\ref{sec:excepciones}). Si se lanza dentro de una función \texttt{async}, la promesa se
 rechaza, y el \texttt{await} de quien llamó lo lanza de nuevo. Así se atrapa como cualquier
-otro:
+otro. Un \texttt{catch} no elige el tipo: atrapa todos, y si no era el que se esperaba hay que
+volver a lanzarlo. Si nadie atrapa el rechazo, Node.js termina el programa y el navegador lo
+anota en la consola.
 \begin{lstlisting}[language=JavaScript, caption={Un error dentro de una función \texttt{async}}]
 async function dividir(a, b) {
   if (b === 0) throw new Error("división por cero");
@@ -200,12 +207,12 @@ const esperar = (ms, valor) =>
 
 async function comparar() {
   let inicio = Date.now();
-  await esperar(100);
-  await esperar(100);
+  await esperar(100, "a");
+  await esperar(80, "b");
   const seguidas = Date.now() - inicio;
 
   inicio = Date.now();
-  const letras = await Promise.all([esperar(100, "a"), esperar(50, "b")]);
+  const letras = await Promise.all([esperar(100, "a"), esperar(80, "b")]);
   const juntas = Date.now() - inicio;
 
   console.log(letras.join("")); // ab
