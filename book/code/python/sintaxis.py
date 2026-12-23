@@ -12,7 +12,7 @@ def contar_vocales(texto):
     """for recorre cualquier secuencia: aquí, los caracteres de un texto."""
     cuenta = 0
     for letra in texto.lower():
-        if letra in "aeiouáéíóú":
+        if letra in "aeiouáéíóúü":
             cuenta += 1
     return cuenta
 
