@@ -545,7 +545,9 @@ def test_los_listados_resaltan_las_palabras_de_python_3(tmp_path):
     del_sitio = {"copyright", "credits", "exit", "license", "quit"}  # las pone el módulo site, para la consola
     opcionales = {"aiter", "anext"}  # de Python 3.10, el libro no las usa
     resaltadas = set(keyword.kwlist) | integradas - del_sitio - opcionales
-    palabras = sorted(resaltadas | {"file", "long", "access", "xrange", "total"})
+    de_python_2 = set("access apply basestring buffer cmp coerce execfile file intern long reduce reload "
+                      "unichr unicode xrange".split())
+    palabras = sorted(resaltadas | de_python_2 | {"total"})
     colores = _colores(tmp_path, "\n".join(palabras))
     assert set().union(*colores.values()) == set(palabras)
     assert colores["codeKeyword"] == resaltadas
@@ -556,13 +558,14 @@ def test_los_listados_distinguen_comentarios_docstrings_y_cadenas(tmp_path):
     codigo = [
         "'''uno \"dos\"'''",
         "Tres = 'cuatro' + \"cinco's\"  # seis 'siete'",
+        r"Once = 'doce\' trece' + f'catorce'",
         '"""ocho "nueve" diez"""',
         "With",
     ]
     assert _colores(tmp_path, "\n".join(codigo)) == {
         "codeComment": {"uno", "dos", "seis", "siete", "ocho", "nueve", "diez"},
-        "codeString": {"cuatro", "cinco", "s"},
-        "secondaryColor": {"Tres", "With"},
+        "codeString": {"cuatro", "cinco", "s", "doce", "trece", "catorce"},
+        "secondaryColor": {"Tres", "Once", "f", "With"},
     }
 
 
