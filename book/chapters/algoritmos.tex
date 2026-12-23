@@ -955,22 +955,26 @@ instala paquetes, o el que decide qué archivos compilar primero.
   \label{fig:malla}
 \end{figure}
 
-La idea es la de quien arma su semestre: tomar lo que no tiene requisitos pendientes. Se cuenta cuántos le
-faltan a cada curso, y los que parten en cero entran a una cola. Al sacar uno se le descuenta un pendiente
-a cada curso que lo pide, y el que llega a cero entra. Sale \emph{un} orden, no \emph{el} orden: Cálculo y
-Programación se pueden tomar en cualquiera de los dos.
+La malla se anota como la da la universidad: para cada curso, sus requisitos. Es la lista de adyacencia
+con las flechas dadas vuelta, así que lo primero es armar la otra, \texttt{abre}, que dice a qué cursos
+sirve cada uno. Lo demás es lo que hace quien arma su semestre: tomar lo que no tiene requisitos pendientes.
+Se cuenta cuántos le faltan a cada curso, y los que parten en cero entran a una cola. Al sacar uno se le descuenta un pendiente
+a cada curso que lo pide, y el que llega a cero entra. Sale \emph{un} orden, no \emph{el} orden: da lo
+mismo tomar primero Cálculo o Programación.
 
 Si dos cursos se piden entre sí, ninguno llega nunca a cero. Pasa lo mismo con cualquier ciclo, y por eso
 sirve para encontrarlos: si la cola se vacía y quedan cursos afuera, hay un ciclo y no existe ningún orden.
-Al revés también: si no hay ciclos, siempre queda alguno sin pendientes. Si no, desde un curso cualquiera se podría
+Al revés también: si no hay ciclos, entre los que quedan siempre hay alguno sin pendientes. Si no, desde cualquiera de ellos se podría
 ir a un pendiente suyo, de ahí a otro, y así sin parar, y como los cursos se acaban, tarde o temprano
 uno se repetiría: eso es un ciclo.
 
-El costo es $O(V + E)$: cada curso entra una vez a la cola y cada flecha se descuenta una vez. Tener el orden
-facilita otras cuentas. \texttt{semestres} calcula el primero en que se puede tomar cada curso, que es uno
+El costo es $O(V + E)$: cada curso entra una vez a la cola, y cada flecha se mira dos veces, al darla vuelta y
+al descontarla. Tener el orden
+facilita otras cuentas. \texttt{semestres} calcula el primer semestre en que se puede tomar cada curso, que es uno
 más que el mayor de sus requisitos, y al recorrerlos en orden esos ya están calculados. Python trae el
 orden en el módulo \texttt{graphlib}: \texttt{TopologicalSorter} recibe un \texttt{dict} como este, su
-método \texttt{static\_order()} da el orden, y si hay un ciclo lanza \texttt{CycleError}.
+método \texttt{static\_order()} da el orden, y si hay un ciclo lanza \texttt{CycleError} al empezar a
+recorrerlo.
 
 \lstinputlisting[language=Python, caption={Orden topológico de una malla y sus semestres}]{code/python/requisitos.py}
 

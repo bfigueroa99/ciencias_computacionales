@@ -12,8 +12,11 @@ MALLA = {
 
 
 def orden_topologico(requisitos):
-    """Todos los cursos, cada uno después de sus requisitos: O(V + E)."""
-    abre = {curso: [] for curso in requisitos}  # al revés: a cuáles sirve
+    """Todos los cursos, cada uno después de sus requisitos: O(V + E).
+
+    Todo requisito tiene que estar también como curso, aunque no pida nada.
+    """
+    abre = {curso: [] for curso in requisitos}  # las flechas al revés: a cuáles sirve
     faltan = {curso: len(previos) for curso, previos in requisitos.items()}
     for curso, previos in requisitos.items():
         for previo in previos:
