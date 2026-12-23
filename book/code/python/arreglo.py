@@ -1,9 +1,9 @@
 class ArregloDinamico:
     """Arreglo dinámico: la idea con que está hecha la list de Python.
 
-    Guarda los elementos en un bloque de tamaño fijo (la capacidad). Cuando se
-    llena, pide uno del doble y copia todo: esa copia cuesta O(n), pero pasa
-    tan pocas veces que agregar cuesta O(1) amortizado.
+    Guarda referencias a los elementos en un bloque de tamaño fijo (la
+    capacidad). Cuando se llena, pide uno del doble y copia todo: esa copia
+    cuesta O(n), pero pasa tan pocas veces que agregar cuesta O(1) amortizado.
     """
 
     def __init__(self):

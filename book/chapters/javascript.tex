@@ -71,8 +71,9 @@ Por eso se recomienda escribirlo siempre. Hay casos al revés, que ese hábito n
 El más común es \texttt{return}: ahí el lenguaje sí corta al final de la línea. Con
 \texttt{return} en una línea y \texttt{42;} en la de abajo, la función devuelve
 \texttt{undefined}, el valor de lo que no tiene valor (el que da también una función sin
-\texttt{return}). Con un objeto como \mbox{\texttt{\{a: 1, b: 2\}}} abajo, el programa ni
-siquiera parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
+\texttt{return}). Con \mbox{\texttt{\{a: 1\}}} abajo pasa lo mismo, sin aviso, porque esas
+llaves se leen como un bloque; con \mbox{\texttt{\{a: 1, b: 2\}}}, que no se puede leer así,
+el programa ni siquiera parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
 
 \subsection{Variables}
 Conviene declararlas antes de usarlas, con una de tres palabras:

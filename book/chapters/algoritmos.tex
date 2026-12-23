@@ -333,8 +333,8 @@ quede lugar, agregar es escribir en la siguiente casilla. Cuando se llena, pide 
 bloque más grande, copia todo y sigue: esa vez cuesta $O(n)$. El truco está en
 agrandar en \emph{proporción} a lo que ya hay y no de a una casilla. El ejemplo duplica
 la capacidad: para agregar $n$ elementos (dos o más) copia $1 + 2 + 4 + \dots + 2^k$, donde
-$2^k$ es la última capacidad que quedó chica ($2^k < n$). Con 4 elementos son $1 + 2$; el
-quinto obliga a copiar otros 4. Esa suma es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
+$2^k$ es la última capacidad que quedó chica ($2^k < n$): $1 + 2$ con 4 elementos, y
+$1 + 2 + 4$ con 5. La suma completa es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
 \emph{amortizado}: alguna vez es caro, pero repartido entre todos es constante. CPython
 agranda su \texttt{list} en algo más de un octavo en vez del doble: la cota cambia
 (unas nueve copias por agregar en vez de dos), pero con cualquier crecimiento
