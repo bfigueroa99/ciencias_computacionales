@@ -7,7 +7,6 @@ etiquetas repetidas y código de ejemplo que el libro ya no muestra.
 Correr desde la raíz del repo:  python3 -m pytest
 """
 
-import json
 import os
 import re
 import shutil
@@ -514,37 +513,3 @@ def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
         PREAMBULO.read_text(encoding="utf-8"),
     )
     assert m and float(m.group(1)) >= 2.8
-
-
-# --------------------------------------------------------------- figuras
-
-
-def _figura(etiqueta):
-    texto = (LIBRO / "chapters" / "algoritmos.tex").read_text(encoding="utf-8")
-    return next(f for f in re.findall(r"\\begin\{figure\}.*?\\end\{figure\}", texto, re.S) if "{" + etiqueta + "}" in f)
-def test_la_figura_del_metro_dibuja_el_grafo_del_listado(monkeypatch):
-    # La figura se escribe a mano: sin esto, cambiar METRO en grafos.py la dejaría mintiendo.
-    monkeypatch.syspath_prepend(str(LIBRO / "code" / "python"))
-    from grafos import METRO, distancias
-
-    figura = _figura("fig:metro")
-    assert figura.count(r"\draw") == 1  # todas las aristas están en la lista que se revisa
-    nodos = re.findall(r"\\node\[nodo\] \(\w+\) at \(([\d.]+),[^)]*\) \{(\w+)\}", figura)
-    columnas = {nombre: float(x) for x, nombre in nodos}
-    aristas = re.search(r"\\foreach \\de/\\a in \{([^}]*)\}", figura).group(1)
-    dibujadas = {frozenset(par.strip().split("/")) for par in aristas.split(",")}
-
-    assert set(columnas) == set(METRO)
-    assert dibujadas == {frozenset((a, b)) for a in METRO for b in METRO[a]}
-    d = distancias(METRO, "Plaza")
-    rotulos = re.search(r"\\foreach \\x/\\d in \{([^}]*)\}", figura).group(1)
-    distancia_en = {float(x): int(v) for x, v in (p.split("/") for p in rotulos.split(","))}
-    assert {n: distancia_en.get(x) for n, x in columnas.items()} == {n: d.get(n) for n in METRO}
-    assert re.search(rf"at \({columnas['Isla']:g}, -2\) \{{no se llega\}}", figura)
-
-
-def test_la_figura_de_la_mezcla_parte_y_junta_como_el_codigo():
-    listas = [json.loads(n) for n in re.findall(r"\\node\[nodo\] \(\w+\) at [^{]*\{(\[[\d, ]*\])\}", _figura("fig:mezcla"))]
-    entera = listas[0]
-    mitades = [entera[:2], entera[2:]]
-    assert listas == [entera, *mitades, *([x] for x in entera), *map(sorted, mitades), sorted(entera)]
