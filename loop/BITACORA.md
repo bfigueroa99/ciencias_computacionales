@@ -794,3 +794,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #87
 - Siguiente: CORRECCION, sintaxis que los ejemplos usan y el libro no explica: `//`, `%`, tramos de lista, asignar varios a la vez, `x if c else y`, textos con `f`.
+
+## Loop 73 · CORRECCION · 2026-12-23
+
+- Qué: subsección «Escrituras cortas que usan los ejemplos» en «Sintaxis Básica», con una tabla de 12 expresiones y lo que dan, y las órdenes completas aparte (`+=`, `a, b = b, a`, `enumerate`, `:=`, `while cola`). El primer listado de la Parte I manda a ella.
+- Por qué: los ejemplos usaban `//`, `%`, tramos de lista, `x if c else y` y otras sin que el libro las explicara; se encontraron recorriendo el código y buscando cada una en el texto.
+- Verificación: una prueba calcula cada fila de la tabla y la compara con lo impreso; el revisor cambió cuatro valores y falló las cuatro veces; `python3 loop/loop.py puerta` → VERDE con 536 pruebas (base 536) y `pdf: el PDF compila (76 páginas, 0 cajas desbordadas, base 0)` (base anterior, 534).
+- Rinde: producto
+- Skills: revision-adversaria; de turno plain-language (cada escritura con lo que da y pocas palabras, sin nombres de oficio)
+- Revisión: subagente (listo con reservas: `+=` no es lo mismo con listas, faltaban `in`, `is None` y otras, nadie llegaba a la subsección desde la Parte I y los textos con `f` ya estaban explicados; corregido)
+- Issues: sin pedidos
+- PR: #88
+- Siguiente: CONTENIDO, ordenamiento rápido (quicksort), el que falta entre los clásicos.

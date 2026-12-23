@@ -593,3 +593,31 @@ def _colores(carpeta, codigo):
         elif "\\pdfcolorstack 0 pop" in renglon:
             pila.pop()
     return colores
+
+
+def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
+    tabla = re.search(r"\\label\{tab:atajos\}.*?\\end\{table\}", (LIBRO / "chapters" / "python.tex").read_text("utf-8"), re.S)[0]
+
+    def codigo(celda):
+        texto = re.fullmatch(r"\\texttt\{(.*)\}", celda.strip())[1]
+        for orden, signo in ((r"\textquotedbl{}", '"'), (r"\textless{}", "<"), (r"\symbol{37}", "%"), (r"\textgreater{}", ">")):
+            texto = texto.replace(orden, signo)
+        return re.sub(r"\\([{}%_])", r"\1", texto)
+
+    filas = [fila.split(" & ") for fila in tabla.splitlines() if r"\texttt" in fila]
+    assert len(filas) == 12
+    for expresion, valor, _ in filas:
+        assert repr(eval(codigo(expresion))) == repr(eval(codigo(valor))), expresion
+
+
+def test_lo_que_el_texto_dice_de_las_escrituras_cortas():
+    texto = " ".join((LIBRO / "chapters" / "python.tex").read_text("utf-8").split())
+    assert rf"\texttt{{-7 // 2}} da \texttt{{{-7 // 2}}}" in texto
+    propia = de_otro = [1]
+    propia += [9]  # la misma lista: el otro nombre lo ve
+    assert de_otro == [1, 9]
+    propia = propia + [9]
+    assert de_otro == [1, 9]
+    a, b = 1, 2
+    a, b = b, a
+    assert (a, b) == (2, 1)
