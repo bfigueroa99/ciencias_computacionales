@@ -722,3 +722,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #81
 - Siguiente: CONTENIDO, la cota inferior de ordenar comparando y el ordenamiento por conteo.
+
+## Loop 67 · CONTENIDO · 2026-12-23
+
+- Qué: dos subsecciones en «Algoritmos de Ordenamiento»: por qué ningún algoritmo que solo compare baja de $n \log n$ en el peor caso, demostrado con tres elementos y después con $n$, y el ordenamiento por conteo. Ejemplo `conteo.py` con 11 pruebas.
+- Por qué: el libro trataba $n \log n$ como el límite y no decía de dónde sale.
+- Verificación: una prueba recorre todos los órdenes de hasta 7 elementos y compara el peor caso de la mezcla con la cota; las cifras con un millón se calculan en otra; `python3 loop/loop.py puerta` → VERDE con 472 pruebas (base 472) y `pdf: el PDF compila (71 páginas, 0 cajas desbordadas, base 0)` (base anterior, 461).
+- Rinde: producto
+- Skills: revision-adversaria; de turno plain-language, de la reserva (la demostración parte con tres elementos antes de la fórmula); code-simplification saltada (no hay código que simplificar)
+- Revisión: subagente (listo con reservas: faltaba «en el peor caso» donde el texto daba las cifras, «mínimo» prometía más que una cota, y una prueba no veía si se comparaban las claves; todo corregido)
+- Issues: sin pedidos
+- PR: #82
+- Siguiente: EJEMPLOS, el orden topológico (el libro dice que el recorrido en profundidad sirve para ordenar tareas y no lo muestra).
