@@ -121,8 +121,8 @@ Al final de `loop/BITACORA.md`, una entrada por iteración, sin reescribir las d
 ```
 
 `cierre` exige todos los campos menos «Siguiente», y en un commit de la rama la línea `Skill-de-turno: <nombre>` (la
-que `rotar` lee para no repetir); si no se pudo usar una, el motivo va en «Skills» como «sin skill de turno: …». Las lecciones van en `loop/LECCIONES.md` con contador; vista dos
-veces, una lección se vuelve prueba o guarda.
+que `rotar` lee para no repetir); si no se pudo usar una, el motivo va en «Skills» como «sin skill de turno: …».
+Las lecciones van en `loop/LECCIONES.md` con contador; vista dos veces, una lección se vuelve prueba o guarda.
 
 ## Issues de GitHub
 

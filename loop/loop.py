@@ -181,8 +181,9 @@ def faltas_entrada(e: dict) -> list[str]:
     return f
 
 
-SKILL_DE_TURNO = re.compile(r"^Skill-de-turno: *[\w-]+", re.M)
-SIN_SKILL_DE_TURNO = re.compile(r"\bsin skill de turno: *\S", re.I)
+# La misma forma que lee `rotar` (skillsf99, loop/rotar.py): si aquí pasara otra, la rotación no la vería.
+SKILL_DE_TURNO = re.compile(r"^Skill-de-turno:[ \t]*`?(?!ninguna\b)[a-z0-9][a-z0-9-]*`?", re.M)
+SIN_SKILL_DE_TURNO = re.compile(r"\bsin skill de turno: *\w", re.I)  # «<motivo>» sin llenar no es un motivo
 
 
 def falta_skill_de_turno(mensajes: str, campo_skills: str) -> str:

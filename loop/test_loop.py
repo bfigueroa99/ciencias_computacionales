@@ -132,14 +132,28 @@ class SkillDeTurno(unittest.TestCase):
         self.assertEqual(self.cierre("x\n\nSkill-de-turno: teach (nada que cambiar)")[0], loop.OK)
 
     def test_una_saltada_o_una_mencion_no_bastan(self):
-        for m in ("x\n\nSkill-de-turno-saltada: teach (no calza)", "x\n\nSkill-de-turno: ", "falta la Skill-de-turno: teach"):
+        for m in ("x\n\nSkill-de-turno-saltada: teach (no calza)", "x\n\nSkill-de-turno: ", "falta la Skill-de-turno: teach",
+                  "x\n\nSkill-de-turno: Teach", "x\n\nSkill-de-turno: -", "x\n\nSkill-de-turno: ninguna"):
             with self.subTest(m):
                 self.assertEqual(self.cierre(m)[0], loop.ROJO)
 
     def test_sin_skillsf99_basta_el_motivo_en_la_bitacora(self):
         self.escribir("ninguna; sin skill de turno: no se pudo clonar skillsf99")
         self.assertEqual(self.cierre("x")[0], loop.OK)
-        self.assertTrue(loop.falta_skill_de_turno("", "sin skill de turno:"))
+        for vacio in ("sin skill de turno:", "ninguna; sin skill de turno: <motivo>"):
+            self.assertTrue(loop.falta_skill_de_turno("", vacio))
+
+    def test_entre_comillas_invertidas_tambien_la_lee_rotar(self):
+        self.assertEqual(self.cierre("x\n\nSkill-de-turno: `teach` (algo)")[0], loop.OK)
+
+    def test_ya_fusionada_no_la_pide(self):
+        g(self.w, "commit", "-q", "--allow-empty", "-m", "Loop 1 sin la línea")
+        g(self.w, "push", "-q", "origin", "HEAD:dev")
+        g(self.w, "fetch", "-q", "origin")
+        (self.w / ".git/loop-sello").write_text(g(self.w, "rev-parse", "HEAD^{tree}") + "\n")
+        salida = io.StringIO()
+        with mock.patch.object(loop, "RAIZ", self.w), mock.patch.dict(os.environ, ENV_GIT), redirect_stdout(salida):
+            self.assertEqual(loop.cmd_cierre(argparse.Namespace(n=1)), loop.OK, salida.getvalue())
 
 
 class Turno(unittest.TestCase):
