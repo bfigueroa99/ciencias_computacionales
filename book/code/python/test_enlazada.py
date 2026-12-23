@@ -3,7 +3,7 @@ import random
 from collections import deque
 
 import pytest
-from enlazada import ListaEnlazada, insertar_despues
+from enlazada import ListaEnlazada, Nodo, insertar_despues
 
 
 def _nodos(lista):
@@ -75,6 +75,13 @@ def test_insertar_despues_en_el_medio_y_al_final():
     insertar_despues(lista.cabeza, 2)
     insertar_despues(_nodos(lista)[-1], 4)
     assert list(lista) == [1, 2, 3, 4]
+
+
+def test_insertar_despues_no_mira_el_resto():
+    nodo = Nodo(1, "resto")  # si recorriera el resto, un texto no tiene .siguiente
+    insertar_despues(nodo, 2)
+    assert nodo.siguiente.dato == 2
+    assert nodo.siguiente.siguiente == "resto"
 
 
 def test_invertir_una_larga_no_usa_recursion():

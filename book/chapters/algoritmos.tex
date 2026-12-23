@@ -305,7 +305,7 @@ Una \textbf{lista enlazada} (\emph{linked list}) también guarda los elementos e
 pero no juntos en memoria. Cada elemento vive en un \textbf{nodo} (\emph{node}), que
 guarda dos cosas: el dato y una referencia al nodo que sigue. El último apunta a
 \texttt{None}. De la lista solo se guarda dónde está el primer nodo, la \textbf{cabeza}
-(\emph{head}):
+(\emph{head}); si la lista está vacía, la cabeza es \texttt{None}:
 \begin{center}
   cabeza $\to$ \fbox{5} $\to$ \fbox{1} $\to$ \fbox{4} $\to$ \texttt{None}
 \end{center}
@@ -315,9 +315,11 @@ dinámico de la sección anterior.
 Lo que se gana es que agregar o sacar no mueve a nadie. Para agregar al principio se crea
 un nodo que apunta a la cabeza de antes, y pasa a ser la nueva cabeza: $O(1)$, contra el
 $O(n)$ de \texttt{insert(0, x)}. Insertar después de un nodo que ya se tiene a mano
-también es $O(1)$: cambian dos referencias. Lo que se pierde es el acceso por índice.
-Para llegar al elemento $i$ hay que partir de la cabeza y dar $i$ pasos, así que leerlo
-cuesta $O(n)$ en el peor caso, igual que buscar un valor. Por eso «insertar en el medio
+también es $O(1)$: es lo que hace \texttt{insertar\_despues}. Lo que se pierde es llegar
+rápido a cualquier otra parte. Para leer el elemento $i$ hay que partir de la cabeza y dar
+$i$ pasos, $O(n)$ en el peor caso. Agregar o sacar al \emph{final} también cuesta $O(n)$,
+porque primero hay que recorrerla entera (en la \texttt{list} era $O(1)$ amortizado), y
+para sacar un nodo del medio se necesita el \emph{anterior}, que es el que cambia. Por eso «insertar en el medio
 es $O(1)$» es cierto solo si ya se está ahí; llegar es lo caro.
 
 El ejercicio clásico es \textbf{invertirla} sin crear nodos: se recorre una vez y se da
@@ -328,9 +330,9 @@ extra.
 
 En Python casi nunca conviene escribir una propia: \texttt{collections.deque} ya agrega y
 saca en los dos extremos en $O(1)$. Sirve conocerla porque la idea, nodos que se apuntan,
-es la misma con que se arman los árboles y los grafos.
+es la misma con que se arman los árboles.
 
-\lstinputlisting[language=Python, caption={Lista enlazada simple: agregar, sacar, recorrer e invertir}]{code/python/enlazada.py}
+\lstinputlisting[language=Python, caption={Lista enlazada simple: agregar, sacar, recorrer, invertir e insertar}]{code/python/enlazada.py}
 
 \subsection{Pilas}
 Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
