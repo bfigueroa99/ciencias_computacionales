@@ -234,8 +234,8 @@ no debe cambiar (sección~\ref{sec:hash}).
 Otro especial, \texttt{\_\_iter\_\_}, permite recorrer el objeto con \texttt{for}. Lo usan la
 lista enlazada (sección~\ref{sec:enlazadas}) y el árbol de búsqueda
 (sección~\ref{sec:arboles}), escrito con \texttt{yield}: esa palabra
-entrega un valor, deja la función en pausa y, cuando el \texttt{for} pide el siguiente, sigue
-desde ahí. El recorrido termina cuando termina la función.
+entrega un valor y deja la función en pausa hasta que el \texttt{for} pide el siguiente
+(sección~\ref{sec:generadores}).
 
 \subsection{Herencia}
 Una clase puede partir de otra: \texttt{class CuentaConCredito(Cuenta)} \textbf{hereda}
@@ -308,3 +308,66 @@ recibe el error, si hubo. Si \texttt{\_\_exit\_\_} devuelve algo verdadero, el e
 resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
 
 \lstinputlisting[language=Python, caption={Lanzar, atrapar y limpiar: \texttt{try}, \texttt{raise} y \texttt{with}}]{code/python/excepciones.py}
+
+\section{Generadores}
+\label{sec:generadores}
+Para sacar el promedio de las notas de un archivo no hace falta tenerlas todas a la vez: basta la
+suma, la cantidad y la nota que se está leyendo. Pero una función que las devuelve en una lista tiene
+que terminar de leer antes de entregar la primera, y con un archivo de diez millones de líneas la
+lista ocupa cientos de megas. Un \textbf{generador} (\emph{generator}) entrega los valores de a uno,
+a medida que se los piden.
+
+\subsection{\texttt{yield}: entregar y quedar en pausa}
+Una función que tiene un \texttt{yield} en su cuerpo es un generador, y llamarla no corre nada:
+devuelve un objeto que está al principio, en pausa. Cada \texttt{next} lo hace avanzar hasta el
+\texttt{yield} que sigue, que entrega su valor y lo deja en pausa otra vez, con todas sus variables
+como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}.
+
+El \texttt{for} hace justamente eso con cualquier cosa que se pueda recorrer. Primero llama a
+\texttt{iter}, que devuelve un \textbf{iterador} (\emph{iterator}): el que recuerda por dónde va.
+Después le pide con \texttt{next} hasta que llega ese error, y ahí termina el ciclo. Cada
+\texttt{iter} de una lista da un iterador nuevo que parte del principio; el de un generador es él
+mismo. Por eso una lista se puede recorrer muchas veces y un generador, una.
+
+Como cada valor se calcula cuando se pide, la secuencia puede no tener fin. \texttt{contar} es un
+\texttt{while True} y no cuelga el programa: quien lo recorre decide cuándo parar, con un
+\texttt{break} o con \texttt{islice}, que toma los primeros que se le pidan. Convertirlo en lista,
+en cambio, sigue hasta que se acaba la memoria.
+
+\subsection{Encadenar pasos}
+Los generadores se conectan uno con otro. Un archivo abierto ya entrega sus líneas de a una, así que
+\mbox{\texttt{promedio(notas(archivo))}} lee una línea, la convierte, la suma y recién entonces lee
+la siguiente. En memoria hay una nota a la vez: $O(1)$, aunque el archivo tenga $n$ líneas. El tiempo
+sigue siendo $O(n)$.
+
+Para un paso corto no hace falta una función. Una \textbf{expresión generadora}
+(\emph{generator expression}) es una comprensión entre paréntesis:
+\mbox{\texttt{(x * x for x in valores)}}. Cuando es el único argumento de una llamada no se repiten los
+paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con \texttt{any} y
+\texttt{all} además se ahorra trabajo, porque dejan de pedir apenas saben la respuesta.
+
+Y para entregar todo lo que entrega otro generador está \texttt{yield from}. En \texttt{hojas}, que es
+recursiva, un \texttt{yield hojas(rama)} entregaría el generador mismo, sin recorrer, en vez de sus
+hojas. Hace lo mismo que \texttt{aplanar\_recursivo} (sección~\ref{sec:pilas}), con el mismo límite de
+profundidad, pero sin esperar a tener la lista completa.
+
+\texttt{lotes} junta los valores de a varios, por ejemplo para guardar 500 registros por vez y no uno
+por uno. Le pide a un solo iterador, y así cada \texttt{islice} sigue donde quedó el anterior; si
+pidiera a la lista, todos los lotes serían el primero.
+
+\subsection{Lo que hay que recordar}
+\begin{itemize}
+  \item \textbf{Se recorre una sola vez}. Al terminar queda gastado, y un segundo \texttt{for} no da
+        ninguna vuelta ni avisa. Si los datos se necesitan dos veces, van en una lista.
+  \item \textbf{No tiene largo ni posiciones}: \texttt{len(g)} y \texttt{g[0]} fallan, porque lo que
+        viene todavía no existe. Preguntar \mbox{\texttt{x in g}} funciona, pero gasta lo que
+        recorre.
+  \item \textbf{Los errores llegan tarde}. \texttt{lotes(valores, 0)} no reclama al llamarla, sino al
+        pedirle el primer lote, que puede ser en otra parte del programa. Lo mismo con un archivo:
+        si \texttt{notas(archivo)} se recorre después de salir del \texttt{with}, ya está cerrado y
+        falla.
+\end{itemize}
+Una lista conviene si los datos son pocos o se van a usar más de una vez; un generador, si son
+muchos y basta con verlos pasar.
+
+\lstinputlisting[language=Python, caption={Generadores: secuencias sin fin, pasos encadenados y \texttt{yield from}}]{code/python/generadores.py}

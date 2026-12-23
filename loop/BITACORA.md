@@ -674,3 +674,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #77
 - Siguiente: CONTENIDO, generadores en Python (`yield` se usa en dos listados y se explica en una frase).
+
+## Loop 63 · CONTENIDO · 2026-12-23
+
+- Qué: sección «Generadores» en el capítulo de Python: `yield`, `next`, `iter`, pasos encadenados sin armar listas, expresiones generadoras, `yield from` y qué cuidar. Ejemplo `generadores.py` con 14 pruebas.
+- Por qué: dos listados del libro usan `yield` y se explicaba en una frase.
+- Verificación: una prueba mide la memoria con listas y con generadores; el revisor midió 383 MB para la lista de diez millones que el texto llama «cientos de megas» y rompió el código de 8 formas, todas notadas; `python3 loop/loop.py puerta` → VERDE con 437 pruebas (base 437) y `pdf: el PDF compila (67 páginas, 0 cajas desbordadas, base 0)` (base anterior, 423).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-patterns, de la reserva (generadores encadenados en vez de listas intermedias); living-docs-governance saltada (no se toca documentación del repo)
+- Revisión: subagente (listo con reservas: `iter` se usaba sin explicar y faltaban el caso del `with` cerrado, para qué sirve `lotes` y la referencia a aplanar; todo corregido)
+- Issues: sin pedidos
+- PR: #78
+- Siguiente: módulos y paquetes en Python; cota inferior de ordenar comparando.
