@@ -12,7 +12,8 @@ los instala. La puerta del loop compila el libro en cada cambio.
 
 El preámbulo (`structure/preamble.tex`) usa estos paquetes de LaTeX, todos de TeX Live: `babel` (español),
 `inputenc`, `fontenc`, `mathpazo` (Palatino), `beramono` (la fuente del código), `geometry`, `fancyhdr`, `fncychap`,
-`parskip`, `xcolor`, `graphicx`, `tikz`, `listings`, `caption` y `hyperref`. Desde esta carpeta (`book/`):
+`parskip`, `xcolor`, `graphicx`, `tikz`, `listings`, `accsupp`, `caption`, `needspace`, `etoolbox` y `hyperref`.
+Desde esta carpeta (`book/`):
 
 ```sh
 latexmk -pdf -halt-on-error main.tex   # compila las veces necesarias (índice, tablas, referencias)

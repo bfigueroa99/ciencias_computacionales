@@ -103,10 +103,13 @@
 \lstset{style=beautifulStyle}
 
 % Un listado no empieza al pie de la página con su título solo o con una línea de código: si no
-% quedan nueve renglones (el título y unas seis líneas), pasa entero a la página siguiente.
+% quedan siete renglones, empieza en la página siguiente. Justo después de un título de sección
+% (\if@nobreak) no se pide: ahí el corte dejaría solo al título de la sección.
 \usepackage{needspace}
 \usepackage{etoolbox}
-\newcommand{\lugarparalistado}{\Needspace{9\baselineskip}}
+\makeatletter
+\newcommand{\lugarparalistado}{\if@nobreak\else\Needspace{7\baselineskip}\fi}
+\makeatother
 \pretocmd{\lstinputlisting}{\lugarparalistado}{}{\PackageError{libro}{lstinputlisting sin \string\lugarparalistado}{}}
 \BeforeBeginEnvironment{lstlisting}{\lugarparalistado}
 

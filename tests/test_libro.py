@@ -318,7 +318,7 @@ def test_un_listado_no_deja_su_titulo_solo_al_pie_de_la_pagina():
     # Un listado se parte entre páginas donde caiga: sin pedir lugar antes, el título quedaba en una
     # página y todo su código en la otra. Vale para los de archivo y para los escritos en el capítulo.
     texto = "\n".join(l for _, l in lineas_de_codigo_tex(LIBRO / "structure" / "preamble.tex"))
-    pide = re.search(r"\\newcommand\{\\lugarparalistado\}\{\\Needspace\{(\d+)\\baselineskip\}\}", texto)
+    pide = re.search(r"\\newcommand\{\\lugarparalistado\}\{\\if@nobreak\\else\\Needspace\{(\d+)\\baselineskip\}\\fi\}", texto)
     assert pide and int(pide.group(1)) >= 6
     assert re.search(r"\\pretocmd\{\\lstinputlisting\}\{\\lugarparalistado\}", texto)
     assert re.search(r"\\BeforeBeginEnvironment\{lstlisting\}\{\\lugarparalistado\}", texto)
