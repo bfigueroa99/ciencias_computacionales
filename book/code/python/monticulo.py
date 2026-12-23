@@ -58,7 +58,7 @@ def ordenar_monticulo(datos):
 
 
 def los_k_mayores(datos, k):
-    """Los k mayores, de menor a mayor, guardando solo k a la vez: O(n log k)."""
+    """Los k mayores, de menor a mayor, sin guardar más de k + 1: O(n log k)."""
     guardados = Monticulo()
     for dato in datos:
         guardados.poner(dato)

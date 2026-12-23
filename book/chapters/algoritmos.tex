@@ -735,8 +735,8 @@ la figura queda bajo el 3; se cambia con él, y bajo el 1 se detiene:
 
 \textbf{Sacar} entrega la raíz. En su lugar va el último de la lista, para no dejar un hueco, y se lo
 \emph{hunde}: mientras sea mayor que alguno de sus hijos, se cambia con el menor de ellos. (Con el otro
-no serviría: quedaría de padre de uno menor.) Al sacar el 1, sube el 7, se cambia con el 3 y queda
-\mbox{\texttt{[3, 5, 7, 9, 8]}}.
+no serviría: quedaría de padre de uno menor.) De nuevo desde la figura, al sacar el 1 pasa el 7 a la
+raíz, se cambia con el 3 y queda \mbox{\texttt{[3, 5, 7, 9, 8]}}.
 
 Las dos recorren a lo más un camino entre la raíz y una hoja: $O(\log n)$.
 
@@ -745,7 +745,10 @@ una lista, basta hundir los que tienen hijos, del último al primero, y eso es $
 razón es que casi todos están cerca del fondo: la mitad son hojas y no se mueven, un cuarto
 baja a lo más un nivel, un octavo a lo más dos. En total, los cambios de lugar son a lo más
 \[ \frac{n}{4} \cdot 1 + \frac{n}{8} \cdot 2 + \frac{n}{16} \cdot 3 + \dots \]
-y por muchos términos que se sumen, eso no pasa de $n$.
+y eso no pasa de $n$, por muchos términos que se sumen. Se ve contando un nivel a la vez: $\frac{n}{4} +
+\frac{n}{8} + \dots$ no pasa de $\frac{n}{2}$; los que bajan un segundo nivel, $\frac{n}{8} +
+\frac{n}{16} + \dots$, de $\frac{n}{4}$; un tercero, de $\frac{n}{8}$, y todo junto,
+$\frac{n}{2} + \frac{n}{4} + \frac{n}{8} + \dots$, de $n$.
 
 \subsection{Para qué sirve}
 \textbf{Ordenar} (\emph{heapsort}): se arma el montículo y se saca el menor $n$ veces. Son $O(n \log n)$
@@ -755,12 +758,12 @@ ejemplo no lo intenta, y arma una lista nueva.
 
 \textbf{Los $k$ mayores} de muchos datos, como las diez ventas más altas del año, no necesitan
 ordenarlo todo. Basta guardar $k$ en un montículo: cada dato nuevo entra, y si sobran, sale el menor.
-Cuesta $O(n \log k)$ y guarda solo $k$ a la vez, así que sirve aunque los datos no quepan en
+Cuesta $O(n \log k)$ y nunca guarda más de $k + 1$, así que sirve aunque los datos no quepan en
 memoria.
 
 En Python no hay que escribirlo: el módulo \texttt{heapq} hace lo mismo sobre una lista
 común, con \texttt{heapify}, \texttt{heappush} y \texttt{heappop}, y trae \texttt{nlargest} para los
-$k$ mayores.
+$k$ mayores (los da de mayor a menor).
 
 \lstinputlisting[language=Python, caption={Montículo, ordenar con él y los $k$ mayores}]{code/python/monticulo.py}
 

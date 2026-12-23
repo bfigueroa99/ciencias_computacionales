@@ -98,3 +98,22 @@ def test_armarlo_es_lineal_y_sacar_logaritmico():
     m = Monticulo(datos)
     assert _comparaciones(m.sacar) <= 2 * 12
     assert _comparaciones(lambda: m.poner(_QueCuenta(0))) <= 12
+
+
+def test_ordenar_es_n_log_n_y_los_k_mayores_n_log_k(monkeypatch):
+    n, k = 1023, 7  # alturas 9 y, con k + 1 guardados, 3
+    datos = [_QueCuenta(x) for x in range(n)]  # cada uno desplaza al menor: el peor caso para los k mayores
+    assert _comparaciones(lambda: ordenar_monticulo(datos)) <= 2 * n + 2 * 9 * n
+    assert _comparaciones(lambda: los_k_mayores(datos, k)) <= (3 + 2 * 3) * n + 2 * 3 * k
+    largos = []
+    poner = Monticulo.poner
+    monkeypatch.setattr(Monticulo, "poner", lambda m, x: (poner(m, x), largos.append(len(m))))
+    los_k_mayores(range(100), k)
+    assert max(largos) == k + 1
+
+
+def test_un_igual_no_se_cambia_de_lugar(monkeypatch):
+    m = Monticulo([2, 2])
+    monkeypatch.setattr(Monticulo, "_cambiar", lambda *a: pytest.fail("cambió dos iguales"))
+    m.poner(2)
+    m.sacar()
