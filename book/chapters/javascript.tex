@@ -57,9 +57,18 @@ La sintaxis viene de la familia de C: los bloques van entre llaves \texttt{\{ \}
 la sangría es solo para leer mejor; los comentarios son \texttt{//} hasta el final
 de la línea o \texttt{/* \ldots{} */}. Las instrucciones simples (\emph{statements}) terminan
 en punto y coma. Si falta, el lenguaje lo inserta en muchos casos al final de la
-línea (\emph{automatic semicolon insertion}, ASI), pero no siempre: si la línea
-siguiente empieza con \texttt{(} o \texttt{[}, las lee como una sola. Por eso se
-recomienda escribirlo siempre.
+línea (\emph{automatic semicolon insertion}, ASI), pero no siempre. Si la línea
+siguiente puede ser la continuación de esta, las lee como una sola. Pasa, por ejemplo, cuando
+empieza con \texttt{(}, \texttt{[}, una comilla invertida, o un \texttt{+}, \texttt{-} o
+\texttt{/} suelto:
+\begin{lstlisting}[language=JavaScript, caption=Sin punto y coma: las dos líneas se leen como una]
+const a = 1
+(2)          // se lee 1(2): TypeError, 1 no es una función
+\end{lstlisting}
+Por eso se recomienda escribirlo siempre. Hay un caso al revés, que ese hábito no
+arregla: después de \texttt{return} el lenguaje sí corta al final de la línea. Si el valor
+queda en la línea de abajo, la función no lo devuelve: da \texttt{undefined}. El valor
+tiene que empezar en la misma línea que el \texttt{return}.
 
 \subsection{Variables}
 Conviene declararlas antes de usarlas, con una de tres palabras:
