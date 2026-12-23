@@ -38,7 +38,8 @@ Corre cuatro grupos de pruebas:
   etiquetas y que todo ejemplo de `code/` aparezca en el libro.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
   saltan. Cada `console.log` termina en un comentario con lo que escribe (`// 3`), y la prueba lo comprueba; un listado
-  que no pueda llevarlo, o que necesite una página, se anota en ese archivo.
+  que no pueda llevarlo se anota ahí en SALIDA, y uno que necesite una página, en APARTE con su prueba. Si una línea
+  escribe varias veces, dentro de un ciclo, el comentario las separa con «, ».
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
 
 ## Agregar un ejemplo de código

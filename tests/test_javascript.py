@@ -3,11 +3,13 @@
 Van escritos en el capítulo (`lstlisting`), así que se sacan de ahí: lo que se
 corre es lo que se lee. Todos se ejecutan, y lo que escriben tiene que ser lo
 que anuncian sus comentarios (`console.log(x); // 3`) o lo que se anota aquí en
-SIN_COMENTARIO. Un listado que necesita otra cosa va en APARTE, con su prueba.
+SALIDA. Un listado que necesita otra cosa va en APARTE, con su prueba.
 
 Sin `node` estas pruebas se saltan; la puerta del loop, en cambio, lo exige.
 """
 
+import inspect
+import json
 import re
 import shutil
 import subprocess
@@ -23,12 +25,17 @@ DE_ARCHIVO = re.compile(r"^\\lstinputlisting\[language=Python, [^\n]*\]\{code/py
 LISTADOS = [(titulo, codigo) for texto in TEX.values() for lenguaje, titulo, codigo in LISTADO.findall(texto)
             if lenguaje == "JavaScript"]
 
-SIN_COMENTARIO = {
+# Los que no anuncian su salida línea por línea y en orden: aquí va entera.
+SALIDA = {
     'setTimeout(() => console.log("tres"), 0)': ["uno", "dos", "tres"],
     "¡Hola, Mundo!": ["¡Hola, Mundo!"],
 }
-# El que falla a propósito, el que solo define y el que necesita una página.
-APARTE = ("const a = 1\n", "function triple", "document.querySelector")
+# Los que no se pueden correr solos, y la prueba de cada uno.
+APARTE = {
+    "const a = 1\n": "test_sin_punto_y_coma_las_dos_lineas_son_una",  # falla a propósito
+    "function triple": "test_las_dos_formas_de_escribir_una_funcion",  # solo define
+    "document.querySelector": "test_el_contador_cuenta_los_clics",  # necesita una página
+}
 
 con_node = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
 
@@ -49,12 +56,28 @@ def listado(palabra):
 ANUNCIO = re.compile(r"console\.log\(.*\);?\s*//\s*(.+)")
 
 
-def anunciado(codigo):
-    """Lo que el listado dice que escribe, una pieza por línea de salida."""
-    for palabra, salida in SIN_COMENTARIO.items():
+def falta_en_la_salida(codigo, lineas):
+    """Por qué la salida no es la que el listado anuncia, o "" si calza."""
+    comentarios = [c.strip() for c in ANUNCIO.findall(codigo)]
+    for palabra, salida in SALIDA.items():
         if palabra in codigo:
-            return salida
-    return [pieza for c in ANUNCIO.findall(codigo) for pieza in c.strip().split(", ")]
+            if lineas != salida:
+                return f"escribe {lineas} y SALIDA dice {salida}"
+            if comentarios and sorted(comentarios) != sorted(lineas):
+                return f"escribe {lineas} y los comentarios dicen {comentarios}"
+            return ""
+    if not lineas:
+        return "no escribe nada: agrégale un console.log con su comentario, o una prueba propia y anótala en APARTE"
+    if codigo.count("console.log(") != len(comentarios):
+        return "hay un console.log sin su comentario en la misma línea (// 3); si no puede llevarlo, anótalo en SALIDA"
+    i = 0
+    for c in comentarios:
+        # Dentro de un ciclo, una sola línea escribe varias: se anuncian separadas por «, ».
+        esperado = [c] if lineas[i:i + 1] == [c] else c.split(", ")
+        if lineas[i:i + len(esperado)] != esperado:
+            return f"el comentario dice «{c}» y escribe {lineas[i:i + len(esperado)]}"
+        i += len(esperado)
+    return f"escribe de más: {lineas[i:]}" if lineas[i:] else ""
 
 
 def test_no_hay_un_listado_que_esta_prueba_no_vea():
@@ -66,16 +89,33 @@ def test_no_hay_un_listado_que_esta_prueba_no_vea():
         listados = LISTADO.findall(texto)
         assert len(listados) == texto.count(r"\begin{lstlisting}"), f"{ruta.name}: va [language=…, caption=…], en una línea"
         assert len(DE_ARCHIVO.findall(texto)) == texto.count(r"\lstinputlisting"), f"{ruta.name}: un archivo que nadie prueba"
-        assert not re.search(r"\\lstset|\\begin\{(verbatim|minted)", texto), ruta.name
+        assert not re.search(r"\\lstset|\\begin\{(verbatim|minted|alltt)", texto, re.I), ruta.name
         for lenguaje, titulo, codigo in listados:
             assert lenguaje in ("Python", "JavaScript"), titulo
             if lenguaje == "Python":
-                compile(codigo, titulo, "exec")
+                exec(compile(codigo, titulo, "exec"), {"__name__": "__main__"})  # JavaScript rotulado Python falla aquí
 
 
-def test_los_que_se_tratan_aparte_existen():
-    for palabra in (*SIN_COMENTARIO, *APARTE):
+def test_los_que_se_tratan_aparte_existen_y_tienen_su_prueba():
+    for palabra in (*SALIDA, *APARTE):
         listado(palabra)
+    for palabra, prueba in APARTE.items():
+        pedidos = re.findall(r"listado\((\".*?\")\)", inspect.getsource(globals()[prueba]))
+        assert any(listado(json.loads(p)) == listado(palabra) for p in pedidos), f"{prueba} no corre «{palabra}»"
+
+
+@pytest.mark.parametrize("codigo, lineas, motivo", [
+    ("console.log([2, 4]); // [ 2, 4 ]", ["[ 2, 4 ]"], ""),
+    ("console.log(x); // hola, Ana\nconsole.log(y) // 3", ["hola, Ana", "3"], ""),
+    ("for (const x of a) console.log(x); // 1, 2", ["1", "2"], ""),
+    ("console.log(1 + 1); // 3", ["2"], "dice «3»"),
+    ("console.log(1);\nconsole.log(2); // 2", ["1", "2"], "sin su comentario"),
+    ("const f = 1;", [], "no escribe nada"),
+    ("for (const x of a) console.log(x); // 1", ["1", "2"], "de más"),
+])
+def test_como_se_compara_la_salida(codigo, lineas, motivo):
+    falta = falta_en_la_salida(codigo, lineas)
+    assert motivo in falta and bool(motivo) == bool(falta)
 
 
 @con_node
@@ -83,9 +123,8 @@ def test_los_que_se_tratan_aparte_existen():
 def test_corre_y_escribe_lo_que_anuncia(titulo, codigo, tmp_path):
     r = correr(tmp_path, codigo)
     assert r.returncode == 0, r.stderr
-    assert r.stdout.splitlines() == anunciado(codigo) != [], "un listado que no escribe nada va en APARTE"
-    if not any(p in codigo for p in SIN_COMENTARIO):
-        assert codigo.count("console.log(") == len(ANUNCIO.findall(codigo)), "un console.log sin comentario"
+    falta = falta_en_la_salida(codigo, r.stdout.splitlines())
+    assert not falta, falta
 
 
 @con_node
