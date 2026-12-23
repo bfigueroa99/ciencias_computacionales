@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Dice en qué páginas del PDF cae lo que cambió respecto de dev, y las deja como imágenes para mirarlas.
 
-    python3 loop/paginas.py                    # en <temporales>/paginas-libro
+    python3 loop/paginas.py                    # en una carpeta temporal, la misma cada vez
     python3 loop/paginas.py /tmp/otra-carpeta
 
 La puerta comprueba que el libro compile y que nada se salga del margen, pero no ve un signo que se pierde, un listado
-cortado en mal lugar o una figura que se pisa: eso se mira. Cuenta también lo que está sin commitear. No toca el repo;
-la carpeta se reutiliza, y por eso la segunda vez compila más rápido.
+cortado en mal lugar o una figura que se pisa: eso se mira. Cuenta también lo que está sin commitear. No toca el repo.
 """
+import argparse
 import gzip
+import hashlib
 import re
 import shutil
 import subprocess
@@ -62,7 +63,16 @@ def paginas_de(lineas, anotadas):
 
 
 def main(args, raiz=RAIZ):
-    destino = Path(args[0]) if args else Path(tempfile.gettempdir()) / "paginas-libro"
+    opciones = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    propia = "paginas-libro-" + hashlib.sha256(str(raiz.resolve()).encode()).hexdigest()[:8]  # cada clon, la suya
+    opciones.add_argument("carpeta", nargs="?", type=Path, default=Path(tempfile.gettempdir()) / propia)
+    destino = opciones.parse_args(args).carpeta.resolve()
+    if destino.is_relative_to(raiz.resolve()):
+        print("esa carpeta está dentro del repo: elige otra")
+        return 1
+    if not shutil.which("latexmk"):
+        print("no hay latexmk: python3 loop/loop.py entorno --instalar")
+        return 1
     libro = raiz / "book"
     base = sh("git", "merge-base", "HEAD", "origin/dev", cwd=raiz)
     if base.returncode:
@@ -73,7 +83,7 @@ def main(args, raiz=RAIZ):
     cambios = lineas_cambiadas(diff.stdout)
     for ruta in sh("git", "ls-files", "-o", "-z", "--exclude-standard", "--", "book", cwd=raiz).stdout.split("\0"):
         if ruta:
-            cambios[ruta] = {1}
+            cambios[ruta] = set(range(1, (raiz / ruta).read_bytes().count(b"\n") + 2))
     if not cambios:
         print("nada cambió en book/")
         return 0
@@ -81,7 +91,8 @@ def main(args, raiz=RAIZ):
     destino.mkdir(parents=True, exist_ok=True)
     for vieja in destino.glob("pagina-*.png"):
         vieja.unlink()
-    r = sh("latexmk", "-pdf", "-synctex=1", "-interaction=nonstopmode", "-halt-on-error", f"-outdir={destino.resolve()}",
+    # -g: compila aunque crea que está al día, porque lo que había puede ser de otro clon, con otras rutas.
+    r = sh("latexmk", "-g", "-pdf", "-synctex=1", "-interaction=nonstopmode", "-halt-on-error", f"-outdir={destino}",
            "main.tex", cwd=libro)
     if r.returncode:
         print("el libro no compila: python3 loop/loop.py puerta dice por qué")
@@ -97,13 +108,18 @@ def main(args, raiz=RAIZ):
             print(f"{ruta}: {', '.join(map(str, sorted(paginas)))}")
         elif ruta.startswith("book/structure/"):
             print(f"{ruta}: puede cambiar cualquier página")
+        else:
+            print(f"{ruta}: no sale en el PDF")
     print(f"PDF: {destino / 'main.pdf'}")
     if not shutil.which("pdftoppm"):
         print("sin pdftoppm no hay imágenes (viene en poppler-utils): abre el PDF en esas páginas")
         return 0
     for p in sorted(todas):
-        sh("pdftoppm", "-r", str(PUNTOS), "-f", str(p), "-l", str(p), "-singlefile", "-png", destino / "main.pdf",
-           destino / f"pagina-{p:03}", cwd=raiz)
+        r = sh("pdftoppm", "-r", str(PUNTOS), "-f", str(p), "-l", str(p), "-singlefile", "-png", destino / "main.pdf",
+               destino / f"pagina-{p:03}", cwd=raiz)
+        if r.returncode:
+            print(f"pdftoppm falló en la página {p}: {r.stderr.strip()}")
+            return 1
     print(f"{len(list(destino.glob('pagina-*.png')))} imágenes: {destino / 'pagina-*.png'}")
     return 0
 
