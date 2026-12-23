@@ -2,7 +2,7 @@
 import random
 
 import pytest
-from grafos import METRO, camino_mas_corto, distancias, en_profundidad
+from grafos import METRO, camino_con_menos_aristas, distancias, en_profundidad
 
 
 def _al_azar(rng, n, p):
@@ -32,8 +32,8 @@ def test_el_metro_del_libro():
     assert distancias(METRO, "Plaza") == {
         "Plaza": 0, "Museo": 1, "Puerto": 1, "Parque": 2, "Faro": 2, "Estadio": 3,
     }
-    assert camino_mas_corto(METRO, "Plaza", "Estadio") == ["Plaza", "Museo", "Parque", "Estadio"]
-    assert camino_mas_corto(METRO, "Plaza", "Isla") is None
+    assert camino_con_menos_aristas(METRO, "Plaza", "Estadio") == ["Plaza", "Museo", "Parque", "Estadio"]
+    assert camino_con_menos_aristas(METRO, "Plaza", "Isla") is None
     assert en_profundidad(METRO, "Plaza") == ["Plaza", "Museo", "Parque", "Puerto", "Faro", "Estadio"]
 
 
@@ -44,14 +44,14 @@ def test_el_metro_va_y_vuelve():
 def test_un_nodo_solo_y_un_lazo():
     for grafo in ({1: []}, {1: [1]}):
         assert distancias(grafo, 1) == {1: 0}
-        assert camino_mas_corto(grafo, 1, 1) == [1]
+        assert camino_con_menos_aristas(grafo, 1, 1) == [1]
         assert en_profundidad(grafo, 1) == [1]
 
 
 def test_un_grafo_dirigido_no_vuelve():
     grafo = {"a": ["b"], "b": []}
-    assert camino_mas_corto(grafo, "a", "b") == ["a", "b"]
-    assert camino_mas_corto(grafo, "b", "a") is None
+    assert camino_con_menos_aristas(grafo, "a", "b") == ["a", "b"]
+    assert camino_con_menos_aristas(grafo, "b", "a") is None
 
 
 @pytest.mark.parametrize("p", [0.05, 0.15, 0.5])
@@ -63,7 +63,7 @@ def test_al_azar(p):
         assert d == _distancias_lentas(grafo, 0)
         assert en_profundidad(grafo, 0) == _dfs_recursivo(grafo, 0, [])
         for destino in grafo:
-            camino = camino_mas_corto(grafo, 0, destino)
+            camino = camino_con_menos_aristas(grafo, 0, destino)
             if destino not in d:
                 assert camino is None
                 continue

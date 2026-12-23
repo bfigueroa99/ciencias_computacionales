@@ -57,7 +57,9 @@ un ejemplo, una prueba la lee del `.tex` y la compara con el código, como `test
    (la ruta es relativa a `book/`). Así el libro muestra exactamente el código que pasa las pruebas.
 3. Corre `python3 -m pytest`.
 
-Deja dos líneas en blanco entre funciones y clases, y una entre métodos: ahí se parte el listado si no cabe en la página.
+Deja dos líneas en blanco entre funciones y clases, y una entre métodos: si el listado no cabe en la página, se
+prefiere partirlo ahí.
+
 Para fragmentos muy cortos (un `print`), basta un entorno `lstlisting`; también se ejecuta, así que tiene que correr
 solo. Las tildes, la
 ñ y los signos ¡ ¿ dentro del código funcionan gracias al mapa `literate` de `structure/preamble.tex`.
