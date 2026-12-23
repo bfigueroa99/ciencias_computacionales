@@ -418,8 +418,8 @@ puede estar vacío y corre al importarla. Por ejemplo, junto a \texttt{main.py},
 
 Desde \texttt{main.py} se escribe \mbox{\texttt{from tienda import boleta}}. Dentro del paquete, un módulo llama
 a su vecino con un punto, que quiere decir «en este mismo paquete»:
-\mbox{\texttt{from .precios import IVA}}. Sin él, al correr \texttt{main.py} Python lo buscaría junto a
-\texttt{main.py}, y ahí no está. El punto solo funciona si Python sabe que el archivo es parte de un
+\mbox{\texttt{from .precios import IVA}}. Sin el punto, Python lo buscaría junto a
+\texttt{main.py}, el que se ejecutó, y ahí no está. Pero solo funciona si Python sabe que el archivo es parte de un
 paquete. Por eso falla al correrlo suelto, con \texttt{python3 tienda/boleta.py}. Con
 \texttt{python3 -m tienda.boleta} sí funciona: \texttt{-m} ejecuta un módulo por su nombre completo, y lo busca
 desde la carpeta en que uno está, que aquí es la de \texttt{main.py}.
