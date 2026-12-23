@@ -573,3 +573,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #68
 - Siguiente: árboles y montículos no están en el libro
+
+## Loop 54 · FORMATO · 2026-12-23
+- Qué: los listados que cambian de página se parten en las líneas en blanco del código (mejor tras dos que tras una, y no dentro de un docstring), las primeras ocho líneas van con su título, y las páginas pueden quedar cortas (`\raggedbottom` con estiramiento en `\topskip`).
+- Por qué: de los 14 listados partidos, 11 quedaban a mitad de una función. Ahora son 9 y todos caen antes de un `def` o del `if __name__`.
+- Verificación: se miraron todas las páginas del PDF antes y después; mismo texto; una función de 150 líneas se parte sin salirse; `python3 loop/loop.py puerta` → VERDE con 345 pruebas (base 345) y `pdf: el PDF compila (53 páginas, 0 cajas desbordadas, base 0)` (base anterior, 344).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-patterns (la prueba compila un ejemplo mínimo en una carpeta temporal y compara cada línea con su penalización)
+- Revisión: subagente (la primera, no: partía un listado que cabía y la prueba solo miraba texto; la segunda, listo con reservas: dos roturas que la prueba no veía, ya cubiertas)
+- Issues: sin pedidos
+- PR: #69
+- Siguiente: árboles de búsqueda (el capítulo pasa de tablas de dispersión a grafos sin ellos); el título largo de «Tipos de datos» llega hasta el número de página en el índice de listados
