@@ -102,6 +102,14 @@
 
 \lstset{style=beautifulStyle}
 
+% Un listado no empieza al pie de la página con su título solo o con una línea de código: si no
+% quedan nueve renglones (el título y unas seis líneas), pasa entero a la página siguiente.
+\usepackage{needspace}
+\usepackage{etoolbox}
+\newcommand{\lugarparalistado}{\Needspace{9\baselineskip}}
+\pretocmd{\lstinputlisting}{\lugarparalistado}{}{\PackageError{libro}{lstinputlisting sin \string\lugarparalistado}{}}
+\BeforeBeginEnvironment{lstlisting}{\lugarparalistado}
+
 % Definición de lenguaje JavaScript
 \lstdefinelanguage{JavaScript}{
   % Palabras reservadas y contextuales comunes de ECMAScript (sin repetir las de ndkeywords: si una palabra
