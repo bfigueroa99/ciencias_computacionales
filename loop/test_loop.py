@@ -481,7 +481,7 @@ class PasoLoop(unittest.TestCase):
         estado, detalle = self.correr(roja + carga)
         self.assertEqual(estado, "rojo")
         self.assertIn("ROJA", detalle)
-        generada = "\n\nT = type('X', (unittest.TestCase,), {'test_t': lambda self: None})\nprint('ruido al importar')\n"
+        generada = "\n\nT = type('X', (unittest.TestCase,), {'test_t': lambda self: print('ruido', end='')})\nprint('ruido al importar')\n"
         self.assertEqual(self.correr(generada), ("verde", "2 pruebas"))
 
     def test_una_parte_que_no_corre_se_nota(self):

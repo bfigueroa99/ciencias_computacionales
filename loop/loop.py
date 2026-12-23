@@ -473,6 +473,7 @@ todas = list(casos(unittest.defaultTestLoader.loadTestsFromName("loop.test_loop"
 clases = list(dict.fromkeys(type(x) for x in todas))
 mias = [x for x in todas if clases.index(type(x)) % n == i]
 r = unittest.TextTestRunner(verbosity=0).run(unittest.TestSuite(mias))
+print()  # una prueba pudo imprimir sin salto final
 print("PARTE", len(mias), len(todas))
 sys.exit(not r.wasSuccessful())
 """
@@ -494,7 +495,7 @@ def paso_loop(raiz: Path | None = None) -> tuple[str, str]:
     rojas = [r.stderr for r in partes if r.returncode != 0]
     if rojas:  # primero los nombres: la puerta corta un detalle largo
         nombres = re.findall(r"^(?:FAIL|ERROR|UNEXPECTED SUCCESS): .*", "\n".join(rojas), re.M)
-        return "rojo", "\n".join(["pruebas en rojo:", *nombres, *(r[-1500:] for r in rojas)])
+        return "rojo", "\n".join(["pruebas en rojo:", *nombres, *(r[-700:] for r in rojas)])
     cuentas = [re.findall(r"^PARTE (\d+) (\d+)$", r.stdout, re.M) for r in partes]
     if not all(cuentas):
         return "rojo", "una parte terminó sin decir cuántas pruebas corrió"
