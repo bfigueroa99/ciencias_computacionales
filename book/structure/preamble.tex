@@ -125,6 +125,24 @@
 \pretocmd{\lstinputlisting}{\lugarparalistado}{}{\PackageError{libro}{lstinputlisting sin \string\lugarparalistado}{}}
 \BeforeBeginEnvironment{lstlisting}{\lugarparalistado}
 
+% Un listado que no cabe se parte después de una línea en blanco (entre dos funciones o dos métodos) y
+% no a la mitad de una función. Es una preferencia (penalización 5000, no 10000): un bloque más largo
+% que la página se parte igual. El \vskip deja que la página quede corta ahí (si no, para TeX una página
+% a medio llenar es peor que esa penalización) y el segundo lo anula si no se corta. listings llama a
+% \lst@NewLine en cada línea; \lst@newlines vale más de 1 mientras la que empieza está en blanco. Una
+% línea en blanco dentro de un docstring no cuenta: ahí \lst@mode no es \lst@Pmode.
+\makeatletter
+\newif\iflibro@trasblanco
+\lst@AddToHook{OnEmptyLine}{\ifnum\lst@mode=\lst@Pmode \global\libro@trasblancotrue\fi}
+\newcommand{\libro@corte}{%
+  \ifnum\lst@newlines>\@ne \penalty\@M
+  \else\iflibro@trasblanco \vskip\z@\@plus5\baselineskip\penalty-50\vskip\z@\@plus-5\baselineskip \else \penalty5000 \fi\global\libro@trasblancofalse\fi}
+\patchcmd{\lst@NewLine}{\par\noindent}{\par\libro@corte\noindent}{}%
+  {\PackageError{libro}{listings cambió: no se pudo elegir dónde se parte un listado}{}}
+\makeatother
+% Con menos lugares donde cortar, las páginas terminan donde terminan, sin estirar los espacios.
+\raggedbottom
+
 % Definición de lenguaje JavaScript
 \lstdefinelanguage{JavaScript}{
   % Palabras reservadas y contextuales comunes de ECMAScript (sin repetir las de ndkeywords: si una palabra

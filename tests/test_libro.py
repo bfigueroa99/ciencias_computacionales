@@ -325,6 +325,22 @@ def test_un_listado_no_deja_su_titulo_solo_al_pie_de_la_pagina():
     assert re.search(r"\\BeforeBeginEnvironment\{lstlisting\}\{\\lugarparalistado\}", texto)
 
 
+def test_un_listado_se_parte_entre_funciones_y_no_a_la_mitad():
+    # listings deja cortar en cualquier línea: de 14 listados partidos, 11 quedaban a mitad de una función.
+    texto = "\n".join(l for _, l in lineas_de_codigo_tex(LIBRO / "structure" / "preamble.tex"))
+    # Una línea en blanco cuenta solo fuera de un docstring o de un comentario.
+    assert r"\lst@AddToHook{OnEmptyLine}{\ifnum\lst@mode=\lst@Pmode \global\libro@trasblancotrue\fi}" in texto
+    corte = re.search(r"\\iflibro@trasblanco (.*?)\\else \\penalty(\d+) \\fi", texto)
+    assert corte, "el preámbulo no elige dónde se parte un listado"
+    tras_blanco = re.search(r"\\penalty(-?\d+)", corte.group(1))
+    # Menos de 10000: con 10000 un bloque más largo que la página se saldría de ella.
+    assert int(tras_blanco.group(1)) < int(corte.group(2)) < 10000
+    # El estiramiento se anula cuando no se corta.
+    assert re.search(r"plus(\d)\\baselineskip.*plus-\1\\baselineskip", corte.group(1))
+    assert r"\patchcmd{\lst@NewLine}{\par\noindent}{\par\libro@corte\noindent}" in texto
+    assert r"\raggedbottom" in texto
+
+
 # Con babel en español, << y >> son abreviaturas de las comillas « »: dentro de
 # \texttt salen como comillas y en el texto rompen la compilación (Loop 23:
 # «\begin{document} ended by \end{quoting}»). Un {} en medio no alcanza, y el
