@@ -474,3 +474,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #59
 - Siguiente: CORRECCION con una auditoría del texto: 10 errores, 5 de ellos de gravedad media
+
+## Loop 45 · CORRECCION · 2026-12-23
+- Qué: seis afirmaciones corregidas: la `list` guarda referencias contiguas y no los elementos; la suma de copias con n potencia de 2; por qué la burbuja mira uno menos; qué cambia al contar inversiones; `"3" * 4` en Python; el objeto bajo un `return`.
+- Por qué: una auditoría del texto completo contra el código y contra lo que hacen Python 3.13 y Node 22 encontró que no eran ciertas o no calzaban con el listado.
+- Verificación: cada frase ejecutada (copias de `ArregloDinamico`: 3 con n = 4 y 7 con n = 5; `{a: 1}` bajo `return` da `undefined` y `{a: 1, b: 2}` un SyntaxError); `python3 loop/loop.py puerta` → VERDE con 273 pruebas (base 273) y `pdf: el PDF compila (41 páginas, 0 cajas desbordadas, base 0)` (base anterior, 273).
+- Rinde: producto
+- Skills: revision-adversaria; de turno data-visualization, saltada (arreglo de texto; se guarda para una figura); en su lugar plain-language (una idea por frase y el ejemplo al lado de la fórmula)
+- Revisión: subagente (listo con reservas; aplicados los tres menores: suma sin ambigüedad, el caso silencioso del `return` y el docstring de `arreglo.py`)
+- Issues: sin pedidos
+- PR: #60
+- Siguiente: hay términos usados sin explicar: DOM y selector, `this`, NP-completo, `yield` y las clases de los listados
