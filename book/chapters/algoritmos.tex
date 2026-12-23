@@ -188,9 +188,10 @@ vayan las otras seis: son $8^6 = 262\,144$ tableros que no hace falta mirar. La 
   \item Si se acaban las columnas, el error viene de antes: vuelve a la fila anterior y mueve esa reina.
 \end{itemize}
 
-Con un tablero de 4 por 4 se puede seguir a mano. Con la primera reina en la esquina no hay cómo terminar, y
-hay que volver hasta ella. En la segunda columna sí, y la respuesta es \texttt{(1, 3, 0, 2)}, la columna de cada
-fila contando desde 0:
+Con un tablero de 4 por 4 se puede seguir a mano, anotando la columna de cada fila, contadas desde 0. Con la
+primera reina en la 0, la segunda cabe en la 2, y entonces la tercera no cabe en ninguna: se vuelve a la segunda
+y se la mueve a la 3. Ahora la tercera cabe en la 1, pero la cuarta en ninguna. La tercera no tiene otra columna,
+la segunda tampoco, y se vuelve hasta la primera. Con ella en la 1 sale \texttt{(1, 3, 0, 2)}:
 \begin{center}
   \begin{tabular}{|c|c|c|c|}
     \hline
@@ -203,15 +204,16 @@ fila contando desde 0:
 
 En el código, bajar es llamarse a sí misma con una reina más, y volver es que esa llamada termine: el
 \texttt{for} de la fila de arriba sigue con su próxima columna. \texttt{reinas} es un generador
-(sección~\ref{sec:generadores}), así que se le puede pedir una sola respuesta, con \texttt{next(reinas(8))}, o
-recorrerlas todas.
+(sección~\ref{sec:generadores}): \texttt{yield} entrega una respuesta sin terminar la función, y
+\texttt{yield from}, todas las que entregue otra llamada. Así se puede pedir una sola, con
+\texttt{next(reinas(8))}, o recorrerlas todas.
 
 Con ocho reinas, para la primera respuesta basta preguntar 876 veces si una casilla está atacada; para las 92
 que hay, 15\,720. Igual sigue siendo exponencial: con 10 reinas ya son 348\,150 para pedirlas todas, y
 cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}: mientras antes se
 note que un camino no sirve, más se ahorra. Así se resuelven
-también un sudoku, un laberinto o la suma exacta, si los números son positivos y se corta apenas uno se pasa del
-objetivo.
+también un sudoku o un laberinto. Y la suma exacta, cuando los números son positivos: se corta apenas lo que
+va sumado se pasa del objetivo.
 
 \lstinputlisting[language=Python, caption={Las $n$ reinas, probando y volviendo atrás}]{code/python/reinas.py}
 

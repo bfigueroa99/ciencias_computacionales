@@ -24,7 +24,7 @@ def test_atacada():
     assert not atacada((), 0)
     assert atacada((1,), 1) and atacada((1,), 0) and atacada((1,), 2)
     assert not atacada((1,), 3)
-    assert atacada((0, 2), 0) and not atacada((0, 3), 1)  # la diagonal llega a dos filas
+    assert atacada((0, 4), 2) and not atacada((0, 4), 1)  # la diagonal también llega a dos filas
 
 
 def test_las_cifras_del_libro(monkeypatch):
