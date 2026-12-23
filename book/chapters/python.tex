@@ -222,7 +222,7 @@ la recuerda, así que dos contadores no se mezclan.
 El listado usa dos abreviaturas de Python. Una es el texto con una \texttt{f} delante
 (\emph{f-string}) de la tabla~\ref{tab:atajos}: lo que va entre llaves se reemplaza por su valor. La otra es
 la \emph{comprensión de lista}: \texttt{[funcion(x) for x in valores]} arma una lista con
-el resultado para cada elemento. Con un \texttt{if} al final entran solo los que cumplen:
+el resultado para cada elemento. Si termina con un \texttt{if}, entran solo los elementos que lo cumplen:
 \mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
 por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
 variable no se usa, por costumbre se llama \texttt{\_}: \mbox{\texttt{[[] for \_ in range(3)]}} da
