@@ -402,10 +402,11 @@ de otra manera, así que al terminar hay que saber cuál de los seis era. Dos pr
 $2 \cdot 2 = 4$ series de respuestas. Como son menos que seis, hay dos órdenes que responden lo mismo,
 el algoritmo los trata igual y con uno de los dos se equivoca. En el peor caso hacen falta al menos tres.
 
-La figura~\ref{fig:decisiones} muestra uno que ordena tres elementos con esas tres. Cada caja es una
-pregunta, cada respuesta baja por un lado y abajo están los seis órdenes. Cualquier algoritmo que compare se
-puede dibujar así, como un \textbf{árbol de decisión} (\emph{decision tree}): su peor caso es la altura, y
-abajo tiene que haber lugar para todos los órdenes.
+La figura~\ref{fig:decisiones} muestra un algoritmo que ordena tres elementos con esas tres preguntas. Se parte
+de arriba, cada caja pregunta y cada respuesta baja por un lado. Abajo está el resultado, y hay seis: uno por cada
+orden de llegada. Cualquier algoritmo que solo compare se puede dibujar así, como un \textbf{árbol de decisión}
+(\emph{decision tree}). Su peor caso es el camino más largo de arriba abajo, y tiene que haber un final distinto
+para cada orden.
 
 \begin{figure}[htbp]
   \centering

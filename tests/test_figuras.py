@@ -96,10 +96,13 @@ def interpretar(texto):
 ILUSTRA = {}
 
 
-def ilustra(etiqueta):
+def ilustra(etiqueta, con_finales=False):
     """Registra la comprobación de una figura: recibe la Figura y falla si no es la del código."""
     def registrar(comprobar):
-        ILUSTRA[etiqueta] = comprobar
+        def comprobar_todo(figura):
+            assert con_finales or not figura.finales, "nodos sin caja que nadie revisa"
+            comprobar(figura)
+        ILUSTRA[etiqueta] = comprobar_todo
         return comprobar
     return registrar
 
@@ -213,7 +216,7 @@ def _minutos(figura):
                               f"{distancia['Estadio']} minutos: los tramos gruesos.")
 
 
-@ilustra("fig:decisiones")
+@ilustra("fig:decisiones", con_finales=True)
 def _decisiones(figura):
     from itertools import permutations
 
@@ -227,6 +230,14 @@ def _decisiones(figura):
         (x, y), (x2, y2) = figura.nodos[linea.de], figura.nodos[linea.a]
         assert y2 == round(y - 1.8, 6) and (x2 < x if linea.rotulo == "sí" else x2 > x)
     raiz, = set(figura.nodos) - set(hijos.values())
+
+    def de_izquierda_a_derecha(nodo):
+        if nodo in figura.finales:
+            return [nodo]
+        return de_izquierda_a_derecha(hijos[nodo, "sí"]) + [nodo] + de_izquierda_a_derecha(hijos[nodo, "no"])
+
+    en_orden = de_izquierda_a_derecha(raiz)
+    assert en_orden == sorted(en_orden, key=lambda nodo: figura.nodos[nodo][0])  # ninguna rama cruza a otra
     preguntas = {}
     for valores in permutations((1, 2, 3)):
         valor = dict(zip("abc", valores))
@@ -303,6 +314,7 @@ ROTURAS = {
     "nodo corrido": _con_un_nodo_corrido,
     "línea de menos": _con_una_linea_menos,
     "otro grosor": _con_otra_linea,
+    "nodo sin caja": lambda texto: texto.replace(r"\node[nodo]", r"\node[nodo, final]", 1),
     "otra leyenda": _con_otra_leyenda,
     "nodo de más": _con(r"\node[nodo] (zz) at (20, -20) {99};"),
     "nota de más": _con(r"\node[nota] at (20, -20) {99};"),
