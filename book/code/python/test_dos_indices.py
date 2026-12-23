@@ -11,7 +11,7 @@ class Contada(list):
     leidas = 0
 
     def __getitem__(self, i):
-        self.leidas += 1
+        self.leidas += len(range(*i.indices(len(self)))) if isinstance(i, slice) else 1
         return super().__getitem__(i)
 
 
