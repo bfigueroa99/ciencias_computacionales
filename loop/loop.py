@@ -461,43 +461,47 @@ def archivos_prueba(raiz: Path | None = None) -> list[str]:
     return sorted(res)
 
 
-# Las clases y la cantidad las dice el cargador de unittest, el mismo que las corre: buscarlas en el texto dejaba fuera
-# una subclase o una clase dentro de un `if`, y su roja salía verde.
-LISTAR_PRUEBAS = """
-import collections, unittest
+# Cada proceso carga todas las pruebas con el cargador de unittest (respeta `load_tests`, subclases y clases generadas) y
+# corre las clases que le tocan: el conjunto es el mismo que con un solo proceso, y no se arma leyendo el texto.
+PARTE_DE_PRUEBAS = """
+import sys, unittest
+i, n = int(sys.argv[1]), int(sys.argv[2])
 def casos(s):
     for x in s:
         yield from casos(x) if isinstance(x, unittest.TestSuite) else [x]
-import loop.test_loop as m
-c = collections.Counter(type(x).__qualname__ for x in casos(unittest.defaultTestLoader.loadTestsFromModule(m)))
-for clase, n in c.items():
-    print(clase, n)
+todas = list(casos(unittest.defaultTestLoader.loadTestsFromName("loop.test_loop")))
+clases = list(dict.fromkeys(type(x) for x in todas))
+mias = [x for x in todas if clases.index(type(x)) % n == i]
+r = unittest.TextTestRunner(verbosity=0).run(unittest.TestSuite(mias))
+print("PARTE", len(mias), len(todas))
+sys.exit(not r.wasSuccessful())
 """
 
 
 def paso_loop(raiz: Path | None = None) -> tuple[str, str]:
-    """Las pruebas de la herramienta, una clase por proceso y a la vez: casi todo su tiempo es esperar a git."""
+    """Las pruebas de la herramienta, repartidas por clase en procesos: casi todo su tiempo es esperar a git.
+
+    Una clase no puede apoyarse en lo que otra dejó en el módulo: pueden correr en procesos distintos.
+    """
     from concurrent.futures import ThreadPoolExecutor
-    raiz = raiz or RAIZ
-    lista = sh(sys.executable, "-c", LISTAR_PRUEBAS, cwd=raiz)
-    if lista.returncode != 0:
-        return "rojo", "loop/test_loop.py no se puede importar:\n" + lista.stderr[-1500:]
-    clases = {c: int(n) for c, n in (l.split() for l in lista.stdout.splitlines())}
-    if not clases:
-        return "rojo", "loop/test_loop.py no tiene pruebas"
+    n = max(2, min(4, os.cpu_count() or 1))
 
-    def correr(clase: str) -> subprocess.CompletedProcess:
-        return sh(sys.executable, "-m", "unittest", "-q", f"loop.test_loop.{clase}", cwd=raiz, timeout=300)
+    def correr(i: int) -> subprocess.CompletedProcess:
+        return sh(sys.executable, "-c", PARTE_DE_PRUEBAS, str(i), str(n), cwd=raiz or RAIZ, timeout=300)
 
-    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as grupo:
-        corridas = dict(zip(clases, grupo.map(correr, clases)))
-    rojas = [c for c, r in corridas.items() if r.returncode != 0]
+    with ThreadPoolExecutor(max_workers=n) as grupo:
+        partes = list(grupo.map(correr, range(n)))
+    rojas = [r.stderr for r in partes if r.returncode != 0]
     if rojas:  # primero los nombres: la puerta corta un detalle largo
-        return "rojo", "fallan: " + ", ".join(rojas) + "\n" + "\n".join(corridas[c].stderr[-1500:] for c in rojas)
-    corrieron = {c: sum(int(n) for n in re.findall(r"^Ran (\d+) test", r.stderr, re.M)) for c, r in corridas.items()}
-    if corrieron != clases:
-        return "rojo", f"no corrieron las mismas pruebas que se cargan: {corrieron} contra {clases}"
-    return "verde", f"{sum(corrieron.values())} pruebas"
+        nombres = re.findall(r"^(?:FAIL|ERROR|UNEXPECTED SUCCESS): .*", "\n".join(rojas), re.M)
+        return "rojo", "\n".join(["pruebas en rojo:", *nombres, *(r[-1500:] for r in rojas)])
+    cuentas = [re.findall(r"^PARTE (\d+) (\d+)$", r.stdout, re.M) for r in partes]
+    if not all(cuentas):
+        return "rojo", "una parte terminó sin decir cuántas pruebas corrió"
+    corrieron, todas = sum(int(c[-1][0]) for c in cuentas), int(cuentas[0][-1][1])
+    if corrieron != todas or not todas:
+        return "rojo", f"corrieron {corrieron} pruebas de {todas}"
+    return "verde", f"{corrieron} pruebas"
 
 
 def paso_check() -> tuple[str, str]:

@@ -465,19 +465,37 @@ class PasoLoop(unittest.TestCase):
             with self.subTest(nombre):
                 estado, detalle = self.correr(otra)
                 self.assertEqual(estado, "rojo")
-                self.assertIn("fallan: B", detalle)
+                self.assertIn("ROJA", detalle)
 
     def test_sin_pruebas_o_sin_poder_importar_es_rojo(self):
         with mock.patch.object(self, "CABEZA", ""):
-            self.assertIn("no tiene pruebas", self.correr("x = 1\n")[1])
+            self.assertEqual(self.correr("x = 1\n"), ("rojo", "corrieron 0 pruebas de 0"))
             estado, detalle = self.correr("import no_existe\n")
         self.assertEqual(estado, "rojo")
         self.assertIn("no_existe", detalle)
 
+    def test_respeta_load_tests_y_las_clases_generadas(self):
+        roja = "\n\nclass B(unittest.TestCase):\n    def __init__(self, m='test_b', v=1):\n        super().__init__(m)\n        self.v = v\n\n    def test_b(self):\n        self.assertEqual(self.v, 1, 'ROJA')\n"
+        carga = "\n\ndef load_tests(c, s, p):\n    return unittest.TestSuite([B('test_b', 2)])\n"
+        self.assertEqual(self.correr(roja), ("verde", "2 pruebas"))
+        estado, detalle = self.correr(roja + carga)
+        self.assertEqual(estado, "rojo")
+        self.assertIn("ROJA", detalle)
+        generada = "\n\nT = type('X', (unittest.TestCase,), {'test_t': lambda self: None})\nprint('ruido al importar')\n"
+        self.assertEqual(self.correr(generada), ("verde", "2 pruebas"))
+
+    def test_una_parte_que_no_corre_se_nota(self):
+        otra = "\n\nclass B(unittest.TestCase):\n    def test_b(self):\n        pass\n"
+        solo_la_primera = loop.PARTE_DE_PRUEBAS.replace("% n == i", "% n == i == 0")
+        self.assertNotEqual(solo_la_primera, loop.PARTE_DE_PRUEBAS)
+        with mock.patch.object(loop, "PARTE_DE_PRUEBAS", solo_la_primera):
+            self.assertEqual(self.correr(otra), ("rojo", "corrieron 1 pruebas de 2"))
+        self.assertEqual(self.correr("\n\nraise SystemExit(0)\n")[0], "rojo")
+
     def test_corren_a_la_vez(self):
         # Cada clase espera a que la otra haya empezado: en serie, la primera se cansa y falla.
         clase = ("\n\nclass {0}(unittest.TestCase):\n    def test_x(self):\n        import pathlib, time\n"
-                 "        pathlib.Path('{0}').touch()\n        fin = time.monotonic() + 10\n"
+                 "        pathlib.Path('{0}').touch()\n        fin = time.monotonic() + 60\n"
                  "        while not pathlib.Path('{1}').exists():\n            self.assertLess(time.monotonic(), fin)\n"
                  "            time.sleep(0.02)\n")
         with mock.patch.object(loop.os, "cpu_count", return_value=2):
