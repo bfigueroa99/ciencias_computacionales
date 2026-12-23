@@ -88,6 +88,60 @@ class Bitacora(unittest.TestCase):
         self.assertIn("modo desconocido", " ".join(loop.faltas_entrada(entrada(4, "INVENTADO"))))
 
 
+class SkillDeTurno(unittest.TestCase):
+    """`cierre` exige la línea que `rotar` lee, en un repo de verdad: el camino es el de la orden, no la función sola."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        g(t, "init", "-q", "--bare", "-b", "dev", str(t / "r.git"))
+        self.w = t / "w"
+        g(t, "clone", "-q", str(t / "r.git"), str(self.w))
+        (self.w / "loop").mkdir()
+        self.escribir("ninguna")
+        g(self.w, "add", ".")
+        g(self.w, "commit", "-q", "-m", "inicio\n\nSkill-de-turno: vieja (de otra iteración, ya en dev)")
+        g(self.w, "push", "-q", "origin", "HEAD:dev")
+        g(self.w, "fetch", "-q", "origin")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def escribir(self, skills):
+        campos = entrada(1, "META", Skills=skills)["campos"]
+        lineas = "".join(f"- {c}: {v}\n" for c, v in campos.items())
+        (self.w / "loop/BITACORA.md").write_text(f"# B\n\n## Loop 1 · META · 2026-12-14\n{lineas}", encoding="utf-8")
+
+    def cierre(self, mensaje):
+        g(self.w, "commit", "-q", "--allow-empty", "-am", mensaje)
+        g(self.w, "push", "-q", "origin", "HEAD:loop/1")
+        sello = self.w / ".git/loop-sello"
+        sello.write_text(g(self.w, "rev-parse", "HEAD^{tree}") + "\n")
+        salida = io.StringIO()
+        with mock.patch.object(loop, "RAIZ", self.w), mock.patch.dict(os.environ, ENV_GIT), redirect_stdout(salida):
+            codigo = loop.cmd_cierre(argparse.Namespace(n=1))
+        return codigo, salida.getvalue()
+
+    def test_sin_la_linea_no_cierra_y_la_de_dev_no_cuenta(self):
+        codigo, salida = self.cierre("Loop 1 · META: algo")
+        self.assertEqual(codigo, loop.ROJO)
+        self.assertIn("Skill-de-turno", salida)
+        self.assertEqual(salida.count("FALTA"), 1, salida)
+
+    def test_con_la_linea_en_un_commit_cierra(self):
+        self.assertEqual(self.cierre("x\n\nSkill-de-turno: teach (nada que cambiar)")[0], loop.OK)
+
+    def test_una_saltada_o_una_mencion_no_bastan(self):
+        for m in ("x\n\nSkill-de-turno-saltada: teach (no calza)", "x\n\nSkill-de-turno: ", "falta la Skill-de-turno: teach"):
+            with self.subTest(m):
+                self.assertEqual(self.cierre(m)[0], loop.ROJO)
+
+    def test_sin_skillsf99_basta_el_motivo_en_la_bitacora(self):
+        self.escribir("ninguna; sin skill de turno: no se pudo clonar skillsf99")
+        self.assertEqual(self.cierre("x")[0], loop.OK)
+        self.assertTrue(loop.falta_skill_de_turno("", "sin skill de turno:"))
+
+
 class Turno(unittest.TestCase):
     def test_rama_propia_va_primero(self):
         modo, _ = loop.elegir_modo([], ["loop/3"], [{"number": 1, "title": "t"}], True)

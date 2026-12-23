@@ -181,6 +181,21 @@ def faltas_entrada(e: dict) -> list[str]:
     return f
 
 
+SKILL_DE_TURNO = re.compile(r"^Skill-de-turno: *[\w-]+", re.M)
+SIN_SKILL_DE_TURNO = re.compile(r"\bsin skill de turno: *\S", re.I)
+
+
+def falta_skill_de_turno(mensajes: str, campo_skills: str) -> str:
+    """Lo que falta de la rotación de skills, o "" si está: la línea en un commit de la rama o el motivo en «Skills».
+
+    `rotar` lee lo usado de los commits: sin la línea, vuelve a nombrar la misma skill y la rotación no avanza.
+    """
+    if SKILL_DE_TURNO.search(mensajes) or SIN_SKILL_DE_TURNO.search(campo_skills):
+        return ""
+    return ("ningún commit de la rama lleva «Skill-de-turno: <nombre> (<qué cambió por ella>)» y el campo «Skills» "
+            "no dice «sin skill de turno: <motivo>»")
+
+
 # ---------------------------------------------------------------- turno
 
 def elegir_modo(ents: list[dict], ramas_propias: list[str], pedidos: list[dict], hay_cambios_ajenos: bool) -> tuple[str, str]:
@@ -738,6 +753,11 @@ def cmd_cierre(a) -> int:
     cabeza = ref("HEAD")
     remota = ref(f"origin/loop/{n}")
     en_dev = cabeza and es_ancestro(cabeza, f"origin/{INTEGRACION}")
+    if ents and not en_dev:  # ya fusionada, el rango contra dev queda vacío y no hay nada que mirar
+        mensajes = git("log", "--format=%B", f"origin/{INTEGRACION}..HEAD").stdout
+        falta = falta_skill_de_turno(mensajes, ents[-1]["campos"].get("Skills", ""))
+        if falta:
+            faltas.append(falta)
     if not en_dev and remota != cabeza:
         faltas.append(f"loop/{n} no está empujada con este HEAD (git push -u origin HEAD:loop/{n})")
     if faltas:
