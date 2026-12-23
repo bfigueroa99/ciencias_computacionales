@@ -241,7 +241,7 @@ vuelve a juntar, nivel por nivel.
     \end{scope}
   \end{tikzpicture}
   \caption[Ordenamiento por mezcla, nivel por nivel]{La mezcla ordena \texttt{[5, 1, 4, 2]}:
-    primero parte (flechas cortadas) y después junta en orden (flechas enteras).}
+    las flechas cortadas parten y las enteras juntan en orden.}
   \label{fig:mezcla}
 \end{figure}
 
@@ -602,11 +602,11 @@ llega.
                         Parque/Estadio}
       \draw[arista] (\de) -- (\a);
     \foreach \x/\d in {0/0, 3/1, 6/2, 9/3}
-      \node[nota] at (\x, -2) {distancia \d};
-    \node[nota] at (12, -2) {no se llega};
+      \node[nota, anchor=base] at (\x, -2) {distancia \d};
+    \node[nota, anchor=base] at (12, -2) {no se llega};
   \end{tikzpicture}
-  \caption[El metro del ejemplo, por capas]{El metro del ejemplo, ordenado por capas: cada
-    columna está una arista más lejos de Plaza. Isla no tiene tramos.}
+  \caption[El metro del ejemplo, por capas]{El metro del ejemplo, ordenado por capas: de Plaza
+    a Estadio, cada columna está una arista más lejos. Isla no tiene tramos y no se llega.}
   \label{fig:metro}
 \end{figure}
 
