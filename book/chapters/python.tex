@@ -136,17 +136,19 @@ como argumentos separados.
 
 \subsection{La trampa del valor por omisión mutable}
 El valor por omisión se calcula \emph{una sola vez}, cuando se ejecuta el \texttt{def}, y no
-en cada llamada. Con un número o un texto da lo mismo, porque no cambian. Con una lista es
+en cada llamada. Con un número o un texto fijo da lo mismo, porque no cambian. Con una lista es
 un error clásico: en \texttt{anotar\_mal} todas las llamadas que no entregan una lista
 comparten la misma, y la segunda se encuentra con lo que dejó la primera. Lo usual es poner
 \texttt{None} y crear la lista adentro, como en \texttt{anotar}. Ahí se pregunta con
 \texttt{is None} y no con \texttt{if not lista}, porque una lista vacía también cuenta como
-falsa, y no se usaría la que sí entregaron.
+falsa, y no se usaría la que sí entregaron. (\texttt{anotar} modifica la lista que recibe; que
+a veces convenga devolver una nueva es otro tema, el de la sección anterior.)
 
 \subsection{Dónde vive cada nombre}
-Un nombre al que se le asigna algo dentro de una función es \textbf{local}: existe mientras
-dura esa llamada y no toca a otro que se llame igual afuera. Si la función solo lo
-\emph{lee}, Python lo busca hacia afuera: primero en la función que la contiene, si hay una,
+Un nombre al que se le asigna algo dentro de una función es \textbf{local}, igual que sus
+parámetros: pertenece a esa llamada y no toca a otro que se llame igual afuera. Si la
+función solo lo \emph{lee}, Python lo busca hacia afuera. Un \texttt{def} puede ir dentro de
+otro, así que primero mira en la función que la contiene, si hay una,
 después en el módulo y al final entre los nombres del lenguaje, como \texttt{len}.
 
 Como basta una asignación para que sea local en toda la función, \texttt{cuenta += 1} sobre
@@ -160,9 +162,14 @@ Una función se puede guardar en una variable, pasar como argumento y devolver. 
 este libro: los ordenamientos reciben una función \texttt{clave}. Para una función de una
 sola expresión existe \texttt{lambda}, sin nombre: \texttt{lambda x: x * 2}.
 
-Si una función devuelve otra que usa sus variables, esas variables siguen vivas aunque la
-primera ya haya terminado. Eso se llama \textbf{clausura} (\emph{closure}). En el ejemplo,
+Lo normal es que las variables locales desaparezcan cuando la llamada termina. Pero si una
+función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso se llama \textbf{clausura} (\emph{closure}). En el ejemplo,
 cada llamada a \texttt{contador} crea una \texttt{cuenta} nueva y devuelve una función que
 la recuerda, así que dos contadores no se mezclan.
+
+El listado usa dos abreviaturas de Python. Un texto con una \texttt{f} delante
+(\emph{f-string}) reemplaza cada nombre entre llaves por su valor. Y
+\texttt{[funcion(x) for x in valores]}, una \emph{comprensión de lista}, arma una lista con
+el resultado para cada elemento.
 
 \lstinputlisting[language=Python, caption={Funciones: argumentos, valor por omisión, clausura y funciones como valores}]{code/python/funciones.py}

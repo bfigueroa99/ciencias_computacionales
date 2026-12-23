@@ -1,5 +1,5 @@
 def saludar(nombre, saludo="Hola", *, signo="."):
-    """saludo tiene valor por omisión; signo se da solo por su nombre."""
+    """saludo y signo tienen valor por omisión; signo va solo por nombre."""
     return f"{saludo}, {nombre}{signo}"
 
 
@@ -9,7 +9,7 @@ def anotar_mal(tarea, lista=[]):  # la trampa: la misma lista en cada llamada
 
 
 def anotar(tarea, lista=None):
-    """La forma segura: None quiere decir «no me la dieron»."""
+    """La forma correcta: None quiere decir «no me la dieron»."""
     if lista is None:
         lista = []  # una lista nueva en cada llamada
     lista.append(tarea)
