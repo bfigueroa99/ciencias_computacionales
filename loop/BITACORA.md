@@ -698,3 +698,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #79
 - Siguiente: CORRECCION, las pruebas que no notan errores puestos a propósito en los ejemplos (531 cambios, 31 pasan).
+
+## Loop 65 · CORRECCION · 2026-12-23
+
+- Qué: pruebas que notan cuando un ejemplo de Python pierde el costo que afirma: comparaciones de los tres ordenamientos contra las cifras del texto, el corte de la burbuja, el tope exacto de la búsqueda binaria, las copias del arreglo, y los mensajes de pila, cola y montículo vacíos.
+- Por qué: se cambió el código de 531 formas, de a una, y 31 pasaban todas las pruebas; unas doce rompían algo que dicen el libro o el ejemplo.
+- Verificación: al repetir los cambios quedan 12, todos sin efecto en lo que hace el código. No se encontraron errores en los ejemplos ni en el texto del capítulo de JavaScript, releído entero; `python3 loop/loop.py puerta` → VERDE con 461 pruebas (base 461) y `pdf: el PDF compila (69 páginas, 0 cajas desbordadas, base 0)` (base anterior, 453).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (contrastar cada costo afirmado contra una cuenta hecha con el código)
+- Revisión: subagente (listo con reservas: la burbuja se probaba solo con el corte en la primera pasada y faltaba contar un acierto en la binaria, agregados; los mensajes de error son de los ejemplos y no una promesa del texto, aclarado)
+- Issues: sin pedidos
+- PR: #80
+- Siguiente: CONTENIDO, la cota inferior de ordenar comparando y el ordenamiento por conteo.
