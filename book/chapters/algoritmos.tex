@@ -388,6 +388,48 @@ resultado con \texttt{[::-1]}, en cambio, invierte también los empates.)
 
 \lstinputlisting[language=Python, caption={Ordenar por curso y nombre con dos pasadas estables}]{code/python/estabilidad.py}
 
+\subsection{¿Se puede más rápido que $n \log n$?}
+\label{sec:cotainferior}
+Para toda entrada y solo comparando, no. Hay listas fáciles (una ya ordenada le toma $n - 1$ comparaciones a
+la inserción), pero ningún algoritmo se libra de tener un caso malo. No es que nadie lo haya encontrado:
+se demuestra que no existe.
+
+Un algoritmo que solo compara se entera de los datos por preguntas de sí o no: ¿este va antes que
+aquel? Con tres elementos distintos hay $3 \cdot 2 \cdot 1 = 6$ órdenes de llegada posibles, y cada uno pide moverlos
+de otra manera, así que al terminar hay que saber cuál de los seis era. Dos preguntas dan a lo más
+$2 \cdot 2 = 4$ series de respuestas. Como son menos que seis, hay dos órdenes que responden lo mismo,
+el algoritmo los trata igual y con uno de los dos se equivoca. En el peor caso hacen falta al menos tres.
+
+Con $n$ elementos los órdenes son $n! = n \cdot (n-1) \cdots 2 \cdot 1$ (\emph{factorial}), y $k$
+preguntas separan a lo más $2^k$. Entonces, en el peor caso, $2^k \geq n!$, es decir,
+$k \geq \log_2 n!$. ¿Cuánto es eso? En el producto $n!$, la mitad más grande de los factores vale
+$n/2$ o más cada uno, así que $n! \geq (n/2)^{n/2}$ y
+\[
+  \log_2 n! \;\geq\; \frac{n}{2} \log_2 \frac{n}{2},
+\]
+que crece como $n \log n$. Es una \textbf{cota inferior} (\emph{lower bound}): dice
+de cuánto no baja el peor caso de ningún algoritmo, y no lo que cuesta uno en particular. La mezcla queda
+muy cerca. Con un millón de elementos, la cota son unos 18{,}5 millones de comparaciones, y ella hace en su
+peor caso unos 19 millones.
+
+\subsection{Ordenar sin comparar: por conteo}
+\label{sec:conteo}
+La demostración supone que solo se compara. Si las claves son enteros chicos hay otra forma de
+enterarse: usar la clave como posición. El \textbf{ordenamiento por conteo} (\emph{counting sort})
+cuenta cuántas veces está cada clave, y con eso sabe dónde va cada elemento sin mirar a los demás.
+
+Con \mbox{\texttt{[3, 1, 3, 0, 1]}} hay un 0, dos 1, ningún 2 y dos 3. El 0 va en la posición 0; los 1
+parten en la 1, porque antes hay uno; los 3 parten en la 3, porque antes hay tres. Se recorre la entrada otra
+vez y cada elemento va al lugar de su clave, que avanza en uno. Como los iguales se ubican en el
+orden en que venían, es estable.
+
+Cuesta $O(n + m)$ de tiempo y de memoria, donde $m$ es la clave más grande (\texttt{tope} en el código). Para ordenar a los mil
+alumnos de un colegio por curso (unas decenas, numerados desde el 0) es ideal. Para ordenarlos por RUT, no: haría falta una lista de decenas de
+millones de contadores para mil elementos. Y las claves no pueden ser negativas: Python lee la posición
+$-1$ como la última, y el resultado saldría mal sin avisar.
+
+\lstinputlisting[language=Python, caption={La cota de comparaciones y el ordenamiento por conteo}]{code/python/conteo.py}
+
 \section{Estructuras de Datos Lineales}
 Una estructura \textbf{lineal} guarda sus elementos en secuencia: cada uno tiene, a lo
 más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se agregan y
