@@ -670,7 +670,7 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Verificación: el revisor comparó letra por letra el color de todo el PDF: solo cambian esas palabras. Dos pruebas compilan un listado y leen el color de cada palabra; `python3 loop/loop.py puerta` → VERDE con 423 pruebas (base 423) y `pdf: el PDF compila (64 páginas, 0 cajas desbordadas, base 0)` (base anterior, 421).
 - Rinde: producto
 - Skills: revision-adversaria; de turno source-driven-development, de la reserva (las listas salen de `keyword` y `builtins`, no de memoria); plain-language saltada (el cambio no es de texto)
-- Revisión: dos subagentes (el primero lo vetó: los docstrings habían pasado a color de cadena; el segundo, listo con reservas: la prueba no veía palabras de Python 2 de más, corregido). Queda un límite de `listings`: en un nombre con tilde, como `días`, pintaría «as»; el código del libro no usa tildes en los nombres.
+- Revisión: subagente (dos veces: el primero lo vetó: los docstrings habían pasado a color de cadena; el segundo, listo con reservas: la prueba no veía palabras de Python 2 de más, corregido). Queda un límite de `listings`: en un nombre con tilde, como `días`, pintaría «as»; el código del libro no usa tildes en los nombres.
 - Issues: sin pedidos
 - PR: #77
 - Siguiente: CONTENIDO, generadores en Python (`yield` se usa en dos listados y se explica en una frase).
