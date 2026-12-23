@@ -67,7 +67,7 @@ class ArbolBusqueda:
             yield nodo.dato
             nodo = nodo.derecha
 
-    def altura(self):  # aristas del camino más largo; -1 si está vacío
+    def altura(self):  # pasos del camino más largo; -1 si está vacío
         return self._altura(self.raiz)
 
     def _altura(self, nodo):

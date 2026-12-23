@@ -32,17 +32,25 @@ def test_el_arbol_del_libro():
 def test_la_figura_es_el_arbol_del_ejemplo():
     texto = CAPITULO.read_text(encoding="utf-8")
     figura = next(f for f in re.findall(r"\\begin\{figure\}.*?\\end\{figure\}", texto, re.S) if "fig:arbol" in f)
-    lugar = {int(n): (float(x), float(y)) for n, x, y in re.findall(r"\(n(\d+)\) at \(([-\d.]+), ([-\d.]+)\)", figura)}
-    dibujadas = {(int(a), int(b)) for a, b in re.findall(r"n(\d+)/n(\d+)", figura)}
+    dibujados = re.findall(r"\((n\d+)\) at \(([-\d.]+), ([-\d.]+)\) \{(\d+)\}", figura)
+    rotulo = {nombre: int(dato) for nombre, _, _, dato in dibujados}
+    lugar = {int(dato): (float(x), float(y)) for _, x, y, dato in dibujados}
+    arbol = ArbolBusqueda(DEL_LIBRO)
 
     def aristas(nodo):
         for hijo in filter(None, (nodo.izquierda, nodo.derecha)):
             yield nodo.dato, hijo.dato
             yield from aristas(hijo)
 
-    assert dibujadas == set(aristas(ArbolBusqueda(DEL_LIBRO).raiz))
-    # El menor va a la izquierda y el mayor a la derecha, un piso más abajo.
-    assert all((lugar[b][0] < lugar[a][0]) == (b < a) and lugar[b][1] < lugar[a][1] for a, b in dibujadas)
+    lineas = re.findall(r"(n\d+)/(n\d+)", figura)
+    assert {(rotulo[a], rotulo[b]) for a, b in lineas} == set(aristas(arbol.raiz))
+    # De izquierda a derecha se leen en orden, y cada hijo está más abajo que su padre.
+    assert sorted(lugar, key=lugar.get) == list(arbol)
+    assert all(lugar[b][1] < lugar[a][1] for a, b in aristas(arbol.raiz))
+    leyenda = " ".join(figura[figura.index("]{Al insertar"):].split())
+    orden, altura = re.search(r"insertar (.*?), en ese orden, .*? altura (\d+)", leyenda).groups()
+    assert [int(n) for n in re.findall(r"\d+", orden)] == DEL_LIBRO
+    assert int(altura) == arbol.altura()
 
 
 def test_borrar_los_tres_casos_del_libro():

@@ -619,7 +619,12 @@ quiere bajar a la derecha y no hay nada: no está.
 
 \textbf{Recorrer en orden} (\emph{in-order}) entrega los datos de menor a mayor: para cada
 nodo, primero su izquierda, después él y al final su derecha. Cuesta $O(n)$. El ejemplo lo hace
-en \texttt{\_\_iter\_\_}, con una pila explícita como en la sección~\ref{sec:pilas}.
+en \texttt{\_\_iter\_\_}, con una pila explícita como en la sección~\ref{sec:pilas}: baja por la
+izquierda y va apilando los nodos por los que pasa, que quedan esperando su turno. Cuando ya no
+puede bajar, saca uno, lo entrega y sigue con su derecha.
+
+Para pedir solo \textbf{los que están entre} 10 y 20 se recorre igual, pero sin entrar donde no
+puede haber: si el nodo es menor que 10, su izquierda sobra; si es mayor que 20, su derecha.
 
 \subsection{Borrar}
 Borrar es lo único delicado, porque lo que colgaba del nodo tiene que quedar en su lugar. Hay
@@ -638,7 +643,7 @@ tres casos:
 \subsection{Cuánto cuesta: la altura}
 \label{sec:altura}
 Buscar, insertar y borrar bajan por un solo camino, así que en el peor caso cuestan lo que mide
-el camino más largo de la raíz a una hoja. Contado en aristas, es la \textbf{altura}
+el camino más largo de la raíz a una hoja. Contado en pasos de un nodo a su hijo, es la \textbf{altura}
 (\emph{height}) $h$ del árbol: las tres son $O(h)$.
 
 La altura depende del orden en que llegan los datos. Un árbol de altura $h$ tiene lugar para
@@ -655,7 +660,7 @@ Por eso los que se usan de verdad se \textbf{equilibran} solos (\emph{self-balan
 al insertar o borrar detectan que un lado creció de más y reacomodan unos pocos nodos, y así
 la altura es $O(\log n)$ siempre. Los más conocidos son el \emph{AVL} y el \emph{rojo-negro}
 (\emph{red-black}). Los índices de las bases de datos suelen usar una variante con muchas claves
-por nodo, el \emph{árbol B} (\emph{B-tree}), que es aun más bajo y necesita menos lecturas
+por nodo, el \emph{árbol B} (\emph{B-tree}), que es aún más bajo y necesita menos lecturas
 de disco.
 
 Python no trae un árbol de búsqueda. Si los datos no cambian mucho, basta una lista ordenada con
