@@ -35,7 +35,7 @@ Corre cinco grupos de pruebas:
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
 - `tests/test_libro.py`: chequeos del `.tex`: que cada `\input`, `\include` y `\lstinputlisting` apunte a un archivo
   que existe, que los entornos y las llaves cierren, que no se repitan etiquetas y que todo ejemplo de `code/`
-  aparezca en el libro. Tres necesitan TeX, los que comprueban dónde se parte un listado, qué palabras resalta y los títulos largos del índice; sin
+  aparezca en el libro. Cuatro necesitan TeX, los que comprueban dónde se parte un listado, qué colores lleva y los títulos largos del índice; sin
   `pdflatex` se saltan.
 - `tests/test_figuras.py`: las figuras contra el código que ilustran, leídas del `.tex`. Cada una se rompe además a
   propósito de varias formas, para comprobar que la prueba lo nota.

@@ -127,11 +127,12 @@
     map, max, memoryview, min, next, object, oct, open, ord, pow, print, property, range, repr, reversed, round,
     set, setattr, slice, sorted, staticmethod, str, sum, super, tuple, type, vars, zip},
   sensitive=true,
-  morecomment=[l]\#,
+  % las comillas simples van antes que las triples: al revés, listings lee """ como "" y otra cadena
+  morestring=[b]',
+  morestring=[b]",
   morecomment=[s]{'''}{'''},
   morecomment=[s]{"""}{"""},
-  morestring=[b]',
-  morestring=[b]"
+  morecomment=[l]\#
 }
 \lstset{defaultdialect=[3]Python}
 

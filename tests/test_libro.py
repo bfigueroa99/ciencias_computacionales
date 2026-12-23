@@ -1,4 +1,4 @@
-"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (tres compilan un ejemplo mínimo).
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (cuatro compilan un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
@@ -546,11 +546,47 @@ def test_los_listados_resaltan_las_palabras_de_python_3(tmp_path):
     opcionales = {"aiter", "anext"}  # de Python 3.10, el libro no las usa
     resaltadas = set(keyword.kwlist) | integradas - del_sitio - opcionales
     palabras = sorted(resaltadas | {"file", "long", "access", "xrange", "total"})
-    log = _log_de_compilar(tmp_path, r"\setbox0\hbox{\lstinline[language=Python]|" + " ".join(palabras) + "|}"
-                           r"\showboxbreadth=10000 \showboxdepth=9 \showbox0")
-    # cada palabra queda en su propia caja, una letra por renglón: «\T1/fvm/b/n/10 y» es una y en negrita
-    cajas = re.findall(r"((?:^\.+\\T1/fvm/\w+/n/10 \w\n)+)", log, re.M)
-    peso = {"".join(re.findall(r"(\w)$", c, re.M)): "/b/" in c for c in cajas}
-    assert set(peso) == set(palabras)
-    negrita = {p for p, fuerte in peso.items() if fuerte}
-    assert negrita == resaltadas
+    colores = _colores(tmp_path, "\n".join(palabras))
+    assert set().union(*colores.values()) == set(palabras)
+    assert colores["codeKeyword"] == resaltadas
+
+
+@con_tex
+def test_los_listados_distinguen_comentarios_docstrings_y_cadenas(tmp_path):
+    codigo = [
+        "'''uno \"dos\"'''",
+        "Tres = 'cuatro' + \"cinco's\"  # seis 'siete'",
+        '"""ocho "nueve" diez"""',
+        "With",
+    ]
+    assert _colores(tmp_path, "\n".join(codigo)) == {
+        "codeComment": {"uno", "dos", "seis", "siete", "ocho", "nueve", "diez"},
+        "codeString": {"cuatro", "cinco", "s"},
+        "secondaryColor": {"Tres", "With"},
+    }
+
+
+def _colores(carpeta, codigo):
+    """Las palabras de `codigo` según el color con que salen en un listado de Python."""
+    (carpeta / "ejemplo.py").write_text(codigo, encoding="utf-8")
+    log = _log_de_compilar(carpeta, r"\setbox0\vbox{\lstinputlisting[language=Python,numbers=none,columns=fullflexible]{ejemplo.py}}"
+                           r"\showboxbreadth=10000 \showboxdepth=20 \showbox0")
+    preambulo = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    nombres = {tuple(round(int(n) / 255, 3) for n in rgb.split(",")): nombre
+               for nombre, rgb in re.findall(r"\\definecolor\{(\w+)\}\{RGB\}\{([\d, ]+)\}", preambulo)}
+    pila, colores, palabra = [], {}, ""
+    # el .log trae un renglón por letra («\T1/fvm/b/n/10 y»); el color se apila antes y se saca después
+    for renglon in log[log.index("> \\box0="):].splitlines():
+        if letra := re.search(r"\\T1/fvm/\S+ (\w)$", renglon):
+            palabra += letra[1]
+            continue
+        if palabra:
+            colores.setdefault(pila[-1], set()).add(palabra)
+            palabra = ""
+        if color := re.search(r"\\pdfcolorstack 0 push \{([\d.]+) ([\d.]+) ([\d.]+) rg", renglon):
+            pila.append(nombres.get(tuple(round(float(n), 3) for n in color.groups())))
+        elif "\\pdfcolorstack 0 push" in renglon:
+            pila.append(None)
+        elif "\\pdfcolorstack 0 pop" in renglon:
+            pila.pop()
+    return colores
