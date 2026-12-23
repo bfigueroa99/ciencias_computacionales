@@ -26,7 +26,8 @@ La diferencia está en qué pasa al mezclar tipos: Python lanza \texttt{TypeErro
 uno de los dos por su cuenta (\emph{coerción}, \emph{type coercion}). El \texttt{+} con un texto pega
 textos, así que \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} da
 \texttt{\textquotedbl{}34\textquotedbl{}}; el \texttt{*} convierte a número los dos lados, así que
-\mbox{\texttt{\textquotedbl{}3\textquotedbl{} * 4}} da \texttt{12}. Para comparar sin
+\mbox{\texttt{\textquotedbl{}3\textquotedbl{} * 4}} da \texttt{12} (en Python repite el
+texto: \texttt{\textquotedbl{}3333\textquotedbl{}}). Para comparar sin
 conversiones se usa \texttt{===}, no \texttt{==}.
 
 \subsection{Un solo hilo y el bucle de eventos}
@@ -70,8 +71,9 @@ Por eso se recomienda escribirlo siempre. Hay casos al revés, que ese hábito n
 El más común es \texttt{return}: ahí el lenguaje sí corta al final de la línea. Con
 \texttt{return} en una línea y \texttt{42;} en la de abajo, la función devuelve
 \texttt{undefined}, el valor de lo que no tiene valor (el que da también una función sin
-\texttt{return}); con un objeto de varias propiedades abajo, el programa ni siquiera
-parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
+\texttt{return}). Con \mbox{\texttt{\{a: 1\}}} abajo pasa lo mismo, sin aviso, porque esas
+llaves se leen como un bloque; con \mbox{\texttt{\{a: 1, b: 2\}}}, que no se puede leer así,
+el programa ni siquiera parte. El valor tiene que empezar en la misma línea que el \texttt{return}.
 
 \subsection{Variables}
 Conviene declararlas antes de usarlas, con una de tres palabras:

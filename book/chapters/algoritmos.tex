@@ -137,8 +137,8 @@ pasada no intercambia nada, la lista ya está ordenada y se puede parar.
 Con \mbox{\texttt{[5, 1, 4, 2]}}, la primera pasada compara 5 y 1 (los cambia), 5 y 4 (los
 cambia) y 5 y 2 (los cambia): queda \mbox{\texttt{[1, 4, 2, 5]}}, con el 5 ya en su
 lugar. La segunda deja \mbox{\texttt{[1, 2, 4, 5]}} y la tercera no cambia nada, así
-que el algoritmo para. Por eso cada pasada mira un elemento menos: el final ya está
-listo.
+que el algoritmo para. Como al final ya está lo más grande, cada pasada mira un elemento
+menos que la anterior.
 
 \textbf{Costo.} En el peor caso (por ejemplo, la lista al revés) hacen falta $n - 1$
 pasadas, con $(n-1) + (n-2) + \dots + 1 = n(n-1)/2$ comparaciones: $O(n^2)$. En el
@@ -264,9 +264,10 @@ inversión. Con
 queda \mbox{\texttt{[1, 5]}}; la mitad \mbox{\texttt{[4, 2]}} tiene otra y queda
 \mbox{\texttt{[2, 4]}}. Al mezclar sale el 1; luego el 2 y el 4 salen antes que el 5,
 que sigue a la izquierda: dos cruzadas más. En total, $1 + 1 + 2 = 4$, las mismas
-cuatro inversiones (y los cuatro intercambios) de la burbuja. El código es la misma
-mezcla de arriba con un contador: lo único nuevo es la línea
-\mbox{\texttt{cruzadas += len(izquierda) - i}}.
+cuatro inversiones (y los cuatro intercambios) de la burbuja. El código es la mezcla de
+arriba con un contador. La línea que cuenta es
+\mbox{\texttt{cruzadas += len(izquierda) - i}}; además, cada llamada devuelve la lista
+ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
 
 \lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
 
@@ -318,8 +319,10 @@ más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se a
 se sacan elementos, y cuánto cuesta cada operación.
 
 \subsection{Listas}
-La \texttt{list} de Python es un \emph{arreglo dinámico}: los elementos están contiguos
-en memoria. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
+La \texttt{list} de Python es un \emph{arreglo dinámico}: una fila de casillas contiguas en
+memoria. Cada casilla guarda una referencia, que dice dónde está el elemento, y no el
+elemento mismo. Como todas miden lo mismo, la posición de la casilla $i$ se calcula sin
+recorrer las anteriores. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
 \emph{final} (\texttt{append}, \texttt{pop()}) cuesta $O(1)$ amortizado. Insertar o
 sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$,
 porque hay que correr todos los demás.
@@ -329,8 +332,9 @@ fijo? Porque el arreglo reserva más lugar del que usa (su \emph{capacidad}). Mi
 quede lugar, agregar es escribir en la siguiente casilla. Cuando se llena, pide un
 bloque más grande, copia todo y sigue: esa vez cuesta $O(n)$. El truco está en
 agrandar en \emph{proporción} a lo que ya hay y no de a una casilla. El ejemplo duplica
-la capacidad: para agregar $n$ elementos copia $1 + 2 + 4 + \dots + 2^k$, donde $2^k$
-es la última capacidad que se llenó ($2^k < n$); esa suma es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
+la capacidad: para agregar $n$ elementos (dos o más) copia $1 + 2 + 4 + \dots + 2^k$, donde
+$2^k$ es la última capacidad que quedó chica ($2^k < n$): $1 + 2$ con 4 elementos, y
+$1 + 2 + 4$ con 5. La suma completa es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
 \emph{amortizado}: alguna vez es caro, pero repartido entre todos es constante. CPython
 agranda su \texttt{list} en algo más de un octavo en vez del doble: la cota cambia
 (unas nueve copias por agregar en vez de dos), pero con cualquier crecimiento
@@ -341,7 +345,7 @@ proporcional sigue siendo una constante.
 \subsection{Listas enlazadas}
 \label{sec:enlazadas}
 Una \textbf{lista enlazada} (\emph{linked list}) también guarda los elementos en orden,
-pero no juntos en memoria. Cada elemento vive en un \textbf{nodo} (\emph{node}), que
+pero no en casillas contiguas. Cada elemento vive en un \textbf{nodo} (\emph{node}), que
 guarda dos cosas: el dato y una referencia al nodo que sigue. El último apunta a
 \texttt{None}. De la lista solo se guarda dónde está el primer nodo, la \textbf{cabeza}
 (\emph{head}); si la lista está vacía, la cabeza es \texttt{None}:
