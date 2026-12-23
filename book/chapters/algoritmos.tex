@@ -238,12 +238,10 @@ vuelve a juntar, nivel por nivel.
       \draw[arista, dashed, ->] (\de) -- (\a);
     \foreach \de/\a in {c1/d1, c2/d1, c3/d2, c4/d2, d1/e, d2/e}
       \draw[arista, ->] (\de) -- (\a);
-    \begin{scope}[every node/.style={nota, anchor=west}]
-      \node at (4.2, -0.7) {se parte};
-      \node at (4.2, -2.1) {se vuelve a partir};
-      \node at (4.2, -3.5) {se mezcla de a pares};
-      \node at (4.2, -4.9) {se mezcla lo que quedó};
-    \end{scope}
+    \node[nota, anchor=west] at (4.2, -0.7) {se parte};
+    \node[nota, anchor=west] at (4.2, -2.1) {se vuelve a partir};
+    \node[nota, anchor=west] at (4.2, -3.5) {se mezcla de a pares};
+    \node[nota, anchor=west] at (4.2, -4.9) {se mezcla lo que quedó};
   \end{tikzpicture}
   \caption[Ordenamiento por mezcla, nivel por nivel]{La mezcla ordena \texttt{[5, 1, 4, 2]}:
     las flechas cortadas parten y las enteras juntan en orden.}
@@ -316,7 +314,8 @@ ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
   \end{tabular}
 \end{table}
 
-En la práctica se usa el ordenamiento del lenguaje: \texttt{sorted()} y
+La tabla~\ref{tab:ordenamiento} pone juntos los tres. En la práctica se usa el ordenamiento
+del lenguaje: \texttt{sorted()} y
 \texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
 aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
 (\emph{runs}), ascendentes o descendentes (estos los da vuelta). Los tramos más cortos

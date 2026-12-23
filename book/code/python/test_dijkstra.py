@@ -1,7 +1,5 @@
 """Pruebas de book/code/python/dijkstra.py contra Bellman-Ford y contra el recorrido en anchura."""
 import random
-import re
-from pathlib import Path
 
 from dijkstra import MINUTOS, camino, dijkstra
 from grafos import METRO, distancias
@@ -27,22 +25,6 @@ def test_el_metro_del_libro():
     assert camino(anterior, "Museo") == ["Plaza", "Puerto", "Museo"]  # tres paradas, y no dos
     assert camino(anterior, "Estadio") == ["Plaza", "Puerto", "Museo", "Parque", "Estadio"]
     assert camino(anterior, "Luna") is None
-
-
-def test_la_figura_es_el_metro_del_ejemplo():
-    texto = (Path(__file__).parents[2] / "chapters" / "algoritmos.tex").read_text(encoding="utf-8")
-    figura = next(f for f in re.findall(r"\\begin\{figure\}.*?\\end\{figure\}", texto, re.S) if "fig:minutos" in f)
-    assert {a for a, b in re.findall(r"\\node\[nodo\] \((\w+)\) at \([^)]*\) \{(\w+)\}", figura) if a == b} == set(MINUTOS)
-    tramos = {(a, b): int(m) for a, b, m in re.findall(r"(\w+)/(\w+)/(\d+)", figura)}
-    assert tramos | {(b, a): m for (a, b), m in tramos.items()} == {
-        (a, b): m for a in MINUTOS for b, m in MINUTOS[a].items()}
-    # Los tramos gruesos son el camino que da el código, y suman lo que dice la leyenda.
-    gruesos, grosor = re.search(r"\{([^{}]*)\}\s*\\draw\[arista, line width=([\d.]+)pt", figura).groups()
-    assert float(grosor) >= 1.2  # los demás van a 0.4pt
-    distancia, anterior = dijkstra(MINUTOS, "Plaza")
-    paradas = camino(anterior, "Estadio")
-    assert re.findall(r"(\w+)/(\w+)/", gruesos) == list(zip(paradas, paradas[1:]))
-    assert f"son {distancia['Estadio']} minutos" in " ".join(figura.split())
 
 
 def test_el_metro_es_de_ida_y_vuelta():

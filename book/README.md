@@ -30,13 +30,15 @@ Desde la raíz del repo, con Python 3 y pytest:
 python3 -m pytest
 ```
 
-Corre cuatro grupos de pruebas:
+Corre cinco grupos de pruebas:
 
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
 - `tests/test_libro.py`: chequeos del `.tex`: que cada `\input`, `\include` y `\lstinputlisting` apunte a un archivo
   que existe, que los entornos y las llaves cierren, que no se repitan etiquetas y que todo ejemplo de `code/`
   aparezca en el libro. Solo uno necesita TeX, el que comprueba dónde se parte un listado al cambiar de página; sin
   `pdflatex` se salta.
+- `tests/test_figuras.py`: las figuras contra el código que ilustran, leídas del `.tex`. Cada una se rompe además a
+  propósito de varias formas, para comprobar que la prueba lo nota.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
   saltan. Cada `console.log` termina en un comentario con lo que escribe (`// 3`), y la prueba lo comprueba; un listado
   que no pueda llevarlo se anota ahí en SALIDA, y uno que necesite una página, en APARTE con su prueba. Si una línea
@@ -47,8 +49,12 @@ Corre cuatro grupos de pruebas:
 
 Se dibujan con TikZ dentro del capítulo, en un entorno `figure`, con los estilos `nodo`, `arista` y `nota` del
 preámbulo. La `\caption[corto]{largo}` lleva un título corto para el índice de figuras. Si la figura muestra lo que hace
-un ejemplo, una prueba la lee del `.tex` y la compara con el código, como `test_la_figura_es_el_arbol_del_ejemplo` en
-`code/python/test_arbol.py`: así no quedan distintos cuando uno cambia.
+un ejemplo, una prueba la lee del `.tex` y la compara con el código: así no quedan distintos cuando uno cambia. Se
+declara en `tests/test_figuras.py` con `@ilustra("fig:…")`; una figura sin declarar deja la prueba en rojo. Esa prueba
+sabe leer tres órdenes, sueltas o en un `\foreach`: `\node[nodo] (nombre) at (x, y) {rótulo};`,
+`\node[nota] at (x, y) {texto};` y `\draw[arista] (a) -- (b);`, esta con un número en medio si se escribe
+`-- node[largo] {4} (b)`. Si la figura necesita otra, se le enseña ahí. El texto
+tiene que nombrar cada figura y cada tabla con `\ref`.
 
 ## Agregar un ejemplo de código
 

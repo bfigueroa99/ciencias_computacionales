@@ -1,0 +1,267 @@
+"""Las figuras del libro contra el código que ilustran.
+
+Se dibujan a mano con TikZ, así que nada impide que queden distintas. `interpretar` saca del .tex lo que ve
+el lector (rótulos, lugares, notas, líneas y leyenda) y rechaza lo que no sabe leer, para que nada quede sin
+revisar. Cada figura se declara con `@ilustra` y compara todo eso con lo que da el código.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+from typing import NamedTuple
+
+import pytest
+
+LIBRO = Path(__file__).parents[1] / "book"
+CAPITULOS = sorted((LIBRO / "chapters").glob("*.tex"))
+
+
+class Linea(NamedTuple):
+    de: str
+    a: str
+    rotulo: str  # vacío si no lleva
+    estilo: str
+
+
+class Figura(NamedTuple):
+    nodos: dict  # rótulo -> (x, y)
+    notas: dict  # (x, y) -> texto suelto
+    lineas: list  # Linea, por los rótulos de sus nodos
+    leyenda: str
+
+
+_NUMERO = r"-?\d+(?:\.\d+)?"
+_LUGAR = rf"\((?P<x>{_NUMERO}), (?P<y>{_NUMERO})\)"
+# Las tres órdenes que se saben leer: un nodo con nombre, una nota suelta y una línea entre dos nodos.
+_NODO = re.compile(rf"\\node\[nodo\] \((?P<nombre>\w+)\) at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
+_NOTA = re.compile(rf"\\node\[nota(?:, anchor=\w+)?\] at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
+_LINEA = re.compile(r"\\draw\[(?P<estilo>[^\]]*)\] \((?P<de>\w+)\) -- (?:node\[largo\] \{(?P<rotulo>[^{}]*)\} )?\((?P<a>\w+)\);")
+_CICLO = re.compile(r"\\foreach (?P<variables>[\\\w/]+) in \{(?P<valores>[^{}]*)\}\s*(?P<cuerpo>\\(?:node|draw)[^;]*;)")
+
+
+def _sin_comentarios(ruta):
+    return re.sub(r"(?<!\\)%.*", "", ruta.read_text(encoding="utf-8"))
+
+
+def _entornos(nombre):
+    return [e for ruta in CAPITULOS for e in re.findall(
+        rf"\\begin\{{{nombre}\}}.*?\\end\{{{nombre}\}}", _sin_comentarios(ruta), re.S)]
+
+
+def _figuras():
+    """{etiqueta: texto del entorno figure}, sin comentarios."""
+    return {re.search(r"\\label\{([^}]+)\}", f).group(1): f for f in _entornos("figure")}
+
+
+def _desplegar(dibujo):
+    """Cada \\foreach, escrito de corrido: una orden por vuelta."""
+    def vueltas(m):
+        variables = m["variables"].split("/")
+        ordenes = []
+        for valores in m["valores"].split(","):
+            orden = m["cuerpo"]
+            for variable, valor in zip(variables, valores.strip().split("/"), strict=True):
+                orden = re.sub(re.escape(variable) + r"(?![a-zA-Z])", valor, orden)
+            ordenes.append(orden)
+        return "\n".join(ordenes)
+    return _CICLO.sub(vueltas, dibujo)
+
+
+def interpretar(texto):
+    dibujo, = re.findall(r"\\begin\{tikzpicture\}(?:\[.*\]\n)?(.*?)\\end\{tikzpicture\}", texto, re.S)
+    dibujo = _desplegar(dibujo)
+    nodos, notas, nombres = {}, {}, {}
+    for m in _NODO.finditer(dibujo):
+        lugar = float(m["x"]), float(m["y"])
+        assert m["rotulo"] not in nodos, f"rótulo repetido: {m['rotulo']}"
+        assert all(abs(lugar[0] - x) >= 2 or abs(lugar[1] - y) >= 1 for x, y in nodos.values()), f"{m['rotulo']} tapa a otro"
+        nodos[m["rotulo"]] = lugar
+        nombres[m["nombre"]] = m["rotulo"]
+    for m in _NOTA.finditer(dibujo):
+        lugar = float(m["x"]), float(m["y"])
+        assert lugar not in notas, f"dos notas en {lugar}"
+        notas[lugar] = m["rotulo"]
+    lineas = [Linea(nombres[m["de"]], nombres[m["a"]], m["rotulo"] or "", m["estilo"]) for m in _LINEA.finditer(dibujo)]
+    # Lo que quede sin leer es algo que nadie estaría revisando.
+    for orden in (_NODO, _NOTA, _LINEA):
+        dibujo = orden.sub("", dibujo)
+    assert not dibujo.strip(), f"la prueba no sabe leer: {dibujo.strip()}"
+    leyenda = re.search(r"\\caption\[[^\]]*\]\{(.*)\}\s*\\label", texto, re.S).group(1)
+    return Figura(nodos, notas, lineas, " ".join(leyenda.split()))
+
+
+ILUSTRA = {}
+
+
+def ilustra(etiqueta):
+    """Registra la comprobación de una figura: recibe la Figura y falla si no es la del código."""
+    def registrar(comprobar):
+        ILUSTRA[etiqueta] = comprobar
+        return comprobar
+    return registrar
+
+
+@pytest.fixture(autouse=True)
+def _con_los_ejemplos(monkeypatch):
+    monkeypatch.syspath_prepend(str(LIBRO / "code" / "python"))
+
+
+@ilustra("fig:mezcla")
+def _mezcla(figura):
+    from mezcla import ordenar_mezcla
+
+    pisos = {}
+    for rotulo, (x, y) in sorted(figura.nodos.items(), key=lambda n: n[1]):
+        pisos.setdefault(y, []).append(json.loads(rotulo))
+    altos = sorted(pisos, reverse=True)
+    [entera], mitades, sueltos, pares, [ordenada] = (pisos[y] for y in altos)
+    assert (mitades, sueltos) == ([entera[:2], entera[2:]], [[x] for x in entera])
+    assert (pares, ordenada) == ([ordenar_mezcla(m) for m in mitades], ordenar_mezcla(entera))
+    # Las cortadas parten y las enteras juntan, siempre hacia abajo.
+    a, (b1, b2), (c1, c2, c3, c4), (d1, d2), e = entera, mitades, sueltos, pares, ordenada
+    parte = [(a, b1), (a, b2), (b1, c1), (b1, c2), (b2, c3), (b2, c4)]
+    junta = [(c1, d1), (c2, d1), (c3, d2), (c4, d2), (d1, e), (d2, e)]
+    assert figura.lineas == [Linea(str(x), str(y), "", "arista, dashed, ->") for x, y in parte] + [
+        Linea(str(x), str(y), "", "arista, ->") for x, y in junta]
+    # Cada lista está centrada sobre sus dos pedazos, o bajo ellos, y cada nota entre los pisos que explica.
+    centro = {n: x for n, (x, _) in figura.nodos.items()}
+    for grande, p, q in ((a, b1, b2), (b1, c1, c2), (b2, c3, c4), (d1, c1, c2), (d2, c3, c4), (e, d1, d2)):
+        assert (centro[str(p)] + centro[str(q)]) / 2 == centro[str(grande)]
+    assert {x for x, _ in figura.notas} == {4.2} and max(centro.values()) == 3  # a la derecha del dibujo
+    assert {round(y, 6): texto for (_, y), texto in figura.notas.items()} == dict(zip((round((y + z) / 2, 6) for y, z in zip(altos, altos[1:])), (
+        "se parte", "se vuelve a partir", "se mezcla de a pares", "se mezcla lo que quedó"), strict=True))
+    assert figura.leyenda == (rf"La mezcla ordena \texttt{{{entera}}}: las flechas cortadas parten y las enteras "
+                              "juntan en orden.")
+
+
+@ilustra("fig:metro")
+def _metro(figura):
+    from grafos import METRO, distancias
+
+    assert set(figura.nodos) == set(METRO)
+    assert sorted(tuple(sorted((l.de, l.a))) for l in figura.lineas) == sorted(
+        {tuple(sorted((a, b))) for a in METRO for b in METRO[a]})
+    assert {(l.rotulo, l.estilo) for l in figura.lineas} == {("", "arista")}
+    d = distancias(METRO, "Plaza")
+    columna = {x: f"distancia {d[n]}" if n in d else "no se llega" for n, (x, _) in figura.nodos.items()}
+    assert figura.notas == {(x, -2): texto for x, texto in columna.items()}
+    assert {n: columna[x] for n, (x, _) in figura.nodos.items()} == {
+        n: f"distancia {d[n]}" if n in d else "no se llega" for n in METRO}
+    assert [columna[x] for x in sorted(columna)] == sorted(columna.values())  # de izquierda a derecha
+    assert all(abs(y) <= 1 for _, y in figura.nodos.values())  # sobre sus notas
+    assert max(d, key=d.get) == "Estadio" and set(METRO) - set(d) == {"Isla"} and METRO["Isla"] == []
+    assert figura.leyenda == ("El metro del ejemplo, ordenado por capas: de Plaza a Estadio, cada columna está una "
+                              "arista más lejos. Isla no tiene tramos y no se llega.")
+
+
+@ilustra("fig:arbol")
+def _arbol(figura):
+    from arbol import ArbolBusqueda
+    from test_arbol import DEL_LIBRO
+
+    arbol = ArbolBusqueda(DEL_LIBRO)
+    *primeros, ultimo = DEL_LIBRO
+    assert figura.leyenda == (rf"Al insertar {', '.join(map(str, primeros))} y {ultimo}, en ese orden, queda este árbol, "
+                              rf"de altura {arbol.altura()} (sección~\ref{{sec:altura}}).")
+
+    def aristas(nodo):
+        for hijo in filter(None, (nodo.izquierda, nodo.derecha)):
+            yield nodo.dato, hijo.dato
+            yield from aristas(hijo)
+
+    lugar = {int(n): xy for n, xy in figura.nodos.items()}
+    assert sorted((int(l.de), int(l.a)) for l in figura.lineas) == sorted(aristas(arbol.raiz))
+    assert {(l.rotulo, l.estilo) for l in figura.lineas} == {("", "arista")} and not figura.notas
+    # De izquierda a derecha se leen en orden, y todos los pisos tienen el mismo alto.
+    assert sorted(lugar, key=lugar.get) == list(arbol)
+    assert {round(lugar[a][1] - lugar[b][1], 6) for a, b in aristas(arbol.raiz)} == {1.2}
+
+
+@ilustra("fig:minutos")
+def _minutos(figura):
+    from dijkstra import MINUTOS, camino, dijkstra
+
+    distancia, anterior = dijkstra(MINUTOS, "Plaza")
+    paradas = camino(anterior, "Estadio")
+    por_el_camino = set(zip(paradas, paradas[1:]))
+    # Los tramos gruesos son el camino que da el código, y suman lo que dice la leyenda.
+    esperadas = [(a, b, str(m), "arista, line width=1.6pt" if {(a, b), (b, a)} & por_el_camino else "arista")
+                 for a in MINUTOS for b, m in MINUTOS[a].items() if a < b]
+    assert sorted((*sorted((l.de, l.a)), l.rotulo, l.estilo) for l in figura.lineas) == sorted(esperadas)
+    assert set(figura.nodos) == set(MINUTOS) and not figura.notas
+    assert figura.leyenda == (f"Un metro con los minutos de cada tramo. De Plaza a Estadio, lo más corto son "
+                              f"{distancia['Estadio']} minutos: los tramos gruesos.")
+
+
+def test_cada_figura_del_libro_tiene_su_comprobacion():
+    assert set(_figuras()) == set(ILUSTRA)
+    assert len(_entornos("tikzpicture")) == len(ILUSTRA)  # ninguna suelta, fuera de un figure
+
+
+@pytest.mark.parametrize("etiqueta", sorted(ILUSTRA))
+def test_la_figura_es_la_del_codigo(etiqueta):
+    ILUSTRA[etiqueta](interpretar(_figuras()[etiqueta]))
+
+
+def _con_otro_rotulo(texto):
+    return re.sub(r"(\\node\[nodo\] \(\w+\) at \([^)]*\) \{)[^{}]*\}", r"\1[99]}", texto, count=1)
+
+
+def _con_un_nodo_corrido(texto):
+    # El último nodo con nombre, a la izquierda de todo.
+    *_, ultimo = re.finditer(rf"\\node\[nodo\] \(\w+\) at \(({_NUMERO}),", texto)
+    return texto[:ultimo.start(1)] + "-9" + texto[ultimo.end(1):]
+
+
+def _con_una_linea_menos(texto):
+    return re.sub(r"\\draw[^;]*;", "", _desplegar(texto), count=1)
+
+
+def _con(orden):
+    return lambda texto: texto.replace(r"\end{tikzpicture}", orden + r"\end{tikzpicture}")
+
+
+def _con_otra_leyenda(texto):
+    return re.sub(r"(\\caption\[[^\]]*\]\{)", r"\1No: ", texto)
+
+
+def _con_otra_linea(texto):
+    return texto.replace(r"\draw[arista", r"\draw[arista, ultra thick", 1)
+
+
+# En un mapa de tramos con largo el lugar de cada estación no dice nada: correrla no es un error.
+SIN_LUGAR = {"fig:minutos"}
+
+
+ROTURAS = {
+    "otro rótulo": _con_otro_rotulo,
+    "nodo corrido": _con_un_nodo_corrido,
+    "línea de menos": _con_una_linea_menos,
+    "otro grosor": _con_otra_linea,
+    "otra leyenda": _con_otra_leyenda,
+    "nodo de más": _con(r"\node[nodo] (zz) at (20, -20) {99};"),
+    "nota de más": _con(r"\node[nota] at (20, -20) {99};"),
+    "nodo sin nombre": _con(r"\node[nodo] at (20, -20) {99};"),
+    "dibujo que no se sabe leer": _con(r"\filldraw (0, 0) circle (1);"),
+}
+
+
+@pytest.mark.parametrize("etiqueta, romper", [
+    pytest.param(e, f, id=f"{e}: {como}") for e in sorted(ILUSTRA) for como, f in ROTURAS.items()
+    if not (como == "nodo corrido" and e in SIN_LUGAR)])
+def test_una_figura_rota_no_pasa(etiqueta, romper):
+    # La prueba de la prueba: sin esto, una comprobación floja se ve igual que una buena.
+    sana = _figuras()[etiqueta]
+    rota = romper(sana)
+    assert rota != sana
+    with pytest.raises((AssertionError, KeyError, ValueError)):
+        ILUSTRA[etiqueta](interpretar(rota))
+
+
+def test_toda_figura_y_tabla_se_nombra_en_el_texto():
+    # Los flotantes se corren de página: si nadie los nombra, el lector no sabe cuándo mirarlos.
+    flotantes = _entornos("figure") + _entornos("table")
+    etiquetas = [e for f in flotantes for e in re.findall(r"\\label\{([^}]+)\}", f)]
+    assert flotantes and len(etiquetas) == len(flotantes)
+    texto = "".join(map(_sin_comentarios, CAPITULOS))
+    assert [e for e in etiquetas if f"\\ref{{{e}}}" not in texto] == []

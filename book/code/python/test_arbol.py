@@ -1,12 +1,9 @@
 """Pruebas de book/code/python/arbol.py contra un set y sorted."""
 import random
-import re
-from pathlib import Path
 
 import pytest
 from arbol import ArbolBusqueda
 
-CAPITULO = Path(__file__).parents[2] / "chapters" / "algoritmos.tex"
 DEL_LIBRO = [8, 3, 10, 1, 6, 14, 4]
 
 
@@ -27,31 +24,6 @@ def test_el_arbol_del_libro():
     assert list(a) == [1, 3, 4, 6, 8, 10, 14]
     assert a.altura() == 3
     assert 6 in a and 7 not in a
-
-
-def test_la_figura_es_el_arbol_del_ejemplo():
-    texto = CAPITULO.read_text(encoding="utf-8")
-    figura = next(f for f in re.findall(r"\\begin\{figure\}.*?\\end\{figure\}", texto, re.S) if "fig:arbol" in f)
-    dibujados = re.findall(r"\((n\d+)\) at \(([-\d.]+), ([-\d.]+)\) \{(\d+)\}", figura)
-    rotulo = {nombre: int(dato) for nombre, _, _, dato in dibujados}
-    lugar = {int(dato): (float(x), float(y)) for _, x, y, dato in dibujados}
-    arbol = ArbolBusqueda(DEL_LIBRO)
-
-    def aristas(nodo):
-        for hijo in filter(None, (nodo.izquierda, nodo.derecha)):
-            yield nodo.dato, hijo.dato
-            yield from aristas(hijo)
-
-    assert figura.count(r"\node") == len(lugar) == len(DEL_LIBRO)
-    lineas = re.findall(r"(n\d+)/(n\d+)", figura)
-    assert {(rotulo[a], rotulo[b]) for a, b in lineas} == set(aristas(arbol.raiz))
-    # De izquierda a derecha se leen en orden, y todos los pisos tienen el mismo alto.
-    assert sorted(lugar, key=lugar.get) == list(arbol)
-    assert {round(lugar[a][1] - lugar[b][1], 6) for a, b in aristas(arbol.raiz)} == {1.2}
-    leyenda = " ".join(figura[figura.index("]{Al insertar"):].split())
-    orden, altura = re.search(r"insertar (.*?), en ese orden, .*? altura (\d+)", leyenda).groups()
-    assert [int(n) for n in re.findall(r"\d+", orden)] == DEL_LIBRO
-    assert int(altura) == arbol.altura()
 
 
 def test_borrar_los_tres_casos_del_libro():
