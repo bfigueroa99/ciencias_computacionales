@@ -53,7 +53,7 @@ def en_profundidad(grafo, origen):
     pila = [origen]
     while pila:
         nodo = pila.pop()
-        if nodo not in visitados:
+        if nodo not in visitados:  # puede haber entrado varias veces
             visitados.add(nodo)
             orden.append(nodo)
             pila.extend(reversed(grafo[nodo]))  # sale primero el primer vecino

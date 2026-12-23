@@ -567,13 +567,16 @@ Se marcan al \emph{entrar} a la cola, para que ninguno entre dos veces.
 \subsection{Recorrido en profundidad}
 El \textbf{recorrido en profundidad} (\emph{depth-first search}, DFS) hace lo contrario:
 sigue por el primer vecino mientras pueda y vuelve atrás recién cuando no le queda uno sin
-visitar. Es el mismo esquema con una pila en vez de una cola, y también se puede escribir con
+visitar. Usa una pila en vez de una cola, y cambia cuándo se marca un nodo: al \emph{salir}
+de la pila. Marcarlo al entrar le quitaría el turno: Puerto entra a la pila apenas se mira
+Plaza, pero le toca recién después de Parque. Por eso un mismo nodo puede estar varias veces
+en la pila, y al sacarlo de nuevo se ignora. También se puede escribir con
 recursión, que usa la pila de llamadas. No da caminos cortos: en el ejemplo visita Puerto
 después de Parque, aunque está al lado de Plaza. Sirve para saber a qué se llega, para
 encontrar ciclos y para ordenar tareas que dependen unas de otras.
 
-\textbf{Costo.} Los dos visitan cada nodo una vez y miran cada lista de vecinos una vez:
-$O(V + E)$. Si las aristas tienen un largo o un costo distinto (kilómetros, minutos), la
+\textbf{Costo.} Los dos visitan una vez cada nodo al que se llega y miran una vez su lista de
+vecinos: a lo más, $O(V + E)$. Si las aristas tienen un largo o un costo distinto (kilómetros, minutos), la
 menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza.
 
 \lstinputlisting[language=Python, caption={Grafos: recorrido en anchura, camino más corto y recorrido en profundidad}]{code/python/grafos.py}
