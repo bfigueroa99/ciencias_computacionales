@@ -411,3 +411,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #53
 - Siguiente: en el índice de listados, el título largo de «Tipos de datos» llega hasta el número de página. La entrada anterior dice 32 páginas y el PDF final de esa iteración tenía 33.
+
+## Loop 39 · CONTENIDO · 2026-12-23
+- Qué: sección «Tablas de Dispersión»: la casilla calculada, los choques, el factor de carga y el costo promedio, el peor caso (claves con patrón o a propósito) y para qué sirve, con `book/code/python/dispersion.py` (tabla con encadenamiento que crece y «dos números que suman») y 13 pruebas. La búsqueda lineal deja de ser la única salida sin orden, y «hashables» enlaza con la sección.
+- Por qué: el libro usaba `dict` y `set` sin decir por qué son rápidos ni qué es ser hashable.
+- Verificación: nueve mutaciones atrapadas; al azar contra `dict` y contra fuerza bruta; `hash(3)`, `hash(20) % 8`, `hash(11) % 8` y `hash("a")` en dos ejecuciones; `python3 loop/loop.py puerta` → VERDE con 243 pruebas (base 243) y `pdf: el PDF compila (36 páginas, 0 cajas desbordadas, base 0)` (base anterior, 230).
+- Rinde: producto
+- Skills: test-driven-development, verification-before-completion, revision-adversaria; de turno writing-shape (cada bloque se apoya en el anterior; el factor de carga se nombra cuando hace falta)
+- Revisión: subagente (listo con reservas; aplicados los cinco: un comentario decía que toda clave cambia de casilla al crecer, el momento de crecer no tenía prueba, las claves con patrón, el enlace con «hashables», una frase ambigua)
+- Issues: sin pedidos
+- PR: #54
+- Siguiente: árboles y grafos no están en el libro; Python no tiene sección de funciones, clases ni excepciones.
