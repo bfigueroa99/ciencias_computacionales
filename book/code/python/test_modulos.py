@@ -53,9 +53,11 @@ def test_un_archivo_propio_tapa_al_de_la_biblioteca(correr):
 
 
 def test_a_un_integrado_en_python_no_se_lo_tapa(correr):
-    assert "sys" in sys.builtin_module_names
-    archivos = {"sys.py": "print('el propio')\n", "main.py": "import sys\nprint(sys.version_info[0])\n"}
-    assert correr(archivos, "main.py")[0] == ["3"]
+    cargados = correr({}, "-c", "import sys; print(*sys.modules, sep='\\n')")[0]
+    # uno que no esté ya cargado al partir: así se ve que lo busca antes en Python que en la carpeta
+    for nombre in ["sys", next(m for m in sys.builtin_module_names if m not in cargados)]:
+        archivos = {f"{nombre}.py": "print('el propio')\n", "main.py": f"import {nombre}\nprint('listo')\n"}
+        assert correr(archivos, "main.py")[0] == ["listo"]
 
 
 def test_importar_todo_no_trae_los_que_parten_con_guion_bajo(correr):
@@ -91,6 +93,9 @@ def test_un_paquete_y_los_dos_puntos_de_partida(correr):
     }
     assert correr(archivos, "main.py")[0] == ["19 tienda.boleta"]
     assert correr(archivos, "-m", "tienda.boleta")[0] == ["19 __main__"]
+    sin_punto = {"tienda/boleta.py": "from precios import IVA\nprint(IVA)\n"}
+    assert "No module named 'precios'" in correr(sin_punto, "main.py")[1]
+    assert correr(sin_punto, "tienda/boleta.py")[0] == ["19"]
     salida, error = correr(archivos, "tienda/boleta.py")  # corrido suelto no sabe de qué paquete es
     assert salida == [] and "ImportError: attempted relative import" in error
 

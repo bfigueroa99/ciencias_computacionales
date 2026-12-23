@@ -394,20 +394,20 @@ import collections as col      # el módulo, con un nombre más corto: col.deque
 \end{lstlisting}
 Con la primera se ve de dónde viene cada cosa. La segunda es más corta, pero crea un nombre \emph{nuevo}, que
 apunta al valor de ese momento: si el módulo cambia después su variable, este no se entera. Existe
-además \mbox{\texttt{from math import *}}, que trae todos los que no parten con guion bajo; se evita, porque puede tapar uno propio y después no se sabe
+además \mbox{\texttt{from math import *}}, que trae casi todos (no los que parten con guion bajo); se evita, porque puede tapar uno propio y después no se sabe
 de dónde salió ninguno.
 
 \subsection{Dónde lo busca}
 Python revisa una lista de carpetas, \texttt{sys.path}, y se queda con el primero que calza. La primera es la
-del archivo que se está corriendo, así que un archivo encuentra a sus vecinos. Después vienen la
+del archivo que se ejecutó, así que ese archivo encuentra a sus vecinos. Después vienen la
 biblioteca estándar y lo que se haya instalado. De ahí sale un error clásico: con un archivo propio que se
 llame \texttt{random.py}, \mbox{\texttt{import random}} trae ese y no el de Python, y
-\texttt{random.randint} «no existe». (Con unos pocos no pasa, como \texttt{sys}, porque están dentro del
-programa de Python y van antes que las carpetas.)
+\texttt{random.randint} «no existe». (Con algunos no pasa, como \texttt{sys}: están dentro del
+programa de Python, y esos van antes que las carpetas.)
 
 Otro error es el \textbf{import circular}: \texttt{a.py} importa de \texttt{b.py}, y \texttt{b.py} de
-\texttt{a.py}. Al llegar a la segunda vuelta \texttt{a} está a medio correr. Si se le pide un nombre con
-\texttt{from}, todavía no lo tiene, y sale \texttt{ImportError}. Con \texttt{import a} y usándolo después, dentro de una
+\texttt{a.py}. Al llegar a la segunda vuelta \texttt{a} está a medio correr. Si se le pide con
+\texttt{from} un nombre que define más abajo, todavía no lo tiene, y sale \texttt{ImportError}. Con \texttt{import a} y usándolo después, dentro de una
 función, puede funcionar. Pero casi siempre significa que lo que los dos necesitan tiene que ir en un tercer
 archivo.
 
@@ -418,9 +418,11 @@ puede estar vacío y corre al importarla. Por ejemplo, junto a \texttt{main.py},
 
 Desde \texttt{main.py} se escribe \mbox{\texttt{from tienda import boleta}}. Dentro del paquete, un módulo llama
 a su vecino con un punto, que quiere decir «en este mismo paquete»:
-\mbox{\texttt{from .precios import IVA}}. Ese punto solo funciona si Python sabe que el archivo es parte de un
+\mbox{\texttt{from .precios import IVA}}. Sin él, al correr \texttt{main.py} Python lo buscaría junto a
+\texttt{main.py}, y ahí no está. El punto solo funciona si Python sabe que el archivo es parte de un
 paquete. Por eso falla al correrlo suelto, con \texttt{python3 tienda/boleta.py}. Con
-\texttt{python3 -m tienda.boleta}, desde la carpeta de \texttt{main.py}, sí funciona.
+\texttt{python3 -m tienda.boleta} sí funciona: \texttt{-m} ejecuta un módulo por su nombre completo, y lo busca
+desde la carpeta en que uno está, que aquí es la de \texttt{main.py}.
 
 \subsection{Los de otros y los entornos virtuales}
 Los paquetes de otras personas se instalan con \texttt{pip}, desde el índice \emph{PyPI}. Conviene hacerlo en
