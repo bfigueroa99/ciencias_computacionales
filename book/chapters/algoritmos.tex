@@ -534,3 +534,49 @@ Lo que se pierde es el orden de las claves. Una tabla no sirve para pedir «la m
 ordenada. (El \texttt{dict} recuerda el orden en que se insertaron, que es otra cosa.)
 
 \lstinputlisting[language=Python, caption={Tabla de dispersión con encadenamiento, y un uso del \texttt{dict}}]{code/python/dispersion.py}
+
+\section{Grafos}
+\label{sec:grafos}
+Un \textbf{grafo} (\emph{graph}) son cosas y conexiones entre ellas. Las cosas se llaman
+\textbf{nodos} (\emph{nodes}, o vértices) y las conexiones, \textbf{aristas} (\emph{edges}).
+Las estaciones de un metro y sus tramos, las páginas web y sus enlaces o las materias de una
+carrera y sus requisitos son grafos. Si la conexión vale en los dos sentidos, como un tramo
+de metro, el grafo es \emph{no dirigido}; si tiene sentido, como un enlace, es
+\emph{dirigido}.
+
+La forma más usada de guardarlo es la \textbf{lista de adyacencia} (\emph{adjacency list}):
+para cada nodo, la lista de sus \emph{vecinos}, los nodos a los que llega con una arista. En
+Python es un \texttt{dict} de listas. Ocupa $O(V + E)$, donde $V$ es la cantidad de nodos y
+$E$ la de aristas. En uno no dirigido cada arista se anota dos veces, una en cada extremo.
+
+\subsection{Recorrido en anchura: el camino más corto}
+El \textbf{recorrido en anchura} (\emph{breadth-first search}, BFS) avanza por capas: primero
+el origen, después los que están a una arista, después los que están a dos. Usa una cola: se
+saca un nodo, y sus vecinos nuevos entran al final. Como los de una capa entraron antes que
+los de la siguiente, también salen antes.
+
+Por eso la primera vez que se llega a un nodo es por un camino con la \emph{menor cantidad de
+aristas}. Si se anota desde qué nodo se llegó a cada uno, el camino se arma al final,
+yendo de vuelta desde el destino. En el metro del ejemplo, desde Plaza: a distancia 1 están
+Museo y Puerto; a 2, Parque y Faro; a 3, Estadio. A Isla no se llega.
+
+Hay que marcar los nodos ya vistos. Un grafo puede tener vueltas (\emph{ciclos}), como
+Plaza, Museo, Parque, Puerto y otra vez Plaza, y sin la marca el recorrido no termina nunca.
+Se marcan al \emph{entrar} a la cola, para que ninguno entre dos veces.
+
+\subsection{Recorrido en profundidad}
+El \textbf{recorrido en profundidad} (\emph{depth-first search}, DFS) hace lo contrario:
+sigue por el primer vecino mientras pueda y vuelve atrás recién cuando no le queda uno sin
+visitar. Usa una pila en vez de una cola, y cambia cuándo se marca un nodo: al \emph{salir}
+de la pila. Marcarlo al entrar le quitaría el turno: Puerto entra a la pila apenas se mira
+Plaza, pero le toca recién después de Parque. Por eso un mismo nodo puede estar varias veces
+en la pila, y al sacarlo de nuevo se ignora. También se puede escribir con
+recursión, que usa la pila de llamadas. No da caminos cortos: en el ejemplo visita Puerto
+después de Parque, aunque está al lado de Plaza. Sirve para saber a qué se llega, para
+encontrar ciclos y para ordenar tareas que dependen unas de otras.
+
+\textbf{Costo.} Los dos visitan una vez cada nodo al que se llega y miran una vez su lista de
+vecinos: a lo más, $O(V + E)$. Si las aristas tienen un largo o un costo distinto (kilómetros, minutos), la
+menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza.
+
+\lstinputlisting[language=Python, caption={Grafos: recorrido en anchura, camino más corto y recorrido en profundidad}]{code/python/grafos.py}
