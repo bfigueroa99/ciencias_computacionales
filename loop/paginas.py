@@ -70,6 +70,9 @@ def main(args, raiz=RAIZ):
     if destino.is_relative_to(raiz.resolve()):
         print("esa carpeta está dentro del repo: elige otra")
         return 1
+    if destino.exists() and not destino.is_dir():
+        print(f"{destino} no es una carpeta")
+        return 1
     if not shutil.which("latexmk"):
         print("no hay latexmk: python3 loop/loop.py entorno --instalar")
         return 1
@@ -78,11 +81,15 @@ def main(args, raiz=RAIZ):
     if base.returncode:
         print("no encuentro origin/dev: python3 loop/loop.py entorno")
         return 1
-    diff = sh("git", "-c", "core.quotePath=false", "diff", "-U0", "--no-ext-diff", "--no-color", "--src-prefix=a/",
-              "--dst-prefix=b/", base.stdout.strip(), "--", "book", cwd=raiz)
-    cambios = lineas_cambiadas(diff.stdout)
-    for ruta in sh("git", "ls-files", "-o", "-z", "--exclude-standard", "--", "book", cwd=raiz).stdout.split("\0"):
+    base = base.stdout.strip()
+    diff = sh("git", "-c", "core.quotePath=false", "diff", "-U0", "--no-renames", "--no-ext-diff", "--no-color",
+              "--src-prefix=a/", "--dst-prefix=b/", base, "--", "book", cwd=raiz).stdout
+    cambios = lineas_cambiadas(diff)
+    for ruta in sh("git", "diff", "--name-only", "-z", "--no-renames", base, "--", "book", cwd=raiz).stdout.split("\0"):
         if ruta:
+            cambios.setdefault(ruta, set())  # lo que se borró entero o no es texto no trae líneas
+    for ruta in sh("git", "ls-files", "-o", "-z", "--exclude-standard", "--", "book", cwd=raiz).stdout.split("\0"):
+        if (raiz / ruta).is_file():
             cambios[ruta] = set(range(1, (raiz / ruta).read_bytes().count(b"\n") + 2))
     if not cambios:
         print("nada cambió en book/")
@@ -102,14 +109,18 @@ def main(args, raiz=RAIZ):
     todas = set()
     for ruta, lineas in sorted(cambios.items()):
         anotadas = donde.get(ruta.removeprefix("book/"))
-        if anotadas:
+        if anotadas and lineas:
             paginas = paginas_de(lineas, anotadas)
             todas |= paginas
             print(f"{ruta}: {', '.join(map(str, sorted(paginas)))}")
         elif ruta.startswith("book/structure/"):
             print(f"{ruta}: puede cambiar cualquier página")
+        elif not (raiz / ruta).exists():
+            print(f"{ruta}: se borró")
         else:
-            print(f"{ruta}: no sale en el PDF")
+            print(f"{ruta}: no encuentro su página")
+    if re.search(r"^[-+].*\\(chapter|(sub)*section|caption)\b", diff, re.M):
+        print("cambió un título o una leyenda: mira también el índice")
     print(f"PDF: {destino / 'main.pdf'}")
     if not shutil.which("pdftoppm"):
         print("sin pdftoppm no hay imágenes (viene en poppler-utils): abre el PDF en esas páginas")

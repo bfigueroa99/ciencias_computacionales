@@ -990,6 +990,15 @@ class Paginas(unittest.TestCase):
             rc, salida = self.correr(d, carpeta="repo/fotos")
             self.assertEqual((rc, "dentro del repo" in salida), (1, True), salida)
             self.assertFalse(Path(d, "repo/fotos").exists())
+            rc, salida = self.correr(d, carpeta="repo/book/main.tex")
+            self.assertEqual(rc, 1)
+            Path(d, "suelto").write_text("", encoding="utf-8")
+            rc, salida = self.correr(d, carpeta="suelto")
+            self.assertEqual((rc, "no es una carpeta" in salida), (1, True), salida)
+            subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/dev"], cwd=Path(d, "repo"), check=True)
+            with mock.patch.object(paginas.shutil, "which", return_value="x"):
+                rc, salida = self.correr(d)
+            self.assertEqual((rc, "no encuentro origin/dev" in salida), (1, True), salida)
 
     # Sin latexmk estas no corren, y la puerta no aprueba igual: el paso «pdf» sale «entorno».
     @CON_LATEX
@@ -1003,9 +1012,29 @@ class Paginas(unittest.TestCase):
             rc, salida = self.correr(d)
             self.assertEqual(rc, 0, salida)
             self.assertIn("book/chapters/ñandú.tex: 4, 5, 6\n", salida)
-            self.assertIn("book/test_x.py: no sale en el PDF\n", salida)
+            self.assertIn("book/test_x.py: no encuentro su página\n", salida)
             subprocess.run(["git", "add", "."], cwd=libro, check=True, capture_output=True)
             self.assertEqual(self.correr(d), (rc, salida))  # con o sin git add, lo mismo
+
+    @CON_LATEX
+    def test_dice_lo_que_se_borro_y_avisa_del_indice(self):
+        with tempfile.TemporaryDirectory() as d:
+            libro = self.repo(d)
+            (libro / "foto.png").write_bytes(b"\0\1")
+            (libro / "viejo.py").write_text("x = 1\n", encoding="utf-8")
+            for orden in (["add", "."], ["-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false",
+                                         "commit", "-qm", "x"], ["update-ref", "refs/remotes/origin/dev", "HEAD"]):
+                subprocess.run(["git", *orden], cwd=libro.parent, check=True, capture_output=True)
+            (libro / "viejo.py").unlink()
+            (libro / "foto.png").write_bytes(b"\0\2")
+            rc, salida = self.correr(d)
+            self.assertEqual(rc, 0, salida)
+            self.assertIn("book/viejo.py: se borró\n", salida)
+            self.assertIn("book/foto.png: no encuentro su página\n", salida)
+            self.assertNotIn("índice", salida)
+            uno = libro / "chapters/uno.tex"
+            uno.write_text(uno.read_text(encoding="utf-8").replace("Segunda.", "\\section{Otra}"), encoding="utf-8")
+            self.assertIn("mira también el índice\n", self.correr(d)[1])
 
     @CON_LATEX
     def test_la_carpeta_puede_venir_de_otro_clon(self):
