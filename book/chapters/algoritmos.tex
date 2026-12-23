@@ -4,9 +4,8 @@
 Las estructuras de datos son formas de organizar y almacenar datos en un computador para que puedan ser utilizados de manera eficiente.
 
 Un \textbf{algoritmo} es una receta finita y precisa para resolver un problema: recibe
-una entrada, sigue pasos sin ambigüedad y termina con una salida. Una
-\textbf{estructura de datos} es la forma en que el algoritmo guarda lo que trabaja.
-Las dos se eligen juntas: el mismo problema puede ser lento o rápido según cómo estén
+una entrada, sigue pasos sin ambigüedad y termina con una salida. El algoritmo y la
+\textbf{estructura de datos} se eligen juntos: el mismo problema puede ser lento o rápido según cómo estén
 guardados los datos.
 
 \subsection{Cuánto cuesta un algoritmo}
@@ -89,6 +88,10 @@ primero cuyo cuadrado se pasa de $n$, y responde el anterior. Para $n = 10^{12}$
 \texttt{bisect\_right(datos, x)}, la \emph{siguiente} a la última; su resta es cuántas
 veces está.
 
+Este listado y otros del capítulo usan tres cosas de Python que se explican en la
+sección~\ref{sec:funciones}: \texttt{lambda}, que es una función sin nombre; los parámetros con
+un valor por omisión, y las comprensiones, que arman una lista en una sola expresión.
+
 \lstinputlisting[language=Python, caption={Buscar una frontera: dónde empieza, cuántas hay y la raíz entera}]{code/python/frontera.py}
 
 \subsection{Cuando el costo explota: todos los subconjuntos}
@@ -129,10 +132,6 @@ una lista \emph{nueva}: no modifican la original.
 Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
 quedan en el mismo orden relativo que tenían en la entrada. Importa cuando se ordena
 por un criterio y luego por otro (por ejemplo, primero por nombre y después por curso).
-
-Los ejemplos están en \path{book/code/python/} y se prueban con la orden
-\begin{center}\texttt{python3 -m pytest book/code}\end{center}
-El código que aparece aquí es el mismo que pasa las pruebas.
 
 \subsection{Burbuja (\emph{bubble sort})}
 Recorre la lista comparando vecinos y los intercambia si están al revés. Tras cada
@@ -405,6 +404,9 @@ extra.
 En Python casi nunca conviene escribir una propia: \texttt{collections.deque} ya agrega y
 saca en los dos extremos en $O(1)$. Sirve conocerla porque la idea, nodos que se apuntan,
 es la misma con que se arman los árboles.
+
+El método \texttt{\_\_iter\_\_} permite recorrerla con \texttt{for}, y su \texttt{yield} entrega un
+dato y espera a que pidan el siguiente (sección~\ref{sec:clases}).
 
 \lstinputlisting[language=Python, caption={Lista enlazada simple: agregar, sacar, recorrer, invertir e insertar}]{code/python/enlazada.py}
 
