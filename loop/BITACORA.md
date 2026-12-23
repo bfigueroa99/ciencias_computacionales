@@ -806,3 +806,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #88
 - Siguiente: CONTENIDO, ordenamiento rápido (quicksort), el que falta entre los clásicos.
+
+## Loop 74 · META · 2026-12-23
+
+- Qué: `loop/paginas.py`, que dice en qué páginas del PDF cayó lo que cambió respecto de `dev` y las deja como imágenes. `LOOP.md` §5 pide mirarlas antes del PR.
+- Por qué: la puerta no ve un signo que se pierde ni un listado cortado en mal lugar. En el loop 73 `17 \% 5` salía sin un espacio, en verde, y solo se notó mirando la página.
+- Verificación: 8 pruebas, cinco con un libro chico que se compila; el revisor comparó 1658 marcas puestas en el libro con `pdftotext` y todas dieron su página; `python3 loop/loop.py puerta` → VERDE con 536 pruebas (base 536) y `pdf: el PDF compila (76 páginas, 0 cajas desbordadas, base 0)` (base anterior, 536).
+- Rinde: loop
+- Skills: revision-adversaria; de turno living-docs-governance (la regla se escribe una vez, en `LOOP.md` §5, y la skill de la iteración la enlaza); saltada data-visualization (no hay gráficos de datos en este cambio)
+- Revisión: subagente (dos veces: la primera la vetó porque un archivo nuevo contaba solo por su primera línea y una carpeta usada por otro clon no listaba nada; la segunda, listo con reservas: callaba lo borrado; corregido)
+- Issues: sin pedidos
+- PR: #89
+- Siguiente: CONTENIDO, ordenamiento rápido (quicksort), el que falta entre los clásicos.

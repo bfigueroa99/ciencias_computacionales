@@ -102,7 +102,9 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
   `python3 loop/mutar.py <ejemplo>` cambia el código de a una cosa y muestra qué cambios no notan las pruebas: cada
   uno es una prueba que falta o un cambio que no altera nada. Comparar solo el resultado no nota un costo perdido.
 - **CORRECCION**: cada corrección dice en el PR qué estaba mal y la fuente que lo respalda.
-- **FORMATO**: no cambia lo que §1 deja al dueño; mira el PDF compilado antes y después (la puerta lo compila).
+- **FORMATO**: no cambia lo que §1 deja al dueño; mira el PDF compilado antes y después.
+- **En todo modo, si cambió `book/`**: `python3 loop/paginas.py` dice en qué páginas cayó el cambio y las deja como
+  imágenes. Se miran antes del PR: la puerta no ve un signo que se pierde ni un listado cortado en mal lugar.
 - **META**: cambia una cosa, con una prueba que falla sin el cambio, y nunca afloja la puerta.
 
 ## 6. Registro

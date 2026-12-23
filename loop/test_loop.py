@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -30,6 +31,7 @@ def cargar(nombre, ruta):
 
 loop = cargar("loop_cc", AQUI / "loop.py")
 mutar = cargar("mutar_cc", AQUI / "mutar.py")
+paginas = cargar("paginas_cc", AQUI / "paginas.py")
 guardia = cargar("guardia_cc", RAIZ / ".claude/hooks/guardia.py")
 
 AHORA = "2026-12-14T12:00:00Z"
@@ -939,6 +941,136 @@ class Guardia(unittest.TestCase):
         rota = subprocess.run([sys.executable, str(ruta)], input="no es json", capture_output=True, text=True, env=env)
         self.assertEqual(rota.returncode, 0)
         self.assertIn("dejo pasar", rota.stderr)
+
+
+CON_LATEX = unittest.skipUnless(shutil.which("latexmk"), "no hay latexmk")
+
+
+class Paginas(unittest.TestCase):
+    """loop/paginas.py dice en qué páginas del PDF cae lo que cambió."""
+
+    def test_lee_las_lineas_nuevas_de_un_diff(self):
+        diff = ("--- a/book/a.tex\n+++ b/book/a.tex\n@@ -3 +3 @@ x\n-v\n+n\n@@ -9,0 +10,3 @@\n+1\n+2\n+3\n"
+                "@@ -20,2 +22,0 @@\n-v\n-v\n--- a/book/b.py\n+++ /dev/null\n@@ -1 +0,0 @@\n-v\n")
+        self.assertEqual(paginas.lineas_cambiadas(diff), {"book/a.tex": {3, 10, 11, 12, 22, 23}})
+
+    def test_una_linea_que_tex_no_anoto_va_con_la_que_sigue(self):
+        anotadas = {5: {1}, 9: {1, 2}, 20: {3}}
+        self.assertEqual(paginas.paginas_de({9}, anotadas), {1, 2})
+        self.assertEqual(paginas.paginas_de({10}, anotadas), {3})
+        self.assertEqual(paginas.paginas_de({99}, anotadas), {3})  # después de la última, la última
+
+    def repo(self, d):
+        """Un libro de tres páginas, con origin/dev en su único commit."""
+        libro = Path(d, "repo", "book")
+        (libro / "chapters").mkdir(parents=True)
+        (libro / "structure").mkdir()
+        (libro / "structure/preamble.tex").write_text("\\usepackage[T1]{fontenc}\n", encoding="utf-8")
+        (libro / "main.tex").write_text("\\documentclass{article}\n\\input{structure/preamble}\n\\begin{document}\n"
+                                        "\\input{chapters/uno}\n\\end{document}\n", encoding="utf-8")
+        (libro / "chapters/uno.tex").write_text("Primera.\n\\newpage\nSegunda.\n\\newpage\nTercera.\n", encoding="utf-8")
+        for orden in (["init", "-q"], ["add", "."],
+                      ["-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", "commit", "-qm", "x"],
+                      ["update-ref", "refs/remotes/origin/dev", "HEAD"]):
+            subprocess.run(["git", *orden], cwd=libro.parent, check=True, capture_output=True)
+        return libro
+
+    def correr(self, d, repo="repo", carpeta="fotos"):
+        salida = io.StringIO()
+        with redirect_stdout(salida):
+            rc = paginas.main([str(Path(d, carpeta))], Path(d, repo))
+        return rc, salida.getvalue()
+
+    def test_dice_por_que_no_puede(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.repo(d)
+            with mock.patch.object(paginas.shutil, "which", return_value=None):
+                rc, salida = self.correr(d)
+            self.assertEqual((rc, "no hay latexmk" in salida), (1, True), salida)
+            rc, salida = self.correr(d, carpeta="repo/fotos")
+            self.assertEqual((rc, "dentro del repo" in salida), (1, True), salida)
+            self.assertFalse(Path(d, "repo/fotos").exists())
+            rc, salida = self.correr(d, carpeta="repo/book/main.tex")
+            self.assertEqual(rc, 1)
+            Path(d, "suelto").write_text("", encoding="utf-8")
+            rc, salida = self.correr(d, carpeta="suelto")
+            self.assertEqual((rc, "no es una carpeta" in salida), (1, True), salida)
+            subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/dev"], cwd=Path(d, "repo"), check=True)
+            with mock.patch.object(paginas.shutil, "which", return_value="x"):
+                rc, salida = self.correr(d)
+            self.assertEqual((rc, "no encuentro origin/dev" in salida), (1, True), salida)
+
+    # Sin latexmk estas no corren, y la puerta no aprueba igual: el paso «pdf» sale «entorno».
+    @CON_LATEX
+    def test_un_archivo_nuevo_cuenta_entero_y_lo_que_no_sale_se_dice(self):
+        with tempfile.TemporaryDirectory() as d:
+            libro = self.repo(d)
+            uno = libro / "chapters/uno.tex"
+            uno.write_text(uno.read_text(encoding="utf-8") + "\\newpage\n\\input{chapters/ñandú}\n", encoding="utf-8")
+            (libro / "chapters/ñandú.tex").write_text("Cuarta.\n\\newpage\nQuinta.\n\\newpage\nSexta.\n", encoding="utf-8")
+            (libro / "test_x.py").write_text("x = 1\n", encoding="utf-8")
+            rc, salida = self.correr(d)
+            self.assertEqual(rc, 0, salida)
+            self.assertIn("book/chapters/ñandú.tex: 4, 5, 6\n", salida)
+            self.assertIn("book/test_x.py: no encuentro su página\n", salida)
+            subprocess.run(["git", "add", "."], cwd=libro, check=True, capture_output=True)
+            self.assertEqual(self.correr(d), (rc, salida))  # con o sin git add, lo mismo
+
+    @CON_LATEX
+    def test_dice_lo_que_se_borro_y_avisa_del_indice(self):
+        with tempfile.TemporaryDirectory() as d:
+            libro = self.repo(d)
+            (libro / "foto.png").write_bytes(b"\0\1")
+            (libro / "viejo.py").write_text("x = 1\n", encoding="utf-8")
+            for orden in (["add", "."], ["-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false",
+                                         "commit", "-qm", "x"], ["update-ref", "refs/remotes/origin/dev", "HEAD"]):
+                subprocess.run(["git", *orden], cwd=libro.parent, check=True, capture_output=True)
+            (libro / "viejo.py").unlink()
+            (libro / "foto.png").write_bytes(b"\0\2")
+            rc, salida = self.correr(d)
+            self.assertEqual(rc, 0, salida)
+            self.assertIn("book/viejo.py: se borró\n", salida)
+            self.assertIn("book/foto.png: no encuentro su página\n", salida)
+            self.assertNotIn("índice", salida)
+            uno = libro / "chapters/uno.tex"
+            uno.write_text(uno.read_text(encoding="utf-8").replace("Segunda.", "\\section{Otra}"), encoding="utf-8")
+            self.assertIn("mira también el índice\n", self.correr(d)[1])
+
+    @CON_LATEX
+    def test_la_carpeta_puede_venir_de_otro_clon(self):
+        with tempfile.TemporaryDirectory() as d:
+            uno = self.repo(d) / "chapters/uno.tex"
+            uno.write_text(uno.read_text(encoding="utf-8").replace("Segunda", "Otra"), encoding="utf-8")
+            shutil.copytree(Path(d, "repo"), Path(d, "copia"))
+            for repo in ("repo", "copia"):
+                self.assertIn("book/chapters/uno.tex: 2\n", self.correr(d, repo)[1])
+
+    @CON_LATEX
+    def test_encuentra_la_pagina_de_lo_que_esta_sin_commitear(self):
+        with tempfile.TemporaryDirectory() as d:
+            libro = self.repo(d)
+            self.assertEqual(self.correr(d), (0, "nada cambió en book/\n"))
+            uno = libro / "chapters/uno.tex"
+            uno.write_text(uno.read_text(encoding="utf-8").replace("Segunda", "Otra"), encoding="utf-8")
+            rc, salida = self.correr(d)
+            self.assertEqual(rc, 0, salida)
+            self.assertIn("book/chapters/uno.tex: 2\n", salida)
+            uno.write_text("Primera.\n\\newpage\nSegunda.\n\\newpage\nLa tercera.\n", encoding="utf-8")
+            (libro / "structure/preamble.tex").write_text("\\usepackage[T1]{fontenc}\n%\n", encoding="utf-8")
+            rc, salida = self.correr(d)
+            self.assertIn("book/chapters/uno.tex: 3\n", salida)
+            self.assertIn("preamble.tex: puede cambiar cualquier página", salida)
+            if shutil.which("pdftoppm"):  # y las de la vez anterior no quedan
+                self.assertEqual([p.name for p in Path(d, "fotos").glob("*.png")], ["pagina-003.png"])
+            self.assertEqual({p.name for p in libro.rglob("*") if p.is_file()}, {"main.tex", "preamble.tex", "uno.tex"})
+
+    @CON_LATEX
+    def test_avisa_si_el_libro_no_compila(self):
+        with tempfile.TemporaryDirectory() as d:
+            (self.repo(d) / "chapters/uno.tex").write_text("\\noexiste\n", encoding="utf-8")
+            rc, salida = self.correr(d)
+            self.assertEqual(rc, 1)
+            self.assertIn("no compila", salida)
 
 
 class Mutar(unittest.TestCase):
