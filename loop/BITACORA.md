@@ -551,3 +551,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #66
 - Siguiente: comprensiones, generadores y módulos no tienen sección en Python
+
+## Loop 52 · EJEMPLOS · 2026-12-23
+- Qué: sección «Promesas y async» (`sec:promesas`) en el capítulo de JavaScript, con tres listados que la puerta ejecuta: `await` no detiene el programa, un error dentro de `async`, y dos esperas con `Promise.all`.
+- Por qué: el capítulo explicaba el bucle de eventos y las funciones de retorno y se detenía ahí.
+- Verificación: la prueba mide los tiempos (seguidas, 180 ms; juntas, 100) y falla si se esperan una tras otra; doce corridas a la vez sin fallos; `python3 loop/loop.py puerta` → VERDE con 344 pruebas (base 344) y `pdf: el PDF compila (52 páginas, 0 cajas desbordadas, base 0)` (base anterior, 340).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (buscó lo que falla solo a veces: los tiempos se prueban con corridas simultáneas y márgenes amplios)
+- Revisión: subagente (listo con reservas; aplicadas las cinco: la prueba no distinguía juntas de seguidas, qué es `new Promise`, qué trabajo termina en el `await`, el rechazo sin atrapar y que `catch` atrapa todo)
+- Issues: sin pedidos
+- PR: #67
+- Siguiente: JavaScript no explica cómo se escribe un objeto ni `map` y `filter`

@@ -130,6 +130,97 @@ Por eso, para recorrer un arreglo conviene \texttt{for\ldots of}. \texttt{if},
 entre paréntesis, sin dos puntos, el bloque entre llaves y \texttt{else if} en vez
 de \texttt{elif}.
 
+\section{Promesas y \texttt{async}}
+\label{sec:promesas}
+Con funciones de retorno basta para una espera. Para tres seguidas (pedir un usuario, después
+sus pedidos, después el detalle de uno) hay que meter cada función dentro de la anterior, y
+revisar los errores en cada nivel. Una \textbf{promesa} (\emph{promise}) lo ordena: es un objeto
+que representa un resultado que va a llegar después. Está \emph{pendiente} hasta que pasa una de
+dos cosas: se \emph{cumple}, y entonces tiene un valor, o se \emph{rechaza}, y tiene un error.
+Lo que pasó no cambia más. Muchas funciones del navegador que tardan devuelven una,
+como \texttt{fetch}, que pide datos por la red.
+
+\subsection{Esperar con \texttt{await}}
+La forma más clara de usarla es \texttt{await}: detiene \emph{esa función} hasta que la promesa
+se cumpla, y entrega el valor. Solo se puede escribir dentro de una función marcada con
+\texttt{async} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
+construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos.
+\texttt{new Promise} (\texttt{new} crea un objeto) recibe una función y la llama enseguida,
+entregándole otra, aquí \texttt{cumplir}: el día que alguien la llame con un valor, la promesa
+queda cumplida con él. Se necesita solo para envolver algo que usa funciones de retorno, como
+\texttt{setTimeout}:
+\begin{lstlisting}[language=JavaScript, caption={\texttt{await} detiene la función, no el programa}]
+const esperar = (ms, valor) =>
+  new Promise((cumplir) => setTimeout(() => cumplir(valor), ms));
+
+async function saludar() {
+  console.log("antes"); // antes
+  const nombre = await esperar(10, "Ana");
+  console.log("después,", nombre); // después, Ana
+}
+saludar();
+console.log("mientras tanto"); // mientras tanto
+\end{lstlisting}
+Escribe \texttt{antes}, \texttt{mientras tanto} y \texttt{después, Ana}. El hilo no se queda
+parado: al llegar al \texttt{await}, la función se suspende y ese trabajo termina; lo que queda
+de ella es otro trabajo, que el bucle de eventos corre cuando la promesa se cumple.
+
+\subsection{Lo que devuelve y los errores}
+Una función \texttt{async} siempre devuelve una promesa, aunque adentro diga
+\texttt{return 3}. Olvidar el \texttt{await} es un error común: se obtiene la promesa y no el
+valor. La llamada \texttt{saludar();} no lo lleva porque nadie usa lo que devuelve y nada
+tiene que esperarla.
+
+En JavaScript un error se lanza con \texttt{throw} y se atrapa con \texttt{try} y
+\texttt{catch}, que hacen de \texttt{raise}, \texttt{try} y \texttt{except}
+(sección~\ref{sec:excepciones}). Si se lanza dentro de una función \texttt{async}, la promesa se
+rechaza, y el \texttt{await} de quien llamó lo lanza de nuevo. Así se atrapa como cualquier
+otro. Un \texttt{catch} no elige el tipo: atrapa todos, y si no era el que se esperaba hay que
+volver a lanzarlo. Si nadie atrapa el rechazo, Node.js termina el programa y el navegador lo
+anota en la consola.
+\begin{lstlisting}[language=JavaScript, caption={Un error dentro de una función \texttt{async}}]
+async function dividir(a, b) {
+  if (b === 0) throw new Error("división por cero");
+  return a / b;
+}
+
+async function principal() {
+  console.log(await dividir(6, 2)); // 3
+  try {
+    await dividir(1, 0);
+  } catch (error) {
+    console.log(error.message); // división por cero
+  }
+}
+principal();
+\end{lstlisting}
+
+\subsection{Esperar varias a la vez}
+Si dos esperas no dependen una de la otra, conviene empezarlas juntas. Con
+\texttt{await a()} y luego \texttt{await b()}, la segunda parte cuando termina la primera, y los
+tiempos se suman. \texttt{await Promise.all([a(), b()])} las parte a la vez, tarda lo que la más
+lenta y entrega los dos valores en un arreglo, en el orden en que se pidieron. Si una falla,
+falla entera.
+\begin{lstlisting}[language=JavaScript, caption={Dos esperas: una tras otra o juntas}]
+const esperar = (ms, valor) =>
+  new Promise((cumplir) => setTimeout(() => cumplir(valor), ms));
+
+async function comparar() {
+  let inicio = Date.now();
+  await esperar(100, "a");
+  await esperar(80, "b");
+  const seguidas = Date.now() - inicio;
+
+  inicio = Date.now();
+  const letras = await Promise.all([esperar(100, "a"), esperar(80, "b")]);
+  const juntas = Date.now() - inicio;
+
+  console.log(letras.join("")); // ab
+  console.log(seguidas > juntas); // true
+}
+comparar();
+\end{lstlisting}
+
 \section{Manipulación del DOM}
 \label{sec:dom}
 Una página se escribe en HTML, un lenguaje de etiquetas que marca qué es cada cosa: un título,

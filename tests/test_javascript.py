@@ -30,6 +30,7 @@ LISTADOS = [(titulo, codigo) for texto in TEX.values() for lenguaje, titulo, cod
 SALIDA = {
     'setTimeout(() => console.log("tres"), 0)': ["uno", "dos", "tres"],
     "¡Hola, Mundo!": ["¡Hola, Mundo!"],
+    '"mientras tanto"': ["antes", "mientras tanto", "después, Ana"],
 }
 # Los que no se pueden correr solos, y la prueba de cada uno.
 APARTE = {
@@ -130,6 +131,15 @@ def test_corre_y_escribe_lo_que_anuncia(titulo, codigo, tmp_path):
         f"{r.stderr}\nSi falla a propósito o necesita una página, anótalo en APARTE con su prueba")
     falta = falta_en_la_salida(codigo, r.stdout.splitlines())
     assert not falta, falta
+
+
+@con_node
+def test_dos_esperas_juntas_tardan_lo_que_la_mas_lenta(tmp_path):
+    codigo = listado("Promise.all").replace("console.log(seguidas > juntas)", "console.log(seguidas, juntas)")
+    _, tiempos = correr(tmp_path, codigo).stdout.splitlines()
+    seguidas, juntas = map(int, tiempos.split())
+    assert seguidas >= 175  # 100 + 80
+    assert 95 <= juntas < 170  # la más lenta, 100; una tras otra serían 180
 
 
 @con_node
