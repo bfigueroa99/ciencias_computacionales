@@ -389,3 +389,14 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #51
 - Siguiente: los listados largos se parten en cualquier línea al cambiar de página (FORMATO).
+
+## Loop 37 · CORRECCION · 2026-12-23
+- Qué: el párrafo del punto y coma automático de JavaScript da la regla (dos líneas que pueden seguir una de otra se leen como una), suma `/`, `+`, `-` y la plantilla de texto a `(` y `[`, muestra un caso que falla y explica el contrario, `return` con el valor en la línea de abajo.
+- Por qué: nombraba `(` y `[` como si fueran los únicos casos, y decía que escribir siempre el punto y coma lo arregla todo.
+- Verificación: cada caso ejecutado con Node 22 (`1(2)` → TypeError; `return` y `42;` abajo → undefined; con un objeto de dos propiedades → SyntaxError); fuente: ECMA-262, «Automatic Semicolon Insertion»; `python3 loop/loop.py puerta` → VERDE con 229 pruebas (base 229) y `pdf: el PDF compila (32 páginas, 0 cajas desbordadas, base 0)`.
+- Rinde: producto
+- Skills: source-driven-development, verification-before-completion, revision-adversaria; de turno plain-language (la regla antes que los casos, una idea por frase)
+- Revisión: subagente (listo con reservas; aplicados los cinco: con un objeto abajo no da undefined sino SyntaxError, «suelto» dejaba fuera las expresiones regulares, `return` no es el único, `undefined` sin definir, «las» sin antecedente)
+- Issues: sin pedidos
+- PR: #52
+- Siguiente: «Un ejemplo: buscar en una lista» dice que sin orden «no queda más que la lineal»; un `set` o un `dict` busca en $O(1)$ en promedio.
