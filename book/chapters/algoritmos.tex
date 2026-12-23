@@ -53,6 +53,44 @@ Cómo están guardados los datos decidió el costo: si la lista se mantiene orde
 puede buscar en $O(\log n)$; si no, en una lista no queda más que la lineal. Con otra
 estructura se puede mejor: la sección~\ref{sec:hash} busca en $O(1)$ en promedio.
 
+\subsection{Buscar una frontera}
+\label{sec:frontera}
+Si el buscado está repetido, la búsqueda binaria de arriba da \emph{alguna} de sus
+posiciones. Muchas veces se quiere otra cosa: dónde empieza, o cuántas veces está. Conviene
+mirarlo como una pregunta de sí o no. En \mbox{\texttt{[1, 3, 3, 3, 7]}}, la pregunta «¿es
+3 o más?» se responde \emph{no, sí, sí, sí, sí}. Como la lista está ordenada, después del
+primer sí no vuelve a haber un no: hay una sola \textbf{frontera}, y buscarla es encontrar
+el primer sí, que está en la posición 1.
+
+El ciclo parte con \texttt{izq = 0} y \texttt{der = n}, uno más allá de la última
+posición, y mantiene siempre lo mismo: a la izquierda de \texttt{izq} todas son no, y desde
+\texttt{der} en adelante todas son sí. Al partir es cierto porque ahí todavía no hay
+ninguna. Algo que es cierto en cada vuelta de un ciclo se
+llama \textbf{invariante} (\emph{loop invariant}), y sirve para escribirlo sin errores:
+\begin{itemize}
+  \item Si en \texttt{medio} hay un no, la frontera está más a la derecha:
+        \texttt{izq = medio + 1}.
+  \item Si hay un sí, \texttt{medio} puede ser la frontera misma, así que no se descarta:
+        \texttt{der = medio}.
+  \item Cuando \texttt{izq} y \texttt{der} se juntan, no queda nada por preguntar, y ese
+        punto es la frontera. Si nunca hubo un sí, es $n$.
+\end{itemize}
+Cada pregunta descarta al menos la mitad de lo que queda, así que bastan
+$\lfloor \log_2 n \rfloor + 1$, igual que antes.
+
+Con esa sola función salen las demás. El 3 empieza en el primer «es 3 o más», la posición
+1, y termina antes del primer «es más que 3», la posición 4: está $4 - 1 = 3$ veces, sin
+contarlas. Si el buscado no está, la frontera igual existe: es el lugar donde habría que
+insertarlo para que la lista siga ordenada, y las dos fronteras coinciden, así que está 0
+veces. Tampoco hace falta una lista: \texttt{raiz\_entera} busca, entre los números, el
+primero cuyo cuadrado se pasa de $n$, y responde el anterior. Para $n = 10^{12}$ le bastan
+40 preguntas. Python trae las dos fronteras en el módulo \texttt{bisect}:
+\texttt{bisect\_left(datos, x)} da la posición donde empieza \texttt{x}, y
+\texttt{bisect\_right(datos, x)}, la \emph{siguiente} a la última; su resta es cuántas
+veces está.
+
+\lstinputlisting[language=Python, caption={Buscar una frontera: dónde empieza, cuántas hay y la raíz entera}]{code/python/frontera.py}
+
 \subsection{Cuando el costo explota: todos los subconjuntos}
 La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
 subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
