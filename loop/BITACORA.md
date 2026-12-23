@@ -662,3 +662,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #76
 - Siguiente: FORMATO, `yield` y las otras palabras de Python que los listados no resaltan.
+
+## Loop 62 · FORMATO · 2026-12-23
+
+- Qué: los listados de Python resaltan las palabras de Python 3: `None`, `True`, `False`, `as`, `with`, `yield` y `nonlocal` salían sin color. Las que ya no son de Python (`file`, `long`) quedan como nombres cualquiera.
+- Por qué: el Python que trae `listings` es el 2, y el libro usa esas palabras 51 veces.
+- Verificación: el revisor comparó letra por letra el color de todo el PDF: solo cambian esas palabras. Dos pruebas compilan un listado y leen el color de cada palabra; `python3 loop/loop.py puerta` → VERDE con 423 pruebas (base 423) y `pdf: el PDF compila (64 páginas, 0 cajas desbordadas, base 0)` (base anterior, 421).
+- Rinde: producto
+- Skills: revision-adversaria; de turno source-driven-development, de la reserva (las listas salen de `keyword` y `builtins`, no de memoria); plain-language saltada (el cambio no es de texto)
+- Revisión: subagente (dos veces: el primero lo vetó: los docstrings habían pasado a color de cadena; el segundo, listo con reservas: la prueba no veía palabras de Python 2 de más, corregido). Queda un límite de `listings`: en un nombre con tilde, como `días`, pintaría «as»; el código del libro no usa tildes en los nombres.
+- Issues: sin pedidos
+- PR: #77
+- Siguiente: CONTENIDO, generadores en Python (`yield` se usa en dos listados y se explica en una frase).

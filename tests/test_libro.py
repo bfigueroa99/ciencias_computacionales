@@ -1,4 +1,4 @@
-"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (dos compilan un ejemplo mínimo).
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (cuatro compilan un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
@@ -7,6 +7,8 @@ etiquetas repetidas y código de ejemplo que el libro ya no muestra.
 Correr desde la raíz del repo:  python3 -m pytest
 """
 
+import builtins
+import keyword
 import os
 import re
 import shutil
@@ -534,3 +536,60 @@ def test_un_titulo_largo_no_llega_a_su_numero_de_pagina_en_el_indice(tmp_path):
     assert not re.findall(r"^(?:Over|Under)full.*", log, re.M)
     alto = {n: float(a) for n, a in re.findall(r"^(justo|holgado): ([\d.]+)pt", log, re.M)}
     assert alto["justo"] > alto["holgado"] + 10
+
+
+@con_tex
+def test_los_listados_resaltan_las_palabras_de_python_3(tmp_path):
+    # listings trae las de Python 2: None, with y yield salían como un nombre cualquiera
+    integradas = {n for n in vars(builtins) if n[0].islower()}
+    del_sitio = {"copyright", "credits", "exit", "license", "quit"}  # las pone el módulo site, para la consola
+    opcionales = {"aiter", "anext"}  # de Python 3.10, el libro no las usa
+    resaltadas = set(keyword.kwlist) | integradas - del_sitio - opcionales
+    de_python_2 = set("access apply basestring buffer cmp coerce execfile file intern long reduce reload "
+                      "unichr unicode xrange".split())
+    palabras = sorted(resaltadas | de_python_2 | {"total"})
+    colores = _colores(tmp_path, "\n".join(palabras))
+    assert set().union(*colores.values()) == set(palabras)
+    assert colores["codeKeyword"] == resaltadas
+
+
+@con_tex
+def test_los_listados_distinguen_comentarios_docstrings_y_cadenas(tmp_path):
+    codigo = [
+        "'''uno \"dos\"'''",
+        "Tres = 'cuatro' + \"cinco's\"  # seis 'siete'",
+        r"Once = 'doce\' trece' + f'catorce'",
+        '"""ocho "nueve" diez"""',
+        "With",
+    ]
+    assert _colores(tmp_path, "\n".join(codigo)) == {
+        "codeComment": {"uno", "dos", "seis", "siete", "ocho", "nueve", "diez"},
+        "codeString": {"cuatro", "cinco", "s", "doce", "trece", "catorce"},
+        "secondaryColor": {"Tres", "Once", "f", "With"},
+    }
+
+
+def _colores(carpeta, codigo):
+    """Las palabras de `codigo` según el color con que salen en un listado de Python."""
+    (carpeta / "ejemplo.py").write_text(codigo, encoding="utf-8")
+    log = _log_de_compilar(carpeta, r"\setbox0\vbox{\lstinputlisting[language=Python,numbers=none,columns=fullflexible]{ejemplo.py}}"
+                           r"\showboxbreadth=10000 \showboxdepth=20 \showbox0")
+    preambulo = (LIBRO / "structure" / "preamble.tex").read_text(encoding="utf-8")
+    nombres = {tuple(round(int(n) / 255, 3) for n in rgb.split(",")): nombre
+               for nombre, rgb in re.findall(r"\\definecolor\{(\w+)\}\{RGB\}\{([\d, ]+)\}", preambulo)}
+    pila, colores, palabra = [], {}, ""
+    # el .log trae un renglón por letra («\T1/fvm/b/n/10 y»); el color se apila antes y se saca después
+    for renglon in log[log.index("> \\box0="):].splitlines():
+        if letra := re.search(r"\\T1/fvm/\S+ (\w)$", renglon):
+            palabra += letra[1]
+            continue
+        if palabra:
+            colores.setdefault(pila[-1], set()).add(palabra)
+            palabra = ""
+        if color := re.search(r"\\pdfcolorstack 0 push \{([\d.]+) ([\d.]+) ([\d.]+) rg", renglon):
+            pila.append(nombres.get(tuple(round(float(n), 3) for n in color.groups())))
+        elif "\\pdfcolorstack 0 push" in renglon:
+            pila.append(None)
+        elif "\\pdfcolorstack 0 pop" in renglon:
+            pila.pop()
+    return colores
