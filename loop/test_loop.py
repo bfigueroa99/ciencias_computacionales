@@ -456,10 +456,32 @@ class PasoLoop(unittest.TestCase):
         self.assertEqual(estado, "rojo")
         self.assertIn("motivo visible", detalle)
 
-    def test_una_clase_que_no_se_reparte_se_nota(self):
-        estado, detalle = self.correr("\n\nclass B(A):\n    def test_b(self):\n        pass\n")
+    def test_ve_las_clases_que_no_se_escriben_en_la_forma_de_siempre(self):
+        for nombre, otra in {
+            "subclase": "\n\nclass B(A):\n    def setUp(self):\n        self.fail('ROJA')\n",
+            "asincrona": "\n\nclass B(unittest.IsolatedAsyncioTestCase):\n    async def test_b(self):\n        self.fail('ROJA')\n",
+            "dentro de un if": "\n\nif True:\n    class B(unittest.TestCase):\n        def test_b(self):\n            self.fail('ROJA')\n",
+        }.items():
+            with self.subTest(nombre):
+                estado, detalle = self.correr(otra)
+                self.assertEqual(estado, "rojo")
+                self.assertIn("fallan: B", detalle)
+
+    def test_sin_pruebas_o_sin_poder_importar_es_rojo(self):
+        with mock.patch.object(self, "CABEZA", ""):
+            self.assertIn("no tiene pruebas", self.correr("x = 1\n")[1])
+            estado, detalle = self.correr("import no_existe\n")
         self.assertEqual(estado, "rojo")
-        self.assertIn("corrieron 1 pruebas de las 2", detalle)
+        self.assertIn("no_existe", detalle)
+
+    def test_corren_a_la_vez(self):
+        # Cada clase espera a que la otra haya empezado: en serie, la primera se cansa y falla.
+        clase = ("\n\nclass {0}(unittest.TestCase):\n    def test_x(self):\n        import pathlib, time\n"
+                 "        pathlib.Path('{0}').touch()\n        fin = time.monotonic() + 10\n"
+                 "        while not pathlib.Path('{1}').exists():\n            self.assertLess(time.monotonic(), fin)\n"
+                 "            time.sleep(0.02)\n")
+        with mock.patch.object(loop.os, "cpu_count", return_value=2):
+            self.assertEqual(self.correr(clase.format("B", "C") + clase.format("C", "B")), ("verde", "3 pruebas"))
 
 
 class Frontera(unittest.TestCase):

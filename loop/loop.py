@@ -461,32 +461,43 @@ def archivos_prueba(raiz: Path | None = None) -> list[str]:
     return sorted(res)
 
 
-PRUEBAS_LOOP = "loop/test_loop.py"
-CLASE_DE_PRUEBA = re.compile(r"^class (\w+)\(unittest\.TestCase\):", re.M)
+# Las clases y la cantidad las dice el cargador de unittest, el mismo que las corre: buscarlas en el texto dejaba fuera
+# una subclase o una clase dentro de un `if`, y su roja salía verde.
+LISTAR_PRUEBAS = """
+import collections, unittest
+def casos(s):
+    for x in s:
+        yield from casos(x) if isinstance(x, unittest.TestSuite) else [x]
+import loop.test_loop as m
+c = collections.Counter(type(x).__qualname__ for x in casos(unittest.defaultTestLoader.loadTestsFromModule(m)))
+for clase, n in c.items():
+    print(clase, n)
+"""
 
 
 def paso_loop(raiz: Path | None = None) -> tuple[str, str]:
-    """Las pruebas de la herramienta, una clase por proceso y a la vez: casi todo su tiempo es esperar a git.
-
-    Repartir no puede perder pruebas: las que corrieron tienen que ser tantas como `def test_` hay en el archivo.
-    """
+    """Las pruebas de la herramienta, una clase por proceso y a la vez: casi todo su tiempo es esperar a git."""
     from concurrent.futures import ThreadPoolExecutor
     raiz = raiz or RAIZ
-    texto = (raiz / PRUEBAS_LOOP).read_text(encoding="utf-8")
-    escritas = len(re.findall(r"^    def test_", texto, re.M))
+    lista = sh(sys.executable, "-c", LISTAR_PRUEBAS, cwd=raiz)
+    if lista.returncode != 0:
+        return "rojo", "loop/test_loop.py no se puede importar:\n" + lista.stderr[-1500:]
+    clases = {c: int(n) for c, n in (l.split() for l in lista.stdout.splitlines())}
+    if not clases:
+        return "rojo", "loop/test_loop.py no tiene pruebas"
 
     def correr(clase: str) -> subprocess.CompletedProcess:
         return sh(sys.executable, "-m", "unittest", "-q", f"loop.test_loop.{clase}", cwd=raiz, timeout=300)
 
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as grupo:
-        corridas = list(grupo.map(correr, CLASE_DE_PRUEBA.findall(texto)))
-    fallas = [r.stderr[-1500:] for r in corridas if r.returncode != 0]
-    if fallas:
-        return "rojo", "\n".join(fallas)
-    corrieron = sum(int(n) for r in corridas for n in re.findall(r"^Ran (\d+) test", r.stderr, re.M))
-    if corrieron != escritas or not corrieron:
-        return "rojo", f"corrieron {corrieron} pruebas de las {escritas} escritas en {PRUEBAS_LOOP}"
-    return "verde", f"{corrieron} pruebas"
+        corridas = dict(zip(clases, grupo.map(correr, clases)))
+    rojas = [c for c, r in corridas.items() if r.returncode != 0]
+    if rojas:  # primero los nombres: la puerta corta un detalle largo
+        return "rojo", "fallan: " + ", ".join(rojas) + "\n" + "\n".join(corridas[c].stderr[-1500:] for c in rojas)
+    corrieron = {c: sum(int(n) for n in re.findall(r"^Ran (\d+) test", r.stderr, re.M)) for c, r in corridas.items()}
+    if corrieron != clases:
+        return "rojo", f"no corrieron las mismas pruebas que se cargan: {corrieron} contra {clases}"
+    return "verde", f"{sum(corrieron.values())} pruebas"
 
 
 def paso_check() -> tuple[str, str]:
