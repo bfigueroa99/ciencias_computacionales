@@ -254,7 +254,7 @@ elementos por cualquier parte.
 \section{Errores y Excepciones}
 \label{sec:excepciones}
 Hay errores que se ven antes de partir: un archivo mal escrito da
-\texttt{SyntaxError} y no se ejecuta nada. Los otros aparecen al correr: dividir por cero, abrir un
+\texttt{SyntaxError} y no se ejecuta nada de él. Los otros aparecen al correr: dividir por cero, abrir un
 archivo que no existe, pedir \texttt{float(\textquotedbl{}siete\textquotedbl{})}. Cada uno es una
 \textbf{excepción} (\emph{exception}): un objeto que dice qué pasó y que corta lo que se estaba
 haciendo.
@@ -272,24 +272,27 @@ tipo de error que se espera:
 \begin{itemize}
   \item \texttt{except FileNotFoundError:} corre si el error es de ese tipo o de una subclase
         suya. Los demás siguen su camino.
+        Con \texttt{except ValueError as error:} queda además en la variable \texttt{error}.
   \item \texttt{else:} corre si no hubo error.
   \item \texttt{finally:} corre siempre, con error o sin él. Es para dejar las cosas en orden.
 \end{itemize}
 
-En el ejemplo, \texttt{promedio\_del\_archivo} responde \texttt{None} si el archivo no existe,
+En el ejemplo, \texttt{promedio\_del\_archivo} responde \texttt{None} si el archivo no existe o está vacío,
 porque para eso sí tiene respuesta. Si el archivo trae una nota mal escrita no la esconde: no
 sabe cuál era, y un promedio calculado sin ella sería falso. Por eso es mala idea un
 \texttt{except} sin tipo, o uno que atrape \texttt{Exception} y siga como si nada: también
 esconde los errores propios, como un nombre mal escrito.
 
 \subsection{Lanzar los propios}
-Con \texttt{raise} una función avisa que no puede cumplir. Es mejor que devolver un valor raro,
-como $-1$, que alguien va a usar sin darse cuenta. A veces basta un error de Python con un
+Con \texttt{raise} una función avisa que no puede cumplir. La otra opción es devolver un valor
+especial, como el $-1$ de las búsquedas del capítulo~\ref{chap:algoritmos}. Sirve cuando no
+encontrar es una respuesta normal, y su riesgo es que alguien lo use sin mirar:
+\texttt{datos[-1]} existe, y es el último. Un error no se puede pasar por alto así. A veces basta un error de Python con un
 mensaje claro (\texttt{ValueError} si el valor no sirve, \texttt{TypeError} si no es del tipo que
 corresponde). Un tipo propio es una clase que hereda de otra excepción
 (sección~\ref{sec:clases}). \texttt{NotaInvalida} hereda de \texttt{ValueError}, así que la atrapa
-también quien solo espera ese. Con \texttt{from error} se guarda el original, y el
-\emph{traceback} muestra los dos.
+también quien solo espera ese. Con \texttt{from error} queda dicho que ese
+otro error fue la causa, y el \emph{traceback} muestra los dos.
 
 \subsection{\texttt{with}: cerrar lo que se abrió}
 Un archivo abierto hay que cerrarlo, también si algo falla entremedio. \texttt{with} se encarga:

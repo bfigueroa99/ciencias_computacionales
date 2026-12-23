@@ -14,7 +14,7 @@ def leer_nota(texto):
 
 
 def leer_notas(ruta):
-    """Lee una nota por línea. with cierra el archivo aunque haya un error."""
+    """Lee una nota por línea (sin líneas en blanco). with lo cierra aunque haya un error."""
     with open(ruta, encoding="utf-8") as archivo:
         return [leer_nota(linea.strip()) for linea in archivo]
 
@@ -48,9 +48,9 @@ class Seguimiento:
         return False  # False: el error sigue su camino
 
 
-def pasos_de(texto):
-    """El orden en que corren try, except, else y finally."""
-    pasos = ["try"]
+def anotar_pasos(texto, pasos):
+    """Anota en pasos el orden en que corren try, except, else y finally."""
+    pasos.append("try")
     try:
         leer_nota(texto)
     except NotaInvalida:
@@ -58,5 +58,4 @@ def pasos_de(texto):
     else:
         pasos.append("else")  # solo si no hubo error
     finally:
-        pasos.append("finally")  # siempre
-    return pasos
+        pasos.append("finally")  # siempre, también si el error sigue de largo

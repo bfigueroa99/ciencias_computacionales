@@ -1,6 +1,6 @@
 """Pruebas de book/code/python/excepciones.py: errores, y qué corre en cada caso."""
 import pytest
-from excepciones import NotaInvalida, Seguimiento, leer_nota, leer_notas, pasos_de, promedio_del_archivo
+from excepciones import NotaInvalida, Seguimiento, anotar_pasos, leer_nota, leer_notas, promedio_del_archivo
 
 
 @pytest.mark.parametrize("texto, nota", [("1.0", 1.0), ("7", 7.0), (" 5.5\n", 5.5)])
@@ -63,8 +63,23 @@ def test_with_cierra_el_archivo_aunque_haya_un_error(tmp_path, monkeypatch):
 
 
 def test_el_orden_de_los_bloques():
-    assert pasos_de("5.0") == ["try", "else", "finally"]
-    assert pasos_de("x") == ["try", "except", "finally"]
+    bien, mal, otro = [], [], []
+    anotar_pasos("5.0", bien)
+    anotar_pasos("x", mal)
+    assert (bien, mal) == (["try", "else", "finally"], ["try", "except", "finally"])
+    with pytest.raises(TypeError):  # no es una NotaInvalida: nadie la atrapa, y finally corre igual
+        anotar_pasos(None, otro)
+    assert otro == ["try", "finally"]
+
+
+def test_un_error_que_no_se_esperaba_sigue_su_camino(tmp_path):
+    with pytest.raises(OSError):
+        promedio_del_archivo(tmp_path)  # existe, pero es una carpeta
+
+
+def test_una_linea_en_blanco_no_es_una_nota(tmp_path):
+    with pytest.raises(NotaInvalida, match="no es un número: ''"):
+        promedio_del_archivo(_archivo(tmp_path, "4.0\n\n"))
 
 
 def test_un_contexto_sale_siempre_y_no_traga_el_error():
