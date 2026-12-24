@@ -1094,3 +1094,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #112
 - Siguiente: CORRECCION, los README y el libro no dicen que hace falta Python 3.10.
+
+## Loop 98 · CORRECCION · 2026-12-24
+
+- Qué: los README, la introducción y la sección de anotaciones dicen que hace falta Python 3.10 o posterior, y la prueba de los colores de los listados pasa también en 3.15.
+- Por qué: pedían «Python 3», y con 3.9 `curso.py` no se puede importar; en 3.15 hay dos nombres integrados nuevos (`frozendict` y `sentinel`) que dejaban roja la prueba.
+- Verificación: `book/code` corrido con 3.9 (falla), 3.10, 3.11, 3.13, 3.14 y 3.15 beta 4 (pasan), y `tests/` y la herramienta con 3.10 y 3.15; `python3 loop/loop.py puerta` → VERDE con 735 pruebas (base 735) y `pdf: el PDF compila (104 páginas, 0 cajas desbordadas, base 0)` (base anterior, 734).
+- Rinde: producto
+- Skills: revision-adversaria; de turno source-driven-development (lo que depende de la versión se corrió en cada una y se miró en el código de CPython, no de memoria)
+- Revisión: subagente (listo con reservas: la prueba nota solo parte de la sintaxis nueva; se bajó la promesa y el README dice cómo comprobarlo)
+- Issues: sin pedidos
+- PR: #113
+- Siguiente: CONTENIDO, los números en binario.
