@@ -1082,3 +1082,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #111
 - Siguiente: META, una prueba de la herramienta que depende de cuán cargada esté la máquina: `test_sigue_y_la_llamada_siguiente_se_engancha` dejó roja una puerta de esta iteración, sin relación con el cambio.
+
+## Loop 97 · META · 2026-12-24
+
+- Qué: dos pruebas de `InstalarTex` ya no dependen de la carga de la máquina: la señal de terminar se da cuando la segunda llamada ya está esperando.
+- Por qué: una puerta del loop 96 salió roja por una de ellas, sin relación con el cambio. Se eligió META y no el modo de turno (CORRECCION) porque una puerta que falla sola le quita valor a todas.
+- Verificación: con una pausa tras la señal las de antes fallan siempre; las de ahora, 24 de 24 corriendo de a 12 a la vez; `python3 loop/loop.py puerta` → VERDE con 734 pruebas (base 734) y `pdf: el PDF compila (104 páginas, 0 cajas desbordadas, base 0)` (base anterior, 734).
+- Rinde: loop
+- Skills: revision-adversaria; de turno code-simplification (las dos pruebas repetían el mismo paso mal hecho; ahora está una vez, con nombre)
+- Revisión: subagente (no encontró cómo romperlo; de paso vio que una prueba caída dejaba un proceso huérfano, ya corregido)
+- Issues: sin pedidos
+- PR: #112
+- Siguiente: CORRECCION, los README y el libro no dicen que hace falta Python 3.10.
