@@ -147,6 +147,50 @@ no la achica.
 
 \lstinputlisting[language=Python, caption={Dos índices: el par que suma y el tramo más corto}]{code/python/dos_indices.py}
 
+\subsection{Cuánta memoria pide}
+\label{sec:memoria}
+El tiempo no es lo único que se gasta. La \textbf{memoria extra}\index{memoria extra}\index{auxiliary space|see{memoria extra}} (\emph{auxiliary space}) es
+lo que el algoritmo tiene que guardar aparte de los datos que recibió, y se mide con la misma notación. Hay una diferencia: el tiempo se suma, porque
+lo que pasó ya se gastó, y la memoria se puede devolver y usar de nuevo. Por eso no se cuenta todo lo que se pidió, sino el \emph{máximo que hubo a la vez}.
+
+Tres formas de ver si una lista se lee igual al revés, como \mbox{\texttt{[1, 2, 1]}}, piden memoria muy distinta:
+\begin{itemize}
+  \item Compararla con una copia dada vuelta: la copia tiene $n$ elementos, $O(n)$.
+  \item Con dos índices que se acercan desde las puntas: son dos números, tenga la lista diez elementos o un millón. Es
+        \textbf{memoria constante}\index{memoria constante}, $O(1)$.
+  \item Comparar las puntas y pedirle a la misma función que revise el resto. Cada llamada recibe un trozo nuevo, con dos
+        elementos menos, y ninguno se puede soltar hasta que responda la última. Conviven listas de $n$, $n - 2$, $n - 4$\ldots{} elementos, que
+        suman cerca de $n^2/4$: $O(n^2)$.
+\end{itemize}
+
+La tabla~\ref{tab:memoria} lo mide con listas que sí se leen igual: \texttt{tracemalloc}\index{tracemalloc@\texttt{tracemalloc}}, que viene con Python, anota cuánta memoria se pide y se
+devuelve (el \texttt{finally} del código, que lo apaga pase lo que pase, está en la sección~\ref{sec:excepciones}). Al duplicar $n$, la primera fila se duplica, la segunda se queda igual y la tercera se multiplica por cuatro.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Memoria extra en miles de bytes, medida en Python 3.13}
+  \label{tab:memoria}
+  \begin{tabular}{lrrr}
+    \hline
+    & $n = 400$ & $n = 800$ & $n = 1600$ \\
+    \hline
+    \texttt{capicua\_copia} & 3,2 & 6,4 & 12,8 \\
+    \texttt{capicua\_indices} & menos de 0,2 & menos de 0,2 & menos de 0,2 \\
+    \texttt{capicua\_recursiva} & 329 & 1295 & 5154 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Hay dos gastos que no se ven en el código. Un trozo de lista como \texttt{lista[1:-1]} es una \emph{copia}, no una ventana a la original. Y cada
+llamada que espera a otra ocupa memoria aunque no guarde ninguna lista: una función que se llama a sí misma $n$ veces, una dentro de otra, pide al
+menos $O(n)$ (la pila de llamadas, en la sección~\ref{sec:pilas}).
+
+Muchas veces se paga memoria para ahorrar tiempo, y eso vuelve en todo el capítulo. La mezcla usa una lista más y
+ordena en $O(n \log n)$ (sección~\ref{sec:mezcla}). Una tabla de dispersión encuentra dos números que sumen algo sin ordenarlos
+(sección~\ref{sec:suman}). La programación dinámica anota lo ya calculado para no rehacerlo (sección~\ref{sec:dinamica}).
+
+\lstinputlisting[language=Python, caption={Tres formas de ver si se lee igual al revés, y cuánta memoria piden}]{code/python/memoria.py}
+
 \subsection{Cuando el costo explota: todos los subconjuntos}
 \label{sec:subconjuntos}
 La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba todos los
@@ -420,6 +464,7 @@ suya, con búsqueda binaria, para alargar los tramos cortos
 \lstinputlisting[language=Python, caption={Ordenamiento por inserción}]{code/python/insercion.py}
 
 \subsection{Mezcla (\emph{merge sort})}
+\label{sec:mezcla}
 Aplica \emph{divide y vencerás}\index{divide y venceras@divide y vencerás}: parte la lista por la mitad, ordena cada mitad\index{mezcla, ordenamiento por}\index{merge sort|see{mezcla, ordenamiento por}}
 (recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
 $O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.

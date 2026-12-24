@@ -845,3 +845,23 @@ def test_la_tabla_de_la_calculadora_va_en_el_orden_del_codigo(monkeypatch):
         elif llega:
             (numeros if llega.isdigit() else signos).append(llega)
         assert (quedan_numeros.split(), quedan_signos.split()) == (numeros, signos)
+
+
+def test_la_tabla_de_memoria_dice_lo_que_se_mide(monkeypatch):
+    monkeypatch.syspath_prepend(str(CODIGO / "python"))
+    import memoria
+
+    texto = (LIBRO / "chapters" / "algoritmos.tex").read_text("utf-8")
+    tabla = texto[texto.index(r"\label{tab:memoria}"):].split(r"\end{tabular}")[0]
+    tamanos = [int(n) for n in re.findall(r"\$n = (\d+)\$", tabla)]
+    filas = re.findall(r"\\texttt\{(capicua\\_\w+)\} & (.*?) \\\\", tabla)
+    assert tamanos == [400, 800, 1600] and len(filas) == 3
+    for nombre, celdas in filas:
+        funcion = getattr(memoria, nombre.replace("\\", ""))
+        memoria.pico(funcion, [0] * 1600)  # la primera vez Python pide además lo suyo
+        for n, celda in zip(tamanos, celdas.split(" & "), strict=True):
+            escrito, medido = float(celda.split()[-1].replace(",", ".")), memoria.pico(funcion, [0] * n) / 1000
+            if celda.startswith("menos de"):
+                assert medido < escrito, (nombre, n, medido)
+            else:  # otras versiones de Python piden hasta un quinto más
+                assert escrito * 0.95 < medido < escrito * 1.3, (nombre, n, medido)
