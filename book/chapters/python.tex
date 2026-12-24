@@ -430,6 +430,68 @@ resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
 
 \lstinputlisting[language=Python, caption={Lanzar, atrapar y limpiar: \texttt{try}, \texttt{raise} y \texttt{with}}]{code/python/excepciones.py}
 
+\section{Archivos y JSON}
+\label{sec:archivos}
+Lo que un programa tiene en sus variables se pierde cuando termina. Para que dure se escribe en un archivo, y ahí
+aparecen dos preguntas: cómo se convierte en texto lo que hay en memoria, y qué pasa si algo falla a mitad de camino.
+
+\subsection{Abrir, leer y escribir}
+\texttt{open(ruta, modo)}\index{open@\texttt{open}} abre un archivo, y \texttt{with} lo cierra (sección~\ref{sec:excepciones}). El modo dice para
+qué (tabla~\ref{tab:modos}). Los tres de escribir lo crean si no existe.
+\begin{table}[htbp]
+  \centering
+  \caption{Los modos de \texttt{open}}
+  \label{tab:modos}
+  \begin{tabular}{lll}
+    \hline
+    Modo & Para qué & Si ya existe \\
+    \hline
+    \texttt{\textquotedbl{}r\textquotedbl{}} & leer (si no se dice otro) & lo lee; si no existe, \texttt{FileNotFoundError} \\
+    \texttt{\textquotedbl{}w\textquotedbl{}} & escribir de cero & lo \emph{borra} apenas lo abre \\
+    \texttt{\textquotedbl{}a\textquotedbl{}} & agregar & sigue al final \\
+    \texttt{\textquotedbl{}x\textquotedbl{}} & crear & \texttt{FileExistsError} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Al leer, un \texttt{for} da las líneas de a una, sin cargar el archivo completo en memoria. Cada una trae al final su salto de línea,
+\texttt{\textquotedbl{}\textbackslash n\textquotedbl{}}, salvo quizás la última. Al escribir, \texttt{write} no lo agrega: hay que ponerlo.
+Para un archivo chico hay un atajo que lo abre, lo lee entero y lo cierra: \texttt{Path(ruta).read\_text()}, con
+\texttt{Path}\index{path@\texttt{Path}}, del módulo \texttt{pathlib}. Su pareja es \texttt{write\_text}, que parte de cero, como \texttt{\textquotedbl{}w\textquotedbl{}}.
+
+\textbf{La codificación.} En el disco no hay letras, solo \emph{bytes}: números de 0 a 255. La
+\textbf{codificación}\index{codificacion@codificación}\index{encoding|see{codificación}} (\emph{encoding}) es la tabla que lleva de unas a otros. En UTF-8\index{utf-8@UTF-8}, la más usada, la \texttt{a} es un byte y
+la \texttt{ñ} son dos, 195 y 177. Si se lee con otra tabla sale otra cosa: con la que Windows usa en español, esos dos bytes son
+«Ã» y «±», y \emph{Muñoz} aparece como \emph{MuÃ±oz}. Por eso conviene escribir siempre
+\mbox{\texttt{encoding=\textquotedbl{}utf-8\textquotedbl{}}}. Si no se dice, hasta la versión 3.14 Python usa la del sistema, y el mismo programa
+funciona en un computador y en otro no.
+
+\subsection{JSON: guardar algo más que texto}
+\textbf{JSON}\index{json@JSON} es un formato de texto para listas, diccionarios y valores simples. Nació de JavaScript, pero lo leen
+casi todos los lenguajes, y es lo que suele responder un servicio web. En Python está el módulo \texttt{json}: \texttt{dumps}
+convierte un valor en texto, y \texttt{loads} hace lo contrario. Se parece a cómo se escribe en Python, con diferencias:
+\begin{itemize}
+  \item Los textos van solo entre comillas dobles, y no se permiten comentarios ni una coma después del último.
+  \item \texttt{True}, \texttt{False} y \texttt{None} se escriben \texttt{true}, \texttt{false} y \texttt{null}.
+  \item Las claves son siempre textos. Si en el \texttt{dict} había un 7, vuelve como \texttt{\textquotedbl{}7\textquotedbl{}}, y nadie avisa.
+  \item No hay tuplas: una tupla vuelve como lista. Lo que no tiene cómo escribir, como un \texttt{set} o un objeto de una clase propia, da
+        \texttt{TypeError}.
+\end{itemize}
+Por omisión, \texttt{dumps} escribe la \texttt{ñ} como \texttt{\textbackslash u00f1}. Se lee igual de bien con \texttt{loads}, pero no a ojo, y
+\texttt{ensure\_ascii=False} la deja como es.
+
+\subsection{Que no se pierda lo que había}
+Con \texttt{\textquotedbl{}w\textquotedbl{}}, entre que el archivo se borra y se termina de escribir hay un momento en que no está ni lo viejo ni lo nuevo. Si
+el programa se cae ahí, o se llena el disco, se pierden los dos. \texttt{guardar} escribe en un archivo aparte y, cuando está completo, le
+cambia el nombre por el bueno. El cambio de nombre es un solo paso: quien abra el archivo encuentra el anterior o el nuevo, nunca uno a medias. Si se cae antes, lo
+que queda a medias es el de aparte, y el próximo \texttt{guardar} lo escribe de nuevo.
+
+Al cargar hay que distinguir dos casos que se parecen. Si el archivo no existe, es la primera vez, y se puede partir de un valor vacío. Si existe
+y no se entiende, \texttt{loads} lanza \texttt{JSONDecodeError}, y \texttt{cargar} lo deja pasar. Responder también ahí con un
+valor vacío sería peor que el error: el próximo \texttt{guardar} escribiría encima de lo que quizás se podía rescatar.
+
+\lstinputlisting[language=Python, caption={Archivos: anotar, buscar, y guardar sin perder lo que había}]{code/python/archivos.py}
+
 \section{Generadores}
 \label{sec:generadores}
 Para sacar el promedio de las notas de un archivo no hace falta tenerlas todas a la vez: basta la
