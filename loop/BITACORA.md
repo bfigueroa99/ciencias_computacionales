@@ -1058,3 +1058,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #109
 - Siguiente: CONTENIDO, archivos y JSON en Python. `||` y `&&` quedan fuera del índice.
+
+## Loop 95 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Archivos y JSON» en Python: los modos de `open`, la codificación, en qué se diferencia JSON de Python y cómo guardar sin perder lo que había (`archivos.py`).
+- Por qué: el libro abría un archivo en `excepciones.py` sin explicar cómo, y nada decía cómo guardar una lista entre una corrida y otra.
+- Verificación: lo que se dice de `open` y `json` tiene prueba, y que UTF-8 es la codificación por omisión desde Python 3.15, en el PEP 686; siete roturas a mano, todas notadas; `python3 loop/loop.py puerta` → VERDE con 711 pruebas (base 711) y `pdf: el PDF compila (103 páginas, 0 cajas desbordadas, base 0)` (base anterior, 692).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-testing (la falla a mitad de escritura se provoca en la prueba, y no solo se promete en el texto)
+- Revisión: subagente (listo con reservas: un archivo que no es UTF-8 da otro error, y las pruebas dejaban pasar tres roturas; corregidas)
+- Issues: sin pedidos
+- PR: #110
+- Siguiente: EJEMPLOS, un árbol de letras para completar palabras.
