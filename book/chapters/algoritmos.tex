@@ -1002,7 +1002,7 @@ las dos. Por eso cada nodo anota si ahí termina una.
       \node[nota, anchor=west] at (\x, \y) {palabra};
   \end{tikzpicture}
   \caption[Un árbol de prefijos]{El árbol con \emph{sol}, \emph{sal}, \emph{sala} y \emph{mes}. En cada nodo, lo que se lleva escrito al llegar
-    a él; el árbol guarda solo la última letra.}
+    a él (en la raíz, nada); el árbol guarda solo la última letra.}
   \label{fig:prefijos}
 \end{figure}
 
@@ -1010,9 +1010,10 @@ Buscar es bajar una letra a la vez. Si falta un paso, no está; si se llega al f
 nodos que falten. Las dos cuestan $O(L)$, con $L$ el largo de la palabra, sin importar cuántas haya guardadas. La tabla de dispersión
 tampoco es mejor en eso: para calcular el lugar de un texto tiene que leerlo entero.
 
-\textbf{Completar} baja por lo escrito y recorre lo que cuelga de ahí, en profundidad. Tomando los hijos en orden alfabético (el de Python, donde la \emph{ñ} y las
+\textbf{Completar} baja por lo escrito y recorre lo que cuelga de ahí, agotando una rama antes de pasar a la siguiente. Tomando los hijos en orden alfabético (el de Python, donde la \emph{ñ} y las
 vocales con tilde van después de la \emph{z}), las palabras salen ordenadas, porque la que termina en un nodo va antes que las que siguen más abajo: \emph{sal} antes que \emph{sala}. El ejemplo lo hace
 con un generador (sección~\ref{sec:generadores}): para mostrar tres sugerencias se piden tres, y el resto no se recorre.
+Cuesta lo que mide lo escrito más los nodos por los que pasa.
 
 Se paga en memoria: un nodo con su \texttt{dict} por cada comienzo distinto ocupa mucho más que las letras. Si las palabras no
 cambian, sirve una lista ordenada, donde las que empiezan igual quedan juntas: la búsqueda de una frontera

@@ -252,7 +252,7 @@ def _prefijos(figura):
     assert [n for n, _ in por_piso] == sorted(figura.nodos, key=lambda n: (0 if n == "nada" else len(n), n))
     *primeras, ultima = (rf"\emph{{{p}}}" for p in DEL_LIBRO)
     assert figura.leyenda == (f"El árbol con {', '.join(primeras)} y {ultima}. En cada nodo, lo que se lleva escrito al llegar "
-                              "a él; el árbol guarda solo la última letra.")
+                              "a él (en la raíz, nada); el árbol guarda solo la última letra.")
 
 
 @ilustra("fig:minutos")

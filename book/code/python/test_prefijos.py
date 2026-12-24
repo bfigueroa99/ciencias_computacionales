@@ -49,25 +49,13 @@ def test_las_que_empiezan_igual_comparten_el_camino():
     assert cuantos_nodos(Prefijos(DEL_LIBRO).raiz) == 1 + len({"s", "sa", "sal", "sala", "so", "sol", "m", "me", "mes"})
 
 
-def test_pedir_pocas_no_recorre_todo():
-    # Con completar entregando de a una, las tres primeras no miran las otras miles.
-    prefijos = Prefijos(f"{n:05}" for n in range(20_000))
-    pedidos = 0
-
-    class Contados(dict):
-        def __getitem__(self, letra):
-            nonlocal pedidos
-            pedidos += 1
-            return super().__getitem__(letra)
-
-    def contar(nodo):
-        for hijo in nodo.hijos.values():
-            contar(hijo)
-        nodo.hijos = Contados(nodo.hijos)
-
-    contar(prefijos.raiz)
-    assert list(islice(prefijos.completar("01"), 3)) == ["01000", "01001", "01002"]
-    assert pedidos < 50
+def test_pedir_pocas_no_recorre_el_resto():
+    prefijos = Prefijos(f"{n:04}" for n in range(1_000))
+    for resto in "123456789":  # quien pase por aquí, falla
+        prefijos._bajar(f"00{resto}").hijos = None
+    assert list(islice(prefijos.completar("00"), 3)) == ["0000", "0001", "0002"]
+    with pytest.raises(TypeError):
+        list(prefijos.completar("00"))
 
 
 def test_una_palabra_muy_larga_no_topa_con_el_limite_de_llamadas():
