@@ -1118,3 +1118,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #114
 - Siguiente: EJEMPLOS, una calculadora con dos pilas.
+
+## Loop 100 · EJEMPLOS · 2026-12-24
+
+- Qué: una calculadora con dos pilas en la sección de pilas (`calculadora.py`), con una tabla de las dos pilas paso a paso.
+- Por qué: faltaba el uso clásico de una pila para respetar la prioridad; solo se veían los paréntesis y la recursión.
+- Verificación: contra Python en 2.000 cuentas al azar; la tabla del libro se compara con lo que resuelve el código; `mutar.py`: 46 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 771 pruebas (base 771) y `pdf: el PDF compila (110 páginas, 0 cajas desbordadas, base 0)` (base anterior, 744).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz (el estado de las pilas en cada paso va en una tabla, no en una figura)
+- Revisión: subagente (listo con reservas: no se seguía el ejemplo del comienzo ni se decía qué va antes; corregidas)
+- Issues: sin pedidos
+- PR: #115
+- Siguiente: CONTENIDO, espacio que ocupa un algoritmo, o formularios y eventos en JavaScript.

@@ -831,6 +831,46 @@ antes llevaba Python.
 
 \lstinputlisting[language=Python, caption={Aplanar una lista: con recursión y con una pila explícita}]{code/python/aplanar.py}
 
+\textbf{Una calculadora.} En \mbox{\texttt{2 + 3 * 4}} la suma está primero y se hace al final, porque multiplicar y dividir tienen más \emph{prioridad} que sumar y restar. Leyendo de izquierda a derecha, al llegar al
+\texttt{+} todavía no se sabe si ya se puede sumar: depende de lo que venga. Una pila guarda lo que quedó esperando, y aquí son dos, una de números y otra de
+signos.\index{calculadora}
+
+Al llegar \texttt{+}, \texttt{-}, \texttt{*} o \texttt{/} se mira el signo de arriba de la pila. Si el que espera tiene la misma prioridad o más, ya se puede resolver: se sacan los dos últimos
+números, se hace la cuenta y el resultado vuelve a la pila. Se repite mientras se pueda, y recién entonces entra el nuevo. En \mbox{\texttt{2 + 3 * 4}} llega el \texttt{*} y el \texttt{+} tiene menos prioridad, así que
+sigue esperando: al final sale primero \mbox{\texttt{3 * 4}} y después \mbox{\texttt{2 + 12}}.
+
+Un paréntesis que se abre entra sin mirar nada, y mientras está ahí detiene esas cuentas, porque su prioridad es la menor de todas; el que se cierra resuelve todo hasta el que se abrió, lo saca y no entra. Al final se
+resuelve lo que quede. La tabla~\ref{tab:calculadora} lo muestra.
+\begin{table}[htbp]
+  \centering
+  \caption{Las dos pilas al calcular \texttt{2 * (7 - 3 - 1)}, con la cima a la derecha}
+  \label{tab:calculadora}
+  \begin{tabular}{llll}
+    \hline
+    Llega & Se resuelve & Números & Signos \\
+    \hline
+    \texttt{2} & & \texttt{2} & \\
+    \texttt{*} & & \texttt{2} & \texttt{*} \\
+    \texttt{(} & & \texttt{2} & \texttt{* (} \\
+    \texttt{7} & & \texttt{2 7} & \texttt{* (} \\
+    \texttt{-} & & \texttt{2 7} & \texttt{* ( -} \\
+    \texttt{3} & & \texttt{2 7 3} & \texttt{* ( -} \\
+    \texttt{-} & \texttt{7 - 3} & \texttt{2 4} & \texttt{* ( -} \\
+    \texttt{1} & & \texttt{2 4 1} & \texttt{* ( -} \\
+    \texttt{)} & \texttt{4 - 1} & \texttt{2 3} & \texttt{*} \\
+    fin & \texttt{2 * 3} & \texttt{6} & \\
+    \hline
+  \end{tabular}
+\end{table}
+
+«La misma prioridad o más» y no solo «más» es lo que hace que \mbox{\texttt{7 - 3 - 1}} sea 3, como se calcula siempre, y no \mbox{\texttt{7 - (3 - 1)}}, que da 5. Y al sacar los
+dos números, el de arriba es el \emph{segundo}: con \texttt{+} da lo mismo, con \texttt{-} no.
+
+Cada signo entra y sale una sola vez, y deja un solo resultado, así que cuesta $O(n)$. (Contando cada cuenta como un paso: con números de miles de cifras no lo es.) El ejemplo recuerda además si lo que sigue debe ser un número o un
+signo, y así avisa de una cuenta mal escrita, como \mbox{\texttt{2 + * 3}}. No acepta negativos escritos ni decimales.
+
+\lstinputlisting[language=Python, caption={Una calculadora con dos pilas}]{code/python/calculadora.py}
+
 \subsection{Colas}
 Una \textbf{cola}\index{cola}\index{queue|see{cola}}\index{fifo@FIFO|see{cola}} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en

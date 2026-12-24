@@ -788,3 +788,32 @@ def test_se_dice_con_que_python_corren_los_ejemplos():
         assert pide in " ".join(ruta.read_text("utf-8").split()), ruta
     for ruta in sorted(CODIGO.rglob("*.py")):  # nota parte de la sintaxis más nueva, no toda (book/README.md)
         ast.parse(ruta.read_text("utf-8"), feature_version=MINIMA)
+
+
+def test_la_tabla_de_la_calculadora_va_en_el_orden_del_codigo(monkeypatch):
+    monkeypatch.syspath_prepend(str(CODIGO / "python"))
+    from calculadora import CUENTA, calcular, separar
+
+    texto = (LIBRO / "chapters" / "algoritmos.tex").read_text("utf-8")
+    cuenta = re.search(r"al calcular \\texttt\{([^}]*)\}", texto)[1]
+    filas = [[" ".join(re.findall(r"\\texttt\{([^}]*)\}", celda)) for celda in fila.split("&")]
+             for fila in texto[texto.index(r"\label{tab:calculadora}"):].split(r"\hline")[2].split(r"\\")[:-1]]
+    hechas = []
+    for signo, hacer in CUENTA.items():
+        monkeypatch.setitem(CUENTA, signo, lambda a, b, signo=signo, hacer=hacer: (
+            hechas.append(f"{a} {signo} {b}") or hacer(a, b)))
+    assert str(calcular(cuenta)) == filas[-1][2]
+    assert [fila[0] for fila in filas[:-1]] == separar(cuenta)
+    assert [fila[1] for fila in filas if fila[1]] == hechas
+    # Lo que hay en las pilas después de cada paso
+    numeros, signos = [], []
+    for llega, resuelve, quedan_numeros, quedan_signos in filas:
+        if resuelve:
+            a, signo, b = resuelve.split()
+            assert (numeros[-2:], signos.pop()) == ([a, b], signo)
+            numeros[-2:] = [str(eval(resuelve))]
+        if llega == ")":
+            assert signos.pop() == "("
+        elif llega:
+            (numeros if llega.isdigit() else signos).append(llega)
+        assert (quedan_numeros.split(), quedan_signos.split()) == (numeros, signos)
