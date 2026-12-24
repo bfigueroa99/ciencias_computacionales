@@ -805,13 +805,25 @@ class InstalarTex(unittest.TestCase):
         senal = Path(self.tmp.name, "senal")
         return senal, ["sh", "-c", f'while [ ! -e "{senal}" ]; do sleep 0.05; done; echo {texto}']
 
+    def enganchar(self, senal):
+        """Otra llamada mientras la primera corre; la señal se da recién cuando esta ya la está esperando.
+
+        Dada antes de llamar, con la máquina cargada la primera alcanzaba a terminar y esta lanzaba la suya."""
+        dormir = time.sleep
+
+        def dar_la_senal(_):
+            senal.write_text("ya")
+            dormir(0.05)
+
+        with mock.patch.object(loop.time, "sleep", dar_la_senal):
+            return self.instalar(["sh", "-c", "echo OTRA"], 20)
+
     def test_sigue_y_la_llamada_siguiente_se_engancha(self):
         senal, orden = self.espera_senal("hecho")
         codigo, salida = self.instalar(orden, 0.3)
         self.assertEqual(codigo, loop.SIGUE)
         self.assertTrue(loop.instalando(self.d))
-        senal.write_text("ya")
-        codigo, salida = self.instalar(["sh", "-c", "echo OTRA"], 20)
+        codigo, salida = self.enganchar(senal)
         self.assertIn("enganchada", salida)
         self.assertEqual(codigo, 0)
         self.assertIn("hecho", (self.d / "log").read_text())
@@ -844,8 +856,7 @@ class InstalarTex(unittest.TestCase):
                            start_new_session=True)
         self.assertEqual(r.returncode, -9, r.stderr)
         self.assertTrue(loop.instalando(self.d), "la instalación murió con quien la lanzó")
-        senal.write_text("ya")
-        codigo, salida = self.instalar(["sh", "-c", "echo OTRA"], 20)
+        codigo, _ = self.enganchar(senal)
         self.assertEqual(codigo, 0)
         self.assertIn("fin", (self.d / "log").read_text())
 
