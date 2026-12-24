@@ -866,3 +866,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #93
 - Siguiente: CONTENIDO, cómo probar un programa en Python (`assert`, `pytest`, casos de borde). Pendiente menor: el marcador lateral de «¿Se puede más rápido que n log n?» sale «n logn».
+
+## Loop 79 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Pruebas» al final de Python: qué es una prueba, cómo la corre `pytest`, qué conviene probar y cuánto creerle. Ejemplo: la mediana, con su archivo de pruebas a la vista.
+- Por qué: el libro decía que cada ejemplo tiene sus pruebas y no explicaba qué son.
+- Verificación: `test_pruebas.py` rompe la mediana en una copia y mira que falle lo que el texto dice; `loop/mutar.py mediana`: 13 cambios, 0 sin notar; páginas miradas con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 583 pruebas (base 583) y `pdf: el PDF compila (84 páginas, 0 cajas desbordadas, base 0)` (base anterior, 569).
+- Rinde: producto
+- Skills: revision-adversaria; de turno plain-language (parte de lo que uno ya hace a mano, y cada palabra de oficio se explica donde aparece)
+- Revisión: subagente (listo con reservas: ponía como ejemplo de demostración una que demuestra otra cosa, llamaba descuido a comparar `float` con `==` y su propia prueba lo hacía, y dependía de `PY_COLORS`; corregido)
+- Issues: sin pedidos
+- PR: #94
+- Siguiente: EJEMPLOS, encontrar el k-ésimo sin ordenar todo (quickselect), con la mediana de ejemplo.
