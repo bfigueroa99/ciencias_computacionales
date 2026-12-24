@@ -12,12 +12,13 @@ los instala. La puerta del loop compila el libro en cada cambio.
 
 El preámbulo (`structure/preamble.tex`) usa estos paquetes de LaTeX, todos de TeX Live: `babel` (español),
 `inputenc`, `fontenc`, `mathpazo` (Palatino), `beramono` (la fuente del código), `geometry`, `fancyhdr`, `fncychap`,
-`parskip`, `xcolor`, `graphicx`, `tikz`, `listings`, `accsupp`, `caption`, `needspace`, `etoolbox` y `hyperref`.
+`parskip`, `xcolor`, `graphicx`, `tikz`, `listings`, `accsupp`, `caption`, `needspace`, `etoolbox`, `hyperref`,
+`bookmark` (los marcadores del PDF) y `makeidx` (el índice alfabético).
 Desde esta carpeta (`book/`):
 
 ```sh
 latexmk -pdf -halt-on-error main.tex   # compila las veces necesarias (índice, tablas, referencias)
-latexmk -c                 # borra los auxiliares; el PDF queda
+latexmk -c                 # borra los auxiliares, con lo que dice .latexmkrc; el PDF queda
 ```
 
 Los auxiliares (`*.aux`, `*.toc`, `*.lof`, `*.lot`, el PDF…) están en `.gitignore`: no se versionan.
@@ -35,8 +36,9 @@ Corre cinco grupos de pruebas:
 - `book/code/python/test_*.py`: los ejemplos de código del libro (ordenamiento, pila, cola…).
 - `tests/test_libro.py`: chequeos del `.tex`: que cada `\input`, `\include` y `\lstinputlisting` apunte a un archivo
   que existe, que los entornos y las llaves cierren, que no se repitan etiquetas y que todo ejemplo de `code/`
-  aparezca en el libro. Cuatro necesitan TeX, los que comprueban dónde se parte un listado, qué colores lleva y los títulos largos del índice; sin
-  `pdflatex` se saltan.
+  aparezca en el libro. Los marcados con `@con_tex` compilan un documento mínimo (dónde se parte un listado, qué
+  colores lleva, si se copia como se escribió, los títulos largos del índice, qué borra `latexmk -c`); sin `pdflatex` se
+  saltan.
 - `tests/test_figuras.py`: las figuras contra el código que ilustran, leídas del `.tex`. Cada una se rompe además a
   propósito de varias formas, para comprobar que la prueba lo nota.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se
