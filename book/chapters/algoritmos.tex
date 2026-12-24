@@ -1344,13 +1344,13 @@ para llevar una a la otra. Se llama \textbf{distancia de edición}\index{distanc
 \emph{casa} a \emph{calle} es 3.
 
 El problema más chico del mismo tipo son los comienzos de las palabras. Se miran las dos últimas letras. Si son
-iguales, no hay nada que hacer con ellas, y queda lo que cueste el resto. Si son distintas, el último cambio fue
+iguales se dejan, y queda lo que cueste el resto: borrar una para tener que volver a ponerla nunca sale más barato. Si son distintas, el último cambio fue
 uno de tres, y cada uno deja un problema más chico: reemplazar una por la otra, que deja las dos palabras sin su última letra;
 borrar la de la primera; o agregar la de la segunda. Se toma el más barato y se suma uno.
 
 Como son dos palabras, la tabla tiene dos dimensiones: una fila por cada comienzo de la primera y una columna
-por cada comienzo de la segunda (figura~\ref{fig:edicion}). Cada casilla sale de tres vecinas ya calculadas, la de la izquierda, la
-de arriba y la que está en diagonal, y la respuesta es la última. La primera fila y la primera columna no necesitan cuentas: para
+por cada comienzo de la segunda (figura~\ref{fig:edicion}). Cada casilla sale de vecinas ya calculadas: la que está en diagonal si las letras son iguales y, si no, la menor entre esa, la de la izquierda y
+la de arriba. La respuesta es la última. La primera fila y la primera columna no necesitan cuentas: para
 llegar a \emph{cal} desde nada hay que agregar tres letras.
 
 \begin{figure}[htbp]
@@ -1375,11 +1375,11 @@ llegar a \emph{cal} desde nada hay que agregar tres letras.
 \end{figure}
 
 Para saber \emph{cuáles} son los cambios se vuelve desde la última casilla, como con las monedas, preguntando en cada
-una de dónde salió su número. Un paso en diagonal deja la letra o la reemplaza, uno hacia la izquierda agrega y uno hacia arriba
+una desde qué vecina se pudo llegar a ese número. Un paso en diagonal deja la letra o la reemplaza, uno hacia la izquierda agrega y uno hacia arriba
 borra. En el ejemplo, \emph{ca} queda igual, la \emph{s} y la \emph{a} pasan a ser las dos \emph{l}, y se agrega la
 \emph{e}. Puede haber otros caminos igual de cortos; \texttt{alinear} entrega uno.
 
-Cuesta $O(n \cdot m)$, con $n$ y $m$ los largos de las dos. Sirve para cualquier secuencia: con líneas en vez de letras se
-parece a lo que hace \texttt{git diff} para mostrar qué cambió en un archivo.
+Cuesta $O(n \cdot m)$, con $n$ y $m$ los largos de las dos. Sirve para cualquier secuencia: con líneas en vez de letras,
+dice qué cambió entre dos versiones de un archivo.
 
 \lstinputlisting[language=Python, caption={Distancia de edición y los cambios que la logran}]{code/python/edicion.py}
