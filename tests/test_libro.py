@@ -738,12 +738,14 @@ def test_los_readme_nombran_los_paquetes_que_el_libro_usa():
 def test_latexmk_c_borra_lo_que_genero_y_deja_el_pdf(tmp_path):
     # Los README lo prometen, y quedaban main.lol y el .aux de cada capítulo
     (tmp_path / "chapters").mkdir()
+    (tmp_path / "anexos").mkdir()
+    (tmp_path / "anexos/dos.tex").write_text("\\chapter{Dos}\n")
     (tmp_path / "chapters/uno.tex").write_text("\\chapter{Uno}\n\\begin{lstlisting}[caption=T]\nx\n\\end{lstlisting}\n")
     (tmp_path / "main.tex").write_text(
         "\\documentclass{report}\n\\usepackage{listings}\n\\begin{document}\n"
-        "\\tableofcontents\n\\lstlistoflistings\n\\include{chapters/uno}\n\\end{document}\n")
+        "\\tableofcontents\n\\lstlistoflistings\n\\include{chapters/uno}\n\\include{anexos/dos}\n\\end{document}\n")
     shutil.copy(LIBRO / ".latexmkrc", tmp_path)
-    escritos = {".latexmkrc", "main.tex", "chapters/uno.tex"}
+    escritos = {".latexmkrc", "main.tex", "chapters/uno.tex", "anexos/dos.tex"}
 
     def archivos():
         return {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()}
