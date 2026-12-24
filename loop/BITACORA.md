@@ -950,3 +950,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #100
 - Siguiente: FORMATO, un índice alfabético de términos.
+
+## Loop 86 · FORMATO · 2026-12-24
+
+- Qué: índice alfabético al final del libro (tres páginas): los términos en español con su página y los ingleses y las siglas remitiendo con «véase»; está en el índice general y en los marcadores.
+- Por qué: con 88 páginas, para encontrar un término había que recordar su sección; y quien leyó «stack» o «BFS» en otra parte no tenía cómo llegar.
+- Verificación: cada entrada con página se cruzó con el texto de esa página en el PDF; sin las marcas, los tres capítulos son idénticos a los de antes (revisión); `python3 loop/loop.py puerta` → VERDE con 630 pruebas (base 630) y `pdf: el PDF compila (92 páginas, 0 cajas desbordadas, base 0)` (base anterior, 627).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (recalcular el resultado por otro camino: el cruce de cada entrada con su página)
+- Revisión: subagente (listo con reservas: ninguna prueba notaba si el índice no se imprimía, y faltaban recursión, mutable, callback y las siglas; las dos corregidas)
+- Issues: sin pedidos
+- PR: #101
+- Siguiente: CONTENIDO, módulos en JavaScript (`import` y `export`).
