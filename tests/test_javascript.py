@@ -201,3 +201,59 @@ def test_la_tabla_con_python_dice_lo_mismo_en_los_dos(tmp_path):
     for (python, js, da), linea in zip(filas, r.stdout.splitlines(), strict=True):
         valor = json.dumps(eval(python))  # como texto: en Python, 1 == True
         assert [json.dumps(x) for x in json.loads(linea)] == [valor, valor], (python, js, da)
+
+
+CUENTAS = """
+class Cuenta { #saldo = 1; get saldo() { return this.#saldo; } cambiar() { this.saldo = 5; } }
+class Otra extends Cuenta {}
+class SinSuper extends Cuenta { constructor() { this.x = 1; } }
+const c = new Otra();
+function pasa(f) { try { return String(f()); } catch (error) { return error.name; } }
+"""
+
+
+@con_node
+@pytest.mark.parametrize("frase, codigo, da", [
+    (r"Olvidar el \texttt{new} da \texttt{TypeError}", "Cuenta()", "TypeError"),
+    ("no hace nada y no avisa", "{ c.saldo = 5; return c.saldo; }", "1"),
+    ("dentro de una clase, sí lanza", "c.cambiar()", "TypeError"),
+    ("se busca en la de arriba", "c.saldo", "1"),
+    ("se puede olvidar, y aquí es un error", "new SinSuper()", "ReferenceError"),
+    ("sería otra variable", "{ class A { x = 1; ver() { return typeof x; } } return new A().ver(); }", "undefined"),
+])
+def test_lo_que_el_texto_dice_de_las_clases(frase, codigo, da, tmp_path):
+    texto = " ".join(TEX[LIBRO / "chapters" / "javascript.tex"].split())
+    assert frase in texto
+    r = correr(tmp_path, CUENTAS + f"console.log(pasa(() => {codigo}));")
+    assert r.stdout.strip() == da, r.stderr
+
+
+@con_node
+def test_en_un_modulo_cambiar_lo_que_solo_tiene_get_lanza(tmp_path):
+    # node toma como módulo un archivo .mjs
+    (tmp_path / "m.mjs").write_text(CUENTAS + "console.log(pasa(() => { c.saldo = 5; }));", encoding="utf-8")
+    r = subprocess.run(["node", str(tmp_path / "m.mjs")], capture_output=True, text=True, timeout=30)
+    assert r.stdout.strip() == "TypeError", r.stderr
+
+
+@con_node
+def test_lo_privado_fuera_de_la_clase_no_deja_empezar_el_programa(tmp_path):
+    r = correr(tmp_path, 'console.log("antes");' + CUENTAS + "c.#saldo;")
+    assert r.stdout == "" and "SyntaxError" in r.stderr
+
+
+def test_en_python_se_puede_olvidar_super_y_un_metodo_recuerda_su_objeto():
+    class Cuenta:
+        def __init__(self):
+            self.saldo = 1
+
+        def ver(self):
+            return self.saldo
+
+    class SinSuper(Cuenta):
+        def __init__(self):
+            self.otra = 1
+
+    assert not hasattr(SinSuper(), "saldo")
+    suelto = Cuenta().ver
+    assert suelto() == 1

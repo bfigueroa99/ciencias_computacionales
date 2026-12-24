@@ -94,6 +94,7 @@ declaran (\emph{block scope}).
 Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
 
 \subsection{Funciones y ciclos}
+\label{sec:jsfunciones}
 Una función se puede declarar con \texttt{function} o escribir como función flecha
 (\emph{arrow function}), que es más corta.
 \begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
@@ -253,6 +254,79 @@ console.log([...numeros].sort().join(" ")); // 1 10 9
 console.log([...numeros].sort((a, b) => a - b).join(" ")); // 1 9 10
 console.log(numeros.join(" ")); // 10 9 1
 \end{lstlisting}
+
+\subsection{Clases}
+\label{sec:jsclases}
+Un objeto suelto basta para una cuenta. Para muchas del mismo tipo hay clases, con la misma idea de Python
+(sección~\ref{sec:clases}). Se escriben así:
+\begin{itemize}
+  \item \texttt{constructor} hace de \texttt{\_\_init\_\_}, y un objeto se crea con \texttt{new}:
+        \texttt{new Cuenta(\textquotedbl{}Ana\textquotedbl{}, 1000)}. Olvidar el \texttt{new} da \texttt{TypeError}.
+  \item Los métodos van sin \texttt{function} y sin recibir el objeto: adentro es \texttt{this}. Y hay que escribirlo siempre:
+        \texttt{saldo} a secas sería otra variable, no la propiedad.
+  \item Lo que parte con \texttt{\#} es \textbf{privado}: usarlo fuera de la clase es un error de sintaxis, y el programa ni
+        siquiera empieza. El guion bajo de Python es un acuerdo; esto lo hace cumplir el lenguaje.
+  \item Un método con \texttt{get} se lee como una propiedad, sin paréntesis. Así el saldo se puede mirar y no cambiar.
+\end{itemize}
+\texttt{throw} lanza un error, y \texttt{try} con \texttt{catch} lo atrapan: son el \texttt{raise}, el \texttt{try} y el
+\texttt{except} de Python (sección~\ref{sec:excepciones}).
+\begin{lstlisting}[language=JavaScript, caption={Una clase con una propiedad privada}]
+class Cuenta {
+  #saldo; // se declara aquí
+  constructor(titular, saldo = 0) {
+    this.titular = titular;
+    this.#saldo = saldo;
+  }
+  get saldo() { return this.#saldo; }
+  girar(monto) {
+    if (monto > this.#saldo) throw new Error("saldo insuficiente");
+    this.#saldo -= monto;
+  }
+}
+const ana = new Cuenta("Ana", 1000);
+ana.girar(300);
+console.log(ana.saldo); // 700
+ana.saldo = 5000; // no hay cómo cambiarlo desde afuera
+console.log(ana.saldo); // 700
+\end{lstlisting}
+Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo, o dentro de una clase, sí lanza
+\texttt{TypeError}: ahí rige el \emph{modo estricto} (\emph{strict mode}), que convierte en errores varios descuidos callados.
+
+\textbf{Herencia.} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el
+\texttt{constructor} de la que hereda, \texttt{super(\ldots)} va antes de tocar \texttt{this}; en Python se puede
+olvidar, y aquí es un error. Un método que no está en la clase se busca en la de arriba. \texttt{instanceof} es el
+\texttt{isinstance}.
+\begin{lstlisting}[language=JavaScript, caption={Heredar, y un método separado de su objeto}]
+class Cuenta {
+  constructor(saldo) { this.saldo = saldo; }
+  disponible() { return this.saldo; }
+  puedeGirar(monto) { return monto <= this.disponible(); }
+}
+class CuentaConCredito extends Cuenta {
+  constructor(saldo, credito) {
+    super(saldo);
+    this.credito = credito;
+  }
+  disponible() { return super.disponible() + this.credito; }
+}
+const beto = new CuentaConCredito(1000, 500);
+console.log(beto.puedeGirar(1500)); // true
+console.log(beto instanceof Cuenta); // true
+
+const suelto = beto.puedeGirar; // la función, sin su objeto
+try {
+  suelto(100);
+} catch (error) {
+  console.log(error.name); // TypeError
+}
+const amarrado = (monto) => beto.puedeGirar(monto);
+console.log(amarrado(100)); // true
+\end{lstlisting}
+La última parte es el tropiezo más común, el mismo de la sección~\ref{sec:jsfunciones}: un método guardado en una
+variable, o entregado como función de retorno, pierde su \texttt{this}. Dentro de una clase queda en
+\texttt{undefined}, y falla al pedirle algo. Se arregla
+entregando una función flecha que lo llame sobre su objeto. En Python no pasa, porque \texttt{beto.puede\_girar} ya
+recuerda de quién es.
 
 \section{Promesas y \texttt{async}}
 \label{sec:promesas}
