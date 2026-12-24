@@ -336,6 +336,19 @@ def _edicion(figura):
                               f"separan los dos comienzos. En gris, el camino que llega a los {tabla_de_edicion(a, b)[-1][-1]}.")
 
 
+@ilustra("fig:laberinto", con_casillas=True)
+def _laberinto(figura):
+    from laberinto import MAPA, buscar, pasos_desde, salir
+
+    pasos, camino = pasos_desde(MAPA, buscar(MAPA, "E")), salir(MAPA)
+    assert figura.casillas == {
+        (c, round(-0.6 * f, 6)): Casilla(r"\#" if letra == "#" else str(pasos[f, c]), (f, c) in camino)
+        for f, fila in enumerate(MAPA) for c, letra in enumerate(fila)}
+    assert not figura.nodos and not figura.lineas and not figura.notas
+    assert figura.leyenda == (r"El laberinto del ejemplo. Cada número dice a cuántos pasos está de la entrada, que es el 0, y "
+                              r"\texttt{\#} es muro. En gris, un camino más corto hasta la salida.")
+
+
 def test_cada_figura_del_libro_tiene_su_comprobacion():
     assert set(_figuras()) == set(ILUSTRA)
     assert len(_entornos("tikzpicture")) == len(ILUSTRA)  # ninguna suelta, fuera de un figure
@@ -390,15 +403,15 @@ ROTURAS_DE_BARRAS = {
 
 
 # Y una de casillas, por sus casillas.
-CON_CASILLAS = {"fig:edicion"}
+CON_CASILLAS = {"fig:edicion", "fig:laberinto"}
 
 
 ROTURAS_DE_CASILLAS = {
-    "otro número": lambda texto: texto.replace("5/3}", "5/4}"),
+    "otro número": lambda texto: re.sub(r"(\d)/\d", r"\1/77", texto, count=1),
     "otro camino": lambda texto: texto.replace("[casilla, elegida]", "[casilla]", 1),
     "casilla corrida": lambda texto: texto.replace("(\\x, -2.4)", "(\\x, -3)"),
     "casilla de más": _con(r"\node[casilla] at (20, -20) {9};"),
-    "otra letra": lambda texto: texto.replace("-1.8/s", "-1.8/z"),
+    "casilla de menos": lambda texto: re.sub(r"\{\d/[^,{}]+, ", "{", texto, count=1),
 }
 
 
