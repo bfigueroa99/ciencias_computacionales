@@ -496,7 +496,8 @@ def _entradas_del_indice():
     """Las entradas ``\\index`` de los capítulos: (clave, texto, a qué remite o None)."""
     todas = []
     for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
-        for clave, texto, remite in re.findall(r"\\index\{([^{}|@]*)@?([^{}|]*)(?:\|see\{([^{}]*)\})?\}", ruta.read_text("utf-8")):
+        for clave, texto, remite in re.findall(
+                r"\\index\{([^{}|@]*)@?((?:[^{}|]|\{[^{}]*\})*)(?:\|see\{([^{}]*)\})?\}", ruta.read_text("utf-8")):
             todas.append((clave, texto or clave, remite or None))
     return todas
 
@@ -510,7 +511,8 @@ def test_el_libro_trae_un_indice_alfabetico():
     assert len(entradas) == crudas > 200
     # makeindex ordena por byte: con una tilde en la clave, «árbol» quedaría después de la z.
     for clave, texto, _ in entradas:
-        letras = unicodedata.normalize("NFD", texto.replace("$", "")).lower()
+        sin_ordenes = re.sub(r"\\texttt\{([^{}]*)\}", r"\1", texto).replace("$", "").replace("\\_", "_")
+        letras = unicodedata.normalize("NFD", sin_ordenes).lower()
         debe = "".join(l for l in letras if not unicodedata.combining(l))
         assert clave == debe, f"\\index{{{clave}}}: la clave de «{texto}» es {debe}@"
 
@@ -535,6 +537,25 @@ def test_un_termino_en_ingles_se_encuentra_en_el_indice():
             if not {termino, termino.removesuffix("s")} & entradas:
                 faltan.append(f"{ruta.name}: {ingles}")
     assert faltan == []
+
+
+RESERVADAS_DE_JS = set("""async await catch class const else export extends finally for function if import in instanceof
+    let new null return super this throw try typeof var while""".split())
+IGUALES_QUE_EN_PYTHON = {"class", "else", "for", "if", "in", "return", "try", "while"}
+
+
+@pytest.mark.parametrize("capitulo, palabras", [
+    ("python.tex", set(keyword.kwlist) - {"True", "False", "not"} | {"list", "dict", "set", "enumerate", "range", "self"}),
+    ("javascript.tex", RESERVADAS_DE_JS - IGUALES_QUE_EN_PYTHON),
+])
+def test_las_palabras_del_lenguaje_que_un_capitulo_presenta_estan_en_el_indice(capitulo, palabras):
+    # Quien topa con un «nonlocal» no sabe que eso se llama «dónde vive cada nombre»: busca la palabra.
+    texto = (LIBRO / "chapters" / capitulo).read_text("utf-8")
+    en_el_indice = set(re.findall(r"\\index\{[^{}|@]*@\\texttt\{([^{}]*)\}\}", texto))
+    sin_indice = re.sub(r"\\index\{(?:[^{}]|\{[^{}]*\})*\}", "", texto)
+    presentadas = {p for p in palabras if f"\\texttt{{{p}}}" in sin_indice}
+    assert len(presentadas) > 10
+    assert presentadas - en_el_indice == set()
 
 
 # ------------------------------------------------------- índice de listados
@@ -691,7 +712,7 @@ def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
     tabla = re.search(r"\\label\{tab:atajos\}.*?\\end\{table\}", (LIBRO / "chapters" / "python.tex").read_text("utf-8"), re.S)[0]
 
     def codigo(celda):
-        texto = re.fullmatch(r"\\texttt\{(.*)\}", celda.strip())[1]
+        texto = re.fullmatch(r"\\texttt\{(.*?)\}(?:\\index\{.*\})?", celda.strip())[1]
         for orden, signo in ((r"\textquotedbl{}", '"'), (r"\textless{}", "<"), (r"\symbol{37}", "%"), (r"\textgreater{}", ">")):
             texto = texto.replace(orden, signo)
         return re.sub(r"\\([{}%_])", r"\1", texto)
