@@ -47,6 +47,9 @@ Corre cinco grupos de pruebas:
   escribe varias veces, dentro de un ciclo, el comentario las separa con «, ».
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
 
+Un ejemplo que use algo más nuevo que Python 3.10 pasa en un Python nuevo sin que nada avise (una prueba nota solo parte
+de la sintaxis). Para saberlo se corren con ese: `uv run --no-project --python 3.10 --with pytest python -m pytest book/code`.
+
 ## Agregar una figura
 
 Se dibujan con TikZ dentro del capítulo, en un entorno `figure`, con los estilos `nodo`, `arista`, `nota`, `barra` y `casilla` del

@@ -786,5 +786,5 @@ def test_se_dice_con_que_python_corren_los_ejemplos():
     pide = f"Python {MINIMA[0]}.{MINIMA[1]} o posterior"
     for ruta in (LIBRO.parent / "README.md", LIBRO / "README.md", LIBRO / "chapters" / "introduction.tex"):
         assert pide in " ".join(ruta.read_text("utf-8").split()), ruta
-    for ruta in sorted(CODIGO.rglob("*.py")):  # sintaxis más nueva que esa daría SyntaxError
+    for ruta in sorted(CODIGO.rglob("*.py")):  # nota parte de la sintaxis más nueva, no toda (book/README.md)
         ast.parse(ruta.read_text("utf-8"), feature_version=MINIMA)
