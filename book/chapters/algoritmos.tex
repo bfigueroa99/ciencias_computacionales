@@ -164,7 +164,8 @@ Tres formas de ver si una lista se lee igual al revés, como \mbox{\texttt{[1, 2
 \end{itemize}
 
 La tabla~\ref{tab:memoria} lo mide con listas que sí se leen igual: \texttt{tracemalloc}\index{tracemalloc@\texttt{tracemalloc}}, que viene con Python, anota cuánta memoria se pide y se
-devuelve (el \texttt{finally} del código, que lo apaga pase lo que pase, está en la sección~\ref{sec:excepciones}). Al duplicar $n$, la primera fila se duplica, la segunda se queda igual y la tercera se multiplica por cuatro.
+devuelve (el \texttt{finally} del código, que lo apaga pase lo que pase, está en la sección~\ref{sec:excepciones}). En una lista, cada
+elemento son 8 bytes, los de la referencia que dice dónde está: 400 son 3200. Al duplicar $n$, la primera fila se duplica, la segunda se queda igual y la tercera se multiplica por cuatro.
 
 \begin{table}[htbp]
   \centering
@@ -176,18 +177,19 @@ devuelve (el \texttt{finally} del código, que lo apaga pase lo que pase, está 
     \hline
     \texttt{capicua\_copia} & 3,2 & 6,4 & 12,8 \\
     \texttt{capicua\_indices} & menos de 0,2 & menos de 0,2 & menos de 0,2 \\
-    \texttt{capicua\_recursiva} & 329 & 1295 & 5154 \\
+    \texttt{capicua\_recursiva} & 325 & 1295 & 5154 \\
     \hline
   \end{tabular}
 \end{table}
 
 Hay dos gastos que no se ven en el código. Un trozo de lista como \texttt{lista[1:-1]} es una \emph{copia}, no una ventana a la original. Y cada
 llamada que espera a otra ocupa memoria aunque no guarde ninguna lista: una función que se llama a sí misma $n$ veces, una dentro de otra, pide al
-menos $O(n)$ (la pila de llamadas, en la sección~\ref{sec:pilas}).
+menos $O(n)$ (la pila de llamadas, en la sección~\ref{sec:pilas}). Python
+además les pone un tope, de 1000 si no se cambia: con unos 2000 elementos, \texttt{capicua\_recursiva} lanza \texttt{RecursionError}, y las otras dos siguen andando.
 
-Muchas veces se paga memoria para ahorrar tiempo, y eso vuelve en todo el capítulo. La mezcla usa una lista más y
-ordena en $O(n \log n)$ (sección~\ref{sec:mezcla}). Una tabla de dispersión encuentra dos números que sumen algo sin ordenarlos
-(sección~\ref{sec:suman}). La programación dinámica anota lo ya calculado para no rehacerlo (sección~\ref{sec:dinamica}).
+Muchas veces se paga memoria para ahorrar tiempo, y eso vuelve en todo el capítulo. La mezcla pide $O(n)$ y
+ordena en $O(n \log n)$ (sección~\ref{sec:mezcla}). Con otros $O(n)$, una tabla de dispersión encuentra dos números que sumen algo sin
+probar todos los pares ni ordenar (sección~\ref{sec:suman}). La programación dinámica anota lo ya calculado para no rehacerlo (sección~\ref{sec:dinamica}).
 
 \lstinputlisting[language=Python, caption={Tres formas de ver si se lee igual al revés, y cuánta memoria piden}]{code/python/memoria.py}
 

@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -863,5 +864,7 @@ def test_la_tabla_de_memoria_dice_lo_que_se_mide(monkeypatch):
             escrito, medido = float(celda.split()[-1].replace(",", ".")), memoria.pico(funcion, [0] * n) / 1000
             if celda.startswith("menos de"):
                 assert medido < escrito, (nombre, n, medido)
-            else:  # otras versiones de Python piden hasta un quinto más
-                assert escrito * 0.95 < medido < escrito * 1.3, (nombre, n, medido)
+            elif sys.version_info[:2] == (3, 13):  # la que dice la leyenda
+                assert abs(medido - escrito) < max(escrito * 0.005, 0.05), (nombre, n, medido)
+            else:
+                assert escrito * 0.9 < medido < escrito * 1.1, (nombre, n, medido)

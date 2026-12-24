@@ -29,6 +29,13 @@ def test_al_duplicar_n_la_memoria_crece_como_dice_el_texto():
     assert pico(capicua_indices, chica) < 500 and pico(capicua_indices, [0] * 100_000) < 500
 
 
+def test_solo_la_recursiva_tiene_un_tope_de_elementos():
+    larga = [0] * 5000
+    assert capicua_copia(larga) and capicua_indices(larga)
+    with pytest.raises(RecursionError):
+        capicua_recursiva(larga)
+
+
 def test_el_pico_cuenta_lo_que_hay_a_la_vez_y_no_el_total():
     def de_a_una():
         for _ in range(10):

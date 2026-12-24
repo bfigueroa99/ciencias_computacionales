@@ -15,14 +15,20 @@ def capicua_indices(lista):
 
 
 def capicua_recursiva(lista):
-    """Compara las puntas y se llama con el resto, que es otra copia: O(n^2)."""
+    """Compara las puntas y se llama con el resto, que es otra copia: O(n^2).
+
+    Con unos 2000 elementos pasa el tope de llamadas: RecursionError.
+    """
     if len(lista) < 2:
         return True
     return lista[0] == lista[-1] and capicua_recursiva(lista[1:-1])
 
 
 def pico(funcion, *datos):
-    """Cuántos bytes llega a tener pedidos a la vez, sin contar los datos."""
+    """Cuántos bytes llega a tener pedidos a la vez, sin contar los datos.
+
+    Enciende y apaga tracemalloc: no sirve si ya estaba encendido.
+    """
     tracemalloc.start()
     try:
         funcion(*datos)
