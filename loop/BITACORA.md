@@ -878,3 +878,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #94
 - Siguiente: EJEMPLOS, encontrar el k-ésimo sin ordenar todo (quickselect), con la mediana de ejemplo.
+
+## Loop 80 · EJEMPLOS · 2026-12-24
+
+- Qué: subsección «El del medio, sin ordenar todo (quickselect)» después del ordenamiento rápido. Ejemplo `kesimo.py`, que usa la partición de `rapido.py`, con 8 pruebas.
+- Por qué: es el uso más directo de lo recién explicado, y muestra cómo seguir por un solo lado quita el logaritmo.
+- Verificación: se compara con ordenar todo en 300 listas al azar; el revisor rehízo la cuenta (la teoría da 3,386n para la mediana; medido, de 3,35 a 3,51) y probó 60 semillas; `loop/mutar.py kesimo`: 12 cambios, 0 sin notar; páginas miradas con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 591 pruebas (base 591) y `pdf: el PDF compila (85 páginas, 0 cajas desbordadas, base 0)` (base anterior, 583).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (la cota de 8n se contrastó con lo medido, y el texto dice las dos cifras)
+- Revisión: subagente (listo con reservas: la cuenta de 8n no decía sus condiciones ni de dónde salía cada factor; corregido)
+- Issues: sin pedidos
+- PR: #95
+- Siguiente: CORRECCION, `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino; releer las estructuras de datos.
