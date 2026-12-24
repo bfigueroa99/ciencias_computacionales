@@ -914,3 +914,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #97
 - Siguiente: CONTENIDO, clases en JavaScript.
+
+## Loop 83 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Clases» en JavaScript, pareada con las de Python: `constructor`, `new`, lo privado con `#`, `get`, heredar con `super`, y el método que se separa de su objeto y pierde su `this`.
+- Por qué: el capítulo saltaba de los objetos sueltos a las promesas.
+- Verificación: dos listados y once pruebas de lo que afirma el texto, ejecutadas con `node`; contrastado con la documentación de MDN; páginas miradas con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 604 pruebas (base 604) y `pdf: el PDF compila (87 páginas, 0 cajas desbordadas, base 0)` (base anterior, 591).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-testing (cada afirmación del texto tiene su caso parametrizado, y no solo los listados)
+- Revisión: subagente (dos veces: la primera vetó que un método entregado como función de retorno siempre quede con `this` en `undefined`; la segunda, listo con reservas: `girar` aceptaba un monto negativo y no se decía qué es un módulo; corregidas)
+- Issues: sin pedidos
+- PR: #98
+- Siguiente: EJEMPLOS, o módulos en JavaScript (`import` y `export`), que el libro solo nombra. Pendientes menores: `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino; el marcador lateral de «¿Se puede más rápido que n log n?» sale «n logn».
