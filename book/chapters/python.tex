@@ -501,7 +501,8 @@ este libro tiene las suyas.
 \subsection{Escribir y correr una}
 Una prueba es una función con un \texttt{assert}, que no hace nada si lo que sigue es verdadero y lanza
 \texttt{AssertionError} si no. Para correrlas se usa \texttt{pytest}, que no viene con Python: se instala con
-\texttt{pip install pytest} (sección~\ref{sec:modulos}). La orden \texttt{python3 -m pytest} busca los archivos cuyo
+\texttt{pip install pytest} (sección~\ref{sec:modulos}). La orden \texttt{python3 -m pytest} busca, en la carpeta en que uno
+está y las de adentro, los archivos cuyo
 nombre calce con \texttt{test\_*.py}, donde el \texttt{*} es cualquier texto, corre en cada uno las funciones cuyo nombre empiece con \texttt{test} y dice cuáles fallaron.
 
 La \emph{mediana} de unos números es el que queda al medio al ordenarlos o, si son una cantidad par, el promedio de los dos del
@@ -516,8 +517,8 @@ qué pasó: devolvió el que estaba al medio sin ordenar.
 \subsection{Qué probar}
 Probar todas las entradas no se puede, así que se eligen las que tienen algo distinto:
 \begin{itemize}
-  \item \textbf{Cada camino.} La función tiene un \texttt{if} para la cantidad impar y otra salida para la par. Con una sola
-        prueba, una de las dos no se correría nunca.
+  \item \textbf{Cada camino.} La función tiene un \texttt{if} para la cantidad impar y otra salida para la par. Con un solo
+        caso, una de las dos no se correría nunca.
   \item \textbf{Los bordes.} Un solo elemento, repetidos, negativos. Ahí es donde más se equivoca uno, a menudo por una sola posición.
   \item \textbf{Lo que no se puede.} Sin números no hay mediana. \texttt{pytest.raises} pasa solo si adentro se lanza ese error
         (sección~\ref{sec:excepciones}).
@@ -531,17 +532,19 @@ Probar todas las entradas no se puede, así que se eligen las que tienen algo di
 \lstinputlisting[language=Python, caption={Las pruebas de la mediana}]{code/python/test_mediana.py}
 
 La línea que empieza con \texttt{@} es un \textbf{decorador} (\emph{decorator}): le agrega algo a la función de abajo. Este hace que
-\texttt{pytest} corra \texttt{test\_bordes} una vez por cada elemento de la lista. Así cuentan como tres pruebas, y si falla una se sabe con
+\texttt{pytest} corra \texttt{test\_bordes} una vez por cada elemento de la lista, repartido en los parámetros que nombra el
+texto \texttt{\textquotedbl{}numeros, esperada\textquotedbl{}}. Así cuentan como tres pruebas, y si falla una se sabe con
 cuáles números.
 
 \subsection{Cuánto creerles}
 Una prueba que siempre pasa puede no estar probando nada. Para saberlo hay que verla \emph{fallar}: se echa a perder a propósito
-la función, se corre y se arregla. Por eso muchos escriben la prueba primero, antes que el código, y así la ven fallar siempre. Se llama desarrollo guiado por
-pruebas (\emph{test-driven development}, TDD).
+la función, se corre y se arregla. Otra manera es escribir la prueba primero, verla fallar, y recién entonces el código que
+la hace pasar. Trabajar así, de a un caso, se llama desarrollo guiado por pruebas (\emph{test-driven development}, TDD).
 
 Y aunque pasen todas, solo dicen que con esas entradas anda. Una prueba puede mostrar que hay un error, nunca que no queda ninguno. Que un algoritmo
-sirve para toda entrada se demuestra, como se hizo con la cota de los ordenamientos (sección~\ref{sec:cotainferior}).
+sirve para toda entrada se demuestra, como se hizo al buscar una frontera (sección~\ref{sec:frontera}).
 
-Dos descuidos comunes: comparar con \texttt{==} dos \texttt{float} que salen de una cuenta (sección~\ref{sec:tipossimples}: para eso está
-\texttt{math.isclose}, o \texttt{pytest.approx}), y usar \texttt{assert} en el programa mismo para revisar lo que entrega otro. Con
-\texttt{python3 -O} los \texttt{assert} no se ejecutan. Ahí corresponde un \texttt{if} con su \texttt{raise}.
+Dos descuidos comunes. Uno es comparar con \texttt{==} dos \texttt{float}: \texttt{mediana([0.1, 0.2]) == 0.15} da
+\texttt{False}, por lo que se vio en la sección~\ref{sec:tipossimples}. Para eso está \texttt{pytest.approx}. (Aquí se puede, porque la mitad
+de un entero chico es exacta.) El otro es usar \texttt{assert} en el programa mismo para revisar lo que entrega otro. Con
+\texttt{python3 -O} los \texttt{assert} no se ejecutan: ahí corresponde un \texttt{if} con su \texttt{raise}.

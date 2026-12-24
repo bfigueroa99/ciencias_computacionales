@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 
 import pytest
+from mediana import mediana
 
 AQUI = Path(__file__).parent
-LIMPIO = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "PYTEST"))} | {"NO_COLOR": "1"}
+LIMPIO = {k: v for k, v in os.environ.items() if not k.startswith(("PY", "FORCE_COLOR"))} | {"NO_COLOR": "1"}
 
 
 @pytest.fixture
@@ -44,6 +45,11 @@ def test_cada_caso_de_los_bordes_cuenta_como_una(correr):
 
 def test_si_no_lanza_el_error_se_nota(correr):
     assert correr('raise ValueError("no hay números")', "return 0")[0] == {"test_sin_numeros_avisa"}
+
+
+def test_comparar_float_con_igual():
+    assert mediana([0.1, 0.2]) != 0.15
+    assert mediana([0.1, 0.2]) == pytest.approx(0.15)
 
 
 def test_con_O_los_assert_no_se_ejecutan():
