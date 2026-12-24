@@ -279,17 +279,17 @@ class Cuenta {
   }
   get saldo() { return this.#saldo; }
   girar(monto) {
-    if (monto > this.#saldo) throw new Error("saldo insuficiente");
+    if (monto <= 0 || monto > this.#saldo) throw new Error("no se puede");
     this.#saldo -= monto;
   }
 }
 const ana = new Cuenta("Ana", 1000);
 ana.girar(300);
 console.log(ana.saldo); // 700
-ana.saldo = 5000; // no hay cómo cambiarlo desde afuera
+ana.saldo = 5000; // así no se cambia
 console.log(ana.saldo); // 700
 \end{lstlisting}
-Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo, o dentro de una clase, sí lanza
+Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo (un archivo que usa \texttt{import} o \texttt{export}), o dentro de una clase, sí lanza
 \texttt{TypeError}: ahí rige el \emph{modo estricto} (\emph{strict mode}), que convierte en errores varios descuidos callados.
 
 \textbf{Herencia.} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el

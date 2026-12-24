@@ -215,11 +215,11 @@ function pasa(f) { try { return String(f()); } catch (error) { return error.name
 @con_node
 @pytest.mark.parametrize("frase, codigo, da", [
     (r"Olvidar el \texttt{new} da \texttt{TypeError}", "Cuenta()", "TypeError"),
-    ("no hace nada y no avisa", "{ c.saldo = 5; return c.saldo; }", "1"),
+    ("Asignar a una propiedad que solo tiene \\texttt{get} no hace nada y no avisa", "{ c.saldo = 5; return c.saldo; }", "1"),
     ("dentro de una clase, sí lanza", "c.cambiar()", "TypeError"),
     ("se busca en la de arriba", "c.saldo", "1"),
-    ("se puede olvidar, y aquí es un error", "new SinSuper()", "ReferenceError"),
-    ("Llamado suelto, el", "{ class A { ver() { return this; } } const { ver } = new A(); return ver(); }", "undefined"),
+    (r"\texttt{super(\ldots)} va antes de tocar \texttt{this}; en Python se puede olvidar, y aquí es un error", "new SinSuper()", "ReferenceError"),
+    (r"Llamado suelto, el \texttt{this} de un método de clase es \texttt{undefined}", "{ class A { ver() { return this; } } const { ver } = new A(); return ver(); }", "undefined"),
     ("sería otra variable", "{ class A { x = 1; ver() { return typeof x; } } return new A().ver(); }", "undefined"),
 ])
 def test_lo_que_el_texto_dice_de_las_clases(frase, codigo, da, tmp_path):
@@ -246,7 +246,7 @@ setTimeout(() => console.log(cuenta.saldo), 20);
 
 @con_node
 def test_en_un_modulo_cambiar_lo_que_solo_tiene_get_lanza(tmp_path):
-    assert dice(r"En un módulo, o dentro de una clase, sí lanza \texttt{TypeError}")
+    assert dice(r"En un módulo (un archivo que usa \texttt{import} o \texttt{export}), o dentro de una clase, sí lanza \texttt{TypeError}")
     # node toma como módulo un archivo .mjs
     (tmp_path / "m.mjs").write_text(CUENTAS + "console.log(pasa(() => { c.saldo = 5; }));", encoding="utf-8")
     r = subprocess.run(["node", str(tmp_path / "m.mjs")], capture_output=True, text=True, timeout=30)
