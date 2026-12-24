@@ -801,9 +801,10 @@ class InstalarTex(unittest.TestCase):
         return codigo, out.getvalue()
 
     def espera_senal(self, texto):
-        """Una orden que no termina hasta que la prueba crea la señal: no depende de cuán cargada esté la máquina."""
+        """Una orden que no termina hasta que la prueba crea la señal: no depende de cuán cargada esté la máquina.
+        Si la prueba falla antes, termina al borrarse la carpeta."""
         senal = Path(self.tmp.name, "senal")
-        return senal, ["sh", "-c", f'while [ ! -e "{senal}" ]; do sleep 0.05; done; echo {texto}']
+        return senal, ["sh", "-c", f'while [ -d "{self.tmp.name}" ] && [ ! -e "{senal}" ]; do sleep 0.05; done; echo {texto}']
 
     def enganchar(self, senal):
         """Otra llamada mientras la primera corre; la señal se da recién cuando esta ya la está esperando.
