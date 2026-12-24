@@ -219,5 +219,19 @@
     bookmarksopen=true,
 }
 
+% --- Índice alfabético ---
+% latexmk corre makeindex solo. Va al índice general como un capítulo más, y su marcador queda al nivel de
+% las partes: sin bookmark, colgaría de la última.
+\usepackage{bookmark}
+\usepackage{makeidx}
+\makeindex
+\newcommand{\indicealfabetico}{%
+  \clearpage
+  \phantomsection
+  \bookmarksetup{startatroot}%
+  \addcontentsline{toc}{chapter}{\indexname}%
+  % las columnas son angostas: sin justificar, ninguna entrada se sale ni se estira
+  {\raggedright\printindex}}
+
 % --- Otros ---
 \usepackage{parskip} % Espacio entre párrafos en lugar de sangría

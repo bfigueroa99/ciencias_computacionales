@@ -1,9 +1,9 @@
 \chapter{Algoritmos y Estructuras de Datos}
 \label{chap:algoritmos}
 \section{Conceptos Básicos}
-Las \textbf{estructuras de datos} son formas de organizar y almacenar datos en un computador para que puedan ser utilizados de manera eficiente.
+Las \textbf{estructuras de datos}\index{estructura de datos} son formas de organizar y almacenar datos en un computador para que puedan ser utilizados de manera eficiente.
 
-Un \textbf{algoritmo} es una receta finita y precisa para resolver un problema: recibe
+Un \textbf{algoritmo}\index{algoritmo} es una receta finita y precisa para resolver un problema: recibe
 una entrada, sigue pasos sin ambigüedad y termina con una salida. El algoritmo y la
 estructura de datos se eligen juntos: el mismo problema puede ser lento o rápido según cómo estén
 guardados los datos.
@@ -13,12 +13,12 @@ Medir en segundos depende del computador. Por eso se cuenta otra cosa: cuántos 
 básicos da el algoritmo (comparaciones, sumas, accesos) en función del tamaño $n$ de
 la entrada, y cómo \emph{crece} ese número cuando $n$ crece.
 
-La \textbf{notación $O$} (\emph{big O}) resume ese crecimiento quedándose con el
+La \textbf{notación $O$}\index{notacion o@notación $O$}\index{big o@big O|see{notación $O$}} (\emph{big O}) resume ese crecimiento quedándose con el
 término dominante y sin constantes: un algoritmo que da $3n^2 + 5n + 2$ pasos es
 $O(n^2)$, porque para $n$ grande el $n^2$ manda. Formalmente, $f(n)$ es $O(g(n))$ si
 existen constantes $c > 0$ y $n_0$ tales que $f(n) \le c \cdot g(n)$ para todo
 $n \ge n_0$: $O$ es una cota superior. Salvo que se diga otra cosa, se habla del
-\emph{peor caso}.
+\emph{peor caso}\index{peor caso}.
 
 \begin{table}[htbp]
   \centering
@@ -39,8 +39,8 @@ $n \ge n_0$: $O$ es una cota superior. Salvo que se diga otra cosa, se habla del
 \end{table}
 
 \subsection{Un ejemplo: buscar en una lista}
-La \textbf{búsqueda lineal} mira los elementos de a uno hasta encontrar el buscado: en
-el peor caso los mira todos, $O(n)$. La \textbf{búsqueda binaria} exige que la lista
+La \textbf{búsqueda lineal}\index{busqueda lineal@búsqueda lineal} mira los elementos de a uno hasta encontrar el buscado: en
+el peor caso los mira todos, $O(n)$. La \textbf{búsqueda binaria}\index{busqueda binaria@búsqueda binaria} exige que la lista
 esté ordenada y, a cambio, mira el elemento del medio y descarta la mitad donde el
 buscado no puede estar; repite con la mitad que queda. Como cada mirada parte el
 problema en dos, le bastan $\lfloor \log_2 n \rfloor + 1$ miradas: con un millón de
@@ -69,7 +69,7 @@ El ciclo parte con \texttt{izq = 0} y \texttt{der = n}, uno más allá de la úl
 posición, y mantiene siempre lo mismo: a la izquierda de \texttt{izq} todas son no, y desde
 \texttt{der} en adelante todas son sí. Al partir es cierto porque ahí todavía no hay
 ninguna. Algo que es cierto en cada vuelta de un ciclo se
-llama \textbf{invariante} (\emph{loop invariant}), y sirve para escribirlo sin errores:
+llama \textbf{invariante}\index{invariante}\index{loop invariant|see{invariante}} (\emph{loop invariant}), y sirve para escribirlo sin errores:
 \begin{itemize}
   \item Si en \texttt{medio} hay un no, la frontera está más a la derecha:
         \texttt{izq = medio + 1}.
@@ -129,7 +129,7 @@ Si la lista no viene ordenada, ordenarla antes cuesta $O(n \log n)$, que sigue s
 Con una tabla de dispersión se puede en $O(n)$ en promedio y sin ordenar (sección~\ref{sec:suman}).
 
 La misma idea sirve con los dos índices partiendo del mismo lado. ¿Cuál es el tramo seguido más corto
-que suma 7 o más en \mbox{\texttt{[2, 3, 1, 2, 4, 3]}}? Se guarda la suma de una \textbf{ventana}
+que suma 7 o más en \mbox{\texttt{[2, 3, 1, 2, 4, 3]}}? Se guarda la suma de una \textbf{ventana}\index{ventana}\index{sliding window|see{ventana}}
 (\emph{sliding window}). Se agranda por la derecha hasta que alcanza, y mientras alcance se achica por la
 izquierda, guardando la más corta que se haya visto. Cuando un elemento sale, la ventana es el tramo más
 corto que empieza en él. Los que terminan más a la derecha son más largos, y los que terminan antes no
@@ -161,14 +161,14 @@ orden, \texttt{[]}, \texttt{[1]}, \texttt{[2]}, \texttt{[1, 2]}, \texttt{[3]}\do
 La tabla cuenta los $2^n$ subconjuntos; como armar cada uno toma hasta $n$ pasos,
 listarlos todos cuesta $O(n \cdot 2^n)$.
 
-Sirve, por ejemplo, para el problema de la \textbf{suma exacta} (\emph{subset sum}):
+Sirve, por ejemplo, para el problema de la \textbf{suma exacta}\index{suma exacta}\index{subset sum|see{suma exacta}} (\emph{subset sum}):
 ¿hay un subconjunto que sume justo un objetivo? Probarlos todos responde siempre, pero
 en el peor caso (por ejemplo, cuando no hay solución) revisa los $2^n$, y cada uno se
 suma en $O(n)$: $O(n \cdot 2^n)$. Agregar un elemento duplica el trabajo. Con 20
 elementos son $2^{20} = 1\,048\,576$ subconjuntos; con 40, más de un billón
 ($\approx 1{,}1 \times 10^{12}$). Para este problema no se conoce un algoritmo de
 tiempo polinomial (que crezca a lo más como $n^k$, con $k$ fijo) para cualquier entrada. Es uno
-de los problemas \textbf{NP-completos}: si alguien muestra un subconjunto que sirve,
+de los problemas \textbf{NP-completos}\index{np-completo@NP-completo}: si alguien muestra un subconjunto que sirve,
 comprobarlo es rápido (basta sumar), y un algoritmo polinomial para uno de ellos daría uno para todos.
 Nadie lo ha encontrado ni ha demostrado que no exista: esa pregunta se conoce como
 «P contra NP». Con
@@ -184,7 +184,7 @@ fila, en su columna y en sus diagonales, así que va una por fila, y falta elegi
 todo son $8^8 = 16\,777\,216$ tableros.
 
 La mayoría se descarta mucho antes de llenarse. Si las dos primeras reinas ya se atacan, da lo mismo dónde
-vayan las otras seis: son $8^6 = 262\,144$ tableros que no hace falta mirar. La \textbf{vuelta atrás}
+vayan las otras seis: son $8^6 = 262\,144$ tableros que no hace falta mirar. La \textbf{vuelta atrás}\index{vuelta atras@vuelta atrás}\index{backtracking|see{vuelta atrás}}
 (\emph{backtracking}) construye la respuesta de a un paso y revisa en cada uno:
 \begin{itemize}
   \item Si la reina nueva no ataca a las que están, sigue con la fila de abajo.
@@ -214,7 +214,7 @@ En el código, bajar es llamarse a sí misma con una reina más, y volver es que
 
 Con ocho reinas, para la primera respuesta basta preguntar 876 veces si una casilla está atacada; para las 92
 que hay, 15\,720. Igual sigue siendo exponencial: con 10 reinas ya son 348\,150 para pedirlas todas, y
-cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}: mientras antes se
+cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}\index{poda}: mientras antes se
 note que un camino no sirve, más se ahorra. Así se resuelven
 también un sudoku o un laberinto. Y la suma exacta, cuando los números son positivos: se corta apenas lo que
 va sumado se pasa del objetivo.
@@ -227,7 +227,7 @@ Hay una sola sala y cinco charlas que la piden, con su hora de partida y de tér
 (figura~\ref{fig:charlas}). Se quiere hacer la mayor \emph{cantidad} de charlas sin que dos se crucen; una puede partir justo
 cuando termina la anterior. Probar todos los grupos sirve con cinco, y con 40 ya son $2^{40}$, más de un billón.
 
-Un algoritmo \textbf{voraz} (\emph{greedy}) arma la respuesta de a un paso, toma siempre lo que parece mejor en ese momento y nunca se
+Un algoritmo \textbf{voraz}\index{voraz, algoritmo}\index{greedy|see{voraz, algoritmo}} (\emph{greedy}) arma la respuesta de a un paso, toma siempre lo que parece mejor en ese momento y nunca se
 arrepiente. Es corto y rápido. Lo difícil es saber qué es «lo mejor», porque varias ideas razonables fallan:
 \begin{itemize}
   \item \textbf{La que parte antes}: toma Arte, que ocupa la sala hasta las 15, y después solo cabe Escuela. Son dos.
@@ -273,12 +273,12 @@ algoritmos de esta sección reciben una lista y una función \texttt{clave}, y d
 una lista \emph{nueva}: no modifican la original. Los cuatro primeros comparan claves entre sí. El último
 las cuenta (sección~\ref{sec:conteo}): sus claves son enteros, y hay que decirle el mayor.
 
-Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
+Un algoritmo de ordenamiento es \textbf{estable}\index{estable, ordenamiento} si dos elementos con la misma clave
 quedan en el mismo orden relativo que tenían en la entrada. Importa cuando se ordena
 por un criterio y luego por otro (por ejemplo, primero por nombre y después por curso).
 
 \subsection{Burbuja (\emph{bubble sort})}
-Recorre la lista comparando vecinos y los intercambia si están al revés. Tras cada
+Recorre la lista comparando vecinos y los intercambia si están al revés. Tras cada\index{burbuja, ordenamiento}\index{bubble sort|see{burbuja, ordenamiento}}
 pasada, el mayor de lo que queda «sube» al final, como una burbuja. Si una
 pasada no intercambia nada, la lista ya está ordenada y se puede parar.
 
@@ -292,7 +292,7 @@ menos que la anterior.
 pasadas, con $(n-1) + (n-2) + \dots + 1 = n(n-1)/2$ comparaciones: $O(n^2)$. En el
 mejor caso (la lista ya ordenada) basta una pasada sin intercambios: $n - 1$
 comparaciones, $O(n)$. Cada intercambio de vecinos arregla exactamente un par que
-estaba al revés (una \textbf{inversión}), así que la burbuja hace tantos intercambios
+estaba al revés (una \textbf{inversión}\index{inversion@inversión}), así que la burbuja hace tantos intercambios
 como inversiones tiene la entrada: \mbox{\texttt{[5, 1, 4, 2]}} tiene cuatro, (5,\,1),
 (5,\,4), (5,\,2) y (4,\,2), y la burbuja hace cuatro intercambios.
 
@@ -311,7 +311,7 @@ se cruzan.
 \lstinputlisting[language=Python, caption={Ordenamiento por burbuja}]{code/python/burbuja.py}
 
 \subsection{Inserción (\emph{insertion sort})}
-Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya ordenada,
+Toma los elementos de a uno y los inserta en su lugar dentro de la parte ya ordenada,\index{insercion, ordenamiento por@inserción, ordenamiento por}\index{insertion sort|see{inserción, ordenamiento por}}
 como quien ordena las cartas que va recibiendo en la mano. Es cuadrático en el peor
 caso, pero muy rápido con listas pequeñas o casi ordenadas.
 
@@ -345,7 +345,7 @@ suya, con búsqueda binaria, para alargar los tramos cortos
 \lstinputlisting[language=Python, caption={Ordenamiento por inserción}]{code/python/insercion.py}
 
 \subsection{Mezcla (\emph{merge sort})}
-Aplica \emph{divide y vencerás}: parte la lista por la mitad, ordena cada mitad
+Aplica \emph{divide y vencerás}\index{divide y venceras@divide y vencerás}: parte la lista por la mitad, ordena cada mitad\index{mezcla, ordenamiento por}\index{merge sort|see{mezcla, ordenamiento por}}
 (recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
 $O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
 
@@ -358,8 +358,8 @@ $m$ elementos se hacen a lo más $m - 1$, porque cada comparación saca uno y el
 sale gratis.
 
 \textbf{Ordenar} es usar esa pieza muchas veces. La función se llama a sí misma con cada
-mitad (es \emph{recursiva}) hasta llegar a listas de cero o un elemento, que ya están
-ordenadas: ese es el \emph{caso base}, donde deja de llamarse. Con
+mitad (es \emph{recursiva}\index{recursion@recursión}) hasta llegar a listas de cero o un elemento, que ya están
+ordenadas: ese es el \emph{caso base}\index{caso base}, donde deja de llamarse. Con
 \mbox{\texttt{[5, 1, 4, 2]}}, la figura~\ref{fig:mezcla} muestra cómo se parte y cómo se
 vuelve a juntar, nivel por nivel.
 
@@ -442,8 +442,8 @@ ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
 
 \subsection{Rápido (\emph{quicksort})}
 \label{sec:rapido}
-La mezcla parte sin mirar y trabaja al juntar. El ordenamiento rápido hace lo contrario: trabaja al partir, y
-después no queda nada que juntar. Elige un elemento cualquiera, el \textbf{pivote} (\emph{pivot}), y deja a su
+La mezcla parte sin mirar y trabaja al juntar. El ordenamiento rápido hace lo contrario: trabaja al partir, y\index{rapido, ordenamiento@rápido, ordenamiento}\index{quicksort|see{rápido, ordenamiento}}
+después no queda nada que juntar. Elige un elemento cualquiera, el \textbf{pivote}\index{pivote}\index{pivot|see{pivote}} (\emph{pivot}), y deja a su
 izquierda los menores que él y a su derecha los mayores. El pivote ya está en su lugar definitivo. Falta ordenar
 cada lado, de la misma manera.
 
@@ -484,7 +484,7 @@ sección~\ref{sec:monticulos}, que no tiene caso malo.
 
 \subsection{El del medio, sin ordenar todo (\emph{quickselect})}
 \label{sec:kesimo}
-A veces no hace falta la lista entera en orden, sino un solo puesto: el del medio, que se llama \emph{mediana} (si la
+A veces no hace falta la lista entera en orden, sino un solo puesto: el del medio, que se llama \emph{mediana}\index{mediana} (si la\index{quickselect}
 cantidad es par, son dos y se promedian), o el décimo más barato (el de la posición 9, contando desde 0). Ordenar para eso es trabajo de más, y partir como en el ordenamiento rápido ya casi lo responde. Después de
 partir se sabe cuántos son menores que el pivote, y con eso en qué lado está el puesto que se busca. El otro lado se
 descarta sin ordenarlo.
@@ -529,13 +529,13 @@ $O(n \log k)$ y no necesita tener todos los datos a la vez.
 La tabla~\ref{tab:ordenamiento} pone juntos los cuatro, que solo comparan. El mejor caso
 del rápido es una lista con todos iguales; con elementos distintos no baja de $O(n \log n)$. En la práctica se usa el ordenamiento
 del lenguaje: \texttt{sorted()} y
-\texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
+\texttt{list.sort()} de Python usan \emph{Timsort}\index{timsort@Timsort}, un ordenamiento por mezcla que
 aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
 (\emph{runs}), ascendentes o descendentes (estos los da vuelta). Los tramos más cortos
 que un mínimo (\emph{minrun}, a lo más 64) los alarga con una inserción que busca el
 lugar con búsqueda binaria: menos comparaciones, los mismos movimientos. Con menos de
 64 elementos, eso ordena la lista entera. Después mezcla dos tramos vecinos a la vez;
-desde Python~3.11, el orden de esas mezclas sigue la regla de \emph{Powersort}. Es
+desde Python~3.11, el orden de esas mezclas sigue la regla de \emph{Powersort}\index{powersort@Powersort}. Es
 estable, toma $O(n \log n)$ en el peor caso y, con una lista ya ordenada (o
 estrictamente decreciente), le bastan $n - 1$ comparaciones.
 
@@ -567,7 +567,7 @@ el algoritmo los trata igual y con uno de los dos se equivoca. En el peor caso h
 
 La figura~\ref{fig:decisiones} muestra un algoritmo que ordena tres elementos con esas tres preguntas. Se parte
 de arriba, cada caja pregunta y cada respuesta baja por un lado. Abajo está el resultado, y hay seis: uno por cada
-orden de llegada. Cualquier algoritmo que solo compare se puede dibujar así, como un \textbf{árbol de decisión}
+orden de llegada. Cualquier algoritmo que solo compare se puede dibujar así, como un \textbf{árbol de decisión}\index{arbol de decision@árbol de decisión}\index{decision tree|see{árbol de decisión}}
 (\emph{decision tree}). Su peor caso es el camino más largo de arriba abajo, y tiene que haber un final distinto
 para cada orden.
 
@@ -602,7 +602,7 @@ $n/2$ o más cada uno, así que $n! \geq (n/2)^{n/2}$ y
 \[
   \log_2 n! \;\geq\; \frac{n}{2} \log_2 \frac{n}{2},
 \]
-que crece como $n \log n$. Es una \textbf{cota inferior} (\emph{lower bound}): dice
+que crece como $n \log n$. Es una \textbf{cota inferior}\index{cota inferior}\index{lower bound|see{cota inferior}} (\emph{lower bound}): dice
 de cuánto no baja el peor caso de ningún algoritmo, y no lo que cuesta uno en particular. La mezcla queda
 muy cerca. Con un millón de elementos, la cota son unos 18{,}5 millones de comparaciones, y ella hace en su
 peor caso unos 19 millones.
@@ -610,7 +610,7 @@ peor caso unos 19 millones.
 \subsection{Ordenar sin comparar: por conteo}
 \label{sec:conteo}
 La demostración supone que solo se compara. Si las claves son enteros chicos hay otra forma de
-enterarse: usar la clave como posición. El \textbf{ordenamiento por conteo} (\emph{counting sort})
+enterarse: usar la clave como posición. El \textbf{ordenamiento por conteo}\index{conteo, ordenamiento por}\index{counting sort|see{conteo, ordenamiento por}} (\emph{counting sort})
 cuenta cuántas veces está cada clave, y con eso sabe dónde va cada elemento sin mirar a los demás.
 
 Con \mbox{\texttt{[3, 1, 3, 0, 1]}} hay un 0, dos 1, ningún 2 y dos 3. El 0 va en la posición 0; los 1
@@ -632,7 +632,7 @@ se sacan elementos, y cuánto cuesta cada operación.
 
 \subsection{Listas}
 \label{sec:listas}
-La \texttt{list} de Python es un \emph{arreglo dinámico}: una fila de casillas contiguas en
+La \texttt{list} de Python es un \emph{arreglo dinámico}\index{arreglo dinamico@arreglo dinámico}: una fila de casillas contiguas en
 memoria. Cada casilla guarda una referencia, que dice dónde está el elemento, y no el
 elemento mismo. Como todas miden lo mismo, la posición de la casilla $i$ se calcula sin
 recorrer las anteriores. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
@@ -641,14 +641,14 @@ sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$
 porque hay que correr todos los demás.
 
 ¿Cómo puede costar $O(1)$ agregar al final si el bloque de memoria tiene un tamaño
-fijo? Porque el arreglo reserva más lugar del que usa (su \emph{capacidad}). Mientras
+fijo? Porque el arreglo reserva más lugar del que usa (su \emph{capacidad}\index{capacidad de una lista}). Mientras
 quede lugar, agregar es escribir en la siguiente casilla. Cuando se llena, pide un
 bloque más grande, copia todo y sigue: esa vez cuesta $O(n)$. El truco está en
 agrandar en \emph{proporción} a lo que ya hay y no de a una casilla. El ejemplo duplica
 la capacidad: para agregar $n$ elementos (dos o más) copia $1 + 2 + 4 + \dots + 2^k$, donde
 $2^k$ es la última capacidad que quedó chica ($2^k < n$): $1 + 2$ con 4 elementos, y
 $1 + 2 + 4$ con 5. La suma completa es $2^{k+1} - 1 < 2n$, así que cada agregar paga en promedio menos de dos copias. Eso es el costo
-\emph{amortizado}: alguna vez es caro, pero repartido entre todos es constante. CPython
+\emph{amortizado}\index{amortizado, costo}: alguna vez es caro, pero repartido entre todos es constante. CPython
 agranda su \texttt{list} en algo más de un octavo en vez del doble: la cota cambia
 (unas nueve copias por agregar en vez de dos), pero con cualquier crecimiento
 proporcional sigue siendo una constante.
@@ -660,10 +660,10 @@ hacen \texttt{self} y \texttt{\_\_init\_\_}, está en la sección~\ref{sec:clase
 
 \subsection{Listas enlazadas}
 \label{sec:enlazadas}
-Una \textbf{lista enlazada} (\emph{linked list}) también guarda los elementos en orden,
-pero no en casillas contiguas. Cada elemento vive en un \textbf{nodo} (\emph{node}), que
+Una \textbf{lista enlazada}\index{lista enlazada}\index{linked list|see{lista enlazada}} (\emph{linked list}) también guarda los elementos en orden,
+pero no en casillas contiguas. Cada elemento vive en un \textbf{nodo}\index{nodo}\index{node|see{nodo}} (\emph{node}), que
 guarda dos cosas: el dato y una referencia al nodo que sigue. El último apunta a
-\texttt{None}. De la lista solo se guarda dónde está el primer nodo, la \textbf{cabeza}
+\texttt{None}. De la lista solo se guarda dónde está el primer nodo, la \textbf{cabeza}\index{cabeza de una lista}\index{head|see{cabeza de una lista}}
 (\emph{head}); si la lista está vacía, la cabeza es \texttt{None}:
 \begin{center}
   cabeza $\to$ \fbox{5} $\to$ \fbox{1} $\to$ \fbox{4} $\to$ \texttt{None}
@@ -698,13 +698,13 @@ dato y espera a que pidan el siguiente (sección~\ref{sec:generadores}).
 
 \subsection{Pilas}
 \label{sec:pilas}
-Una \textbf{pila} (\emph{stack}) saca primero lo último que entró (LIFO,
+Una \textbf{pila}\index{pila}\index{stack|see{pila}}\index{lifo@LIFO|see{pila}} (\emph{stack}) saca primero lo último que entró (LIFO,
 \emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
 para la pila de llamadas de un programa y para revisar paréntesis.
 
-Como con los platos, solo se trabaja con el de arriba, la \textbf{cima} (\emph{top}).
-Una pila tiene cuatro operaciones: \textbf{apilar} (\emph{push}) pone un elemento en la
-cima, \textbf{desapilar} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}
+Como con los platos, solo se trabaja con el de arriba, la \textbf{cima}\index{cima de una pila}\index{top|see{cima de una pila}} (\emph{top}).
+Una pila tiene cuatro operaciones: \textbf{apilar}\index{apilar}\index{push|see{apilar}} (\emph{push}) pone un elemento en la
+cima, \textbf{desapilar}\index{desapilar}\index{pop|see{desapilar}} (\emph{pop}) lo saca y lo devuelve, \textbf{mirar la cima}\index{peek|see{cima de una pila}}
 (\emph{peek}) lo devuelve sin sacarlo, y preguntar si está vacía; todas cuestan $O(1)$ (apilar y desapilar, amortizado). Desapilar o mirar
 una pila vacía es un error: el ejemplo lanza \texttt{IndexError}, igual que
 \texttt{[].pop()} en Python.
@@ -725,8 +725,8 @@ balanceado. Si llega un cierre con la pila vacía, como el último \texttt{)} de
 \texttt{((} sobran dos aperturas. Se mira cada carácter una vez, así que cuesta $O(n)$, y en el peor caso
 (todo aperturas) la pila guarda los $n$.
 
-La \textbf{pila de llamadas} (\emph{call stack}) funciona igual: cada vez que se
-llama a una función se apila un \textbf{marco} (\emph{frame}) con su estado (sus
+La \textbf{pila de llamadas}\index{pila de llamadas}\index{call stack|see{pila de llamadas}} (\emph{call stack}) funciona igual: cada vez que se
+llama a una función se apila un \textbf{marco}\index{marco}\index{frame|see{marco}} (\emph{frame}) con su estado (sus
 variables y dónde seguir), y cuando termina se desapila y el programa vuelve a quien
 la llamó. Por eso una función recursiva que nunca llega a su caso base haría crecer la
 pila sin fin: Python la corta antes, con un \texttt{RecursionError}, cuando hay más
@@ -738,7 +738,7 @@ otra pila: cada acción se apila y deshacer saca la última.
 
 \lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
 
-\textbf{Recursión o pila explícita.} Una función recursiva usa la pila de llamadas sin
+\textbf{Recursión o pila explícita.}\index{recursion@recursión} Una función recursiva usa la pila de llamadas sin
 nombrarla: cada llamada pendiente es un marco apilado. Para aplanar una lista anidada,
 como \mbox{\texttt{[1, [2, [3]], 4]}} en \mbox{\texttt{[1, 2, 3, 4]}}, la versión
 recursiva se llama a sí misma con cada sublista (el caso recursivo) y agrega los
@@ -758,14 +758,14 @@ antes llevaba Python.
 \lstinputlisting[language=Python, caption={Aplanar una lista: con recursión y con una pila explícita}]{code/python/aplanar.py}
 
 \subsection{Colas}
-Una \textbf{cola} (\emph{queue}) saca primero lo primero que entró (FIFO,
+Una \textbf{cola}\index{cola}\index{queue|see{cola}}\index{fifo@FIFO|see{cola}} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
 orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
 \texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
 Una cola usa solo dos operaciones, una en cada extremo: encola al final
 (\texttt{append}) y desencola del principio (\texttt{popleft}), las dos en $O(1)$;
 mirar el frente sin sacarlo (\texttt{d[0]}, lo que hace \texttt{frente()}) también
-cuesta $O(1)$. El \texttt{deque} (\emph{double-ended
+cuesta $O(1)$. El \texttt{deque}\index{deque} (\emph{double-ended
 queue}) puede más: también agrega al principio (\texttt{appendleft}) y saca del final
 (\texttt{pop()}, sin argumento) en $O(1)$, pero al usarlas ya no se comporta como
 cola. Por eso la columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo
@@ -796,14 +796,14 @@ reemplaza a la lista para el acceso por índice.
 \section{Tablas de Dispersión}
 \label{sec:hash}
 Buscar en una lista desordenada cuesta $O(n)$, y en una ordenada, $O(\log n)$. Una
-\textbf{tabla de dispersión} (\emph{hash table}) lo hace en $O(1)$ en promedio, sin ordenar
+\textbf{tabla de dispersión}\index{tabla de dispersion@tabla de dispersión}\index{hash table|see{tabla de dispersión}} (\emph{hash table}) lo hace en $O(1)$ en promedio, sin ordenar
 nada. Es lo que hay detrás del \texttt{dict} y del \texttt{set} de Python.
 
 \subsection{La idea: calcular dónde está}
 Leer \texttt{lista[i]} es $O(1)$ porque la posición se sabe. La tabla usa eso con
-cualquier clave: guarda los datos en un arreglo de \textbf{casillas} (\emph{buckets}) y
+cualquier clave: guarda los datos en un arreglo de \textbf{casillas}\index{casilla de una tabla}\index{bucket|see{casilla de una tabla}} (\emph{buckets}) y
 \emph{calcula} la casilla a partir de la clave. El cálculo tiene dos pasos. Primero, una
-\textbf{función de dispersión} (\emph{hash function}) convierte la clave en un número
+\textbf{función de dispersión}\index{funcion de dispersion@función de dispersión}\index{hash function|see{función de dispersión}} (\emph{hash function}) convierte la clave en un número
 entero; en Python es \texttt{hash(clave)}. Después, el resto de dividirlo por la cantidad
 de casillas da una posición válida: \texttt{hash(clave) \symbol{37} capacidad}. Para buscar se
 repite la cuenta y se mira solo esa casilla.
@@ -811,25 +811,25 @@ repite la cuenta y se mira solo esa casilla.
 Para que funcione, dos claves iguales tienen que dar el mismo número, y ese número no
 puede cambiar mientras la clave esté en la tabla. Por eso una lista no sirve de clave de un
 \texttt{dict}: si cambiara, su casilla ya no sería la calculada. Las que sí sirven se
-llaman \emph{hashables} (sección~\ref{sec:colecciones}).
+llaman \emph{hashables}\index{hashable} (sección~\ref{sec:colecciones}).
 
 \subsection{Choques}
-Dos claves distintas pueden caer en la misma casilla: es un \textbf{choque}
+Dos claves distintas pueden caer en la misma casilla: es un \textbf{choque}\index{choque}\index{collision|see{choque}}
 (\emph{collision}). Un entero chico como 3 es su propio \texttt{hash}, así que con 8
 casillas el 3 va a la casilla 3, el 20 a la 4 ($20 = 2 \cdot 8 + 4$) y el 11 otra vez a la
 3 ($11 = 8 + 3$). No se puede evitar: si hay más claves posibles que casillas, dos claves
 tienen que compartir alguna.
 
-La solución más simple es el \textbf{encadenamiento} (\emph{chaining}): cada casilla guarda
+La solución más simple es el \textbf{encadenamiento}\index{encadenamiento}\index{chaining|see{encadenamiento}} (\emph{chaining}): cada casilla guarda
 una lista corta con todos los pares que cayeron ahí. Al buscar el 11 se mira la lista de la
 casilla 3 y se comparan las claves una por una: por eso se guarda la clave junto al valor.
 El \texttt{dict} de CPython usa la otra solución clásica, el \textbf{direccionamiento
-abierto} (\emph{open addressing}): si la casilla está ocupada, prueba otra según una regla
+abierto}\index{direccionamiento abierto}\index{open addressing|see{direccionamiento abierto}} (\emph{open addressing}): si la casilla está ocupada, prueba otra según una regla
 fija.
 
 \subsection{Costo}
 Si las claves se reparten parejo, cada casilla tiene en promedio $n / m$ pares, donde $n$
-es la cantidad de pares y $m$ la de casillas. Ese cociente es el \textbf{factor de carga}
+es la cantidad de pares y $m$ la de casillas. Ese cociente es el \textbf{factor de carga}\index{factor de carga}\index{load factor|see{factor de carga}}
 (\emph{load factor}). Mientras no pase de una constante, buscar, poner y quitar cuestan
 $O(1)$ en promedio. Para eso la tabla crece: cuando hay más pares que casillas, el ejemplo
 duplica las casillas y reubica todo, porque con otra capacidad el resto de la división
@@ -869,13 +869,13 @@ insertar en ella cuesta $O(n)$: hay que correr los de más allá. Un árbol de b
 el orden y también inserta rápido, mientras no quede cargado hacia un lado.
 
 \subsection{Un árbol ordenado}
-Un \textbf{árbol} (\emph{tree}) son nodos que cuelgan unos de otros. Arriba está la
-\textbf{raíz} (\emph{root}); de cada nodo cuelgan sus \textbf{hijos} (\emph{children}), y un
-nodo sin hijos es una \textbf{hoja} (\emph{leaf}). Cualquier nodo, con todo lo que cuelga de
-él, es a su vez un árbol: un \emph{subárbol}. En un árbol \textbf{binario} cada nodo tiene a lo
+Un \textbf{árbol}\index{arbol@árbol}\index{tree|see{árbol}} (\emph{tree}) son nodos que cuelgan unos de otros. Arriba está la
+\textbf{raíz}\index{raiz@raíz}\index{root|see{raíz}} (\emph{root}); de cada nodo cuelgan sus \textbf{hijos}\index{hijo de un nodo}\index{children|see{hijo de un nodo}} (\emph{children}), y un
+nodo sin hijos es una \textbf{hoja}\index{hoja}\index{leaf|see{hoja}} (\emph{leaf}). Cualquier nodo, con todo lo que cuelga de
+él, es a su vez un árbol: un \emph{subárbol}\index{subarbol@subárbol}. En un árbol \textbf{binario} cada nodo tiene a lo
 más dos hijos, uno izquierdo y uno derecho.
 
-Un \textbf{árbol binario de búsqueda} (\emph{binary search tree}, BST) cumple además una
+Un \textbf{árbol binario de búsqueda}\index{arbol binario de busqueda@árbol binario de búsqueda}\index{binary search tree|see{árbol binario de búsqueda}}\index{bst@BST|see{árbol binario de búsqueda}} (\emph{binary search tree}, BST) cumple además una
 regla: todo lo que cuelga a la izquierda de un nodo es menor que él, y todo lo que cuelga a
 la derecha, mayor. La regla vale en cada nodo, no solo en la raíz.
 
@@ -905,7 +905,7 @@ quiere bajar a la derecha y no hay nada: no está.
 \textbf{Insertar} es buscar y colgar el dato nuevo en el hueco donde terminó la búsqueda. El
 7 quedaría a la derecha del 6. Nadie más se mueve. Si el dato ya está, este ejemplo no lo repite.
 
-\textbf{Recorrer en orden} (\emph{in-order}) entrega los datos de menor a mayor: para cada
+\textbf{Recorrer en orden}\index{recorrido en orden}\index{in-order|see{recorrido en orden}} (\emph{in-order}) entrega los datos de menor a mayor: para cada
 nodo, primero su izquierda, después él y al final su derecha. Cuesta $O(n)$. El ejemplo lo hace
 en \texttt{\_\_iter\_\_}, con una pila explícita como en la sección~\ref{sec:pilas}: baja por la
 izquierda y va apilando los nodos por los que pasa, que quedan esperando su turno. Cuando ya no
@@ -932,7 +932,7 @@ tres casos:
 \subsection{Cuánto cuesta: la altura}
 \label{sec:altura}
 Buscar, insertar y borrar bajan por un solo camino, así que en el peor caso cuestan lo que mide
-el camino más largo de la raíz a una hoja. Contado en pasos de un nodo a su hijo, es la \textbf{altura}
+el camino más largo de la raíz a una hoja. Contado en pasos de un nodo a su hijo, es la \textbf{altura}\index{altura de un arbol@altura de un árbol}\index{height|see{altura de un árbol}}
 (\emph{height}) $h$ del árbol: las tres son $O(h)$.
 
 La altura depende del orden en que llegan los datos. Un árbol de altura $h$ tiene lugar para
@@ -945,11 +945,11 @@ cuelga a la derecha del último. El árbol es una lista enlazada con otro nombre
 altura $n - 1$, y todo cuesta $O(n)$. En el ejemplo, además, \texttt{insertar} es recursiva y
 con 2000 datos ordenados topa con el límite de llamadas de Python.
 
-Por eso los que se usan de verdad se \textbf{equilibran} solos (\emph{self-balancing trees}):
+Por eso los que se usan de verdad se \textbf{equilibran}\index{arbol equilibrado@árbol equilibrado}\index{self-balancing tree|see{árbol equilibrado}} solos (\emph{self-balancing trees}):
 al insertar o borrar detectan que un lado creció de más y reacomodan unos pocos nodos, y así
-la altura es $O(\log n)$ siempre. Los más conocidos son el \emph{AVL} y el \emph{rojo-negro}
+la altura es $O(\log n)$ siempre. Los más conocidos son el \emph{AVL}\index{avl, arbol@AVL, árbol} y el \emph{rojo-negro}\index{rojo-negro, arbol@rojo-negro, árbol}\index{red-black|see{rojo-negro, árbol}}
 (\emph{red-black}). Los índices de las bases de datos suelen usar una variante con muchas claves
-por nodo, el \emph{árbol B} (\emph{B-tree}), que es aún más bajo y necesita menos lecturas
+por nodo, el \emph{árbol B}\index{arbol b@árbol B}\index{b-tree@B-tree|see{árbol B}} (\emph{B-tree}), que es aún más bajo y necesita menos lecturas
 de disco.
 
 Python no trae un árbol de búsqueda. Si los datos no cambian mucho, basta una lista ordenada con
@@ -977,8 +977,8 @@ Recorrer en orden & $O(n)$ & $O(n \log n)$ & $O(n)$ \\
 \label{sec:monticulos}
 Muchas veces no hace falta tener todo ordenado, sino saber cuál es \emph{el menor}: el
 próximo paciente según su urgencia, la próxima tarea que vence. Eso es una \textbf{cola de
-prioridad} (\emph{priority queue}): entran datos en cualquier orden y sale siempre el menor. Una lista
-ordenada lo hace, pero insertar en ella cuesta $O(n)$. Un \textbf{montículo} (\emph{heap}) pone y saca en
+prioridad}\index{cola de prioridad}\index{priority queue|see{cola de prioridad}} (\emph{priority queue}): entran datos en cualquier orden y sale siempre el menor. Una lista
+ordenada lo hace, pero insertar en ella cuesta $O(n)$. Un \textbf{montículo}\index{monticulo@montículo}\index{heap|see{montículo}} (\emph{heap}) pone y saca en
 $O(\log n)$, y mira el menor en $O(1)$.
 
 \subsection{Un árbol dentro de una lista}
@@ -1039,7 +1039,7 @@ y eso no pasa de $n$, por muchos términos que se sumen. Se ve contando un nivel
 $\frac{n}{2} + \frac{n}{4} + \frac{n}{8} + \dots$, de $n$.
 
 \subsection{Para qué sirve}
-\textbf{Ordenar} (\emph{heapsort}): se arma el montículo y se saca el menor $n$ veces. Son $O(n \log n)$
+\textbf{Ordenar} (\emph{heapsort}\index{monticulo, ordenamiento por@montículo, ordenamiento por}\index{heapsort|see{montículo, ordenamiento por}}): se arma el montículo y se saca el menor $n$ veces. Son $O(n \log n)$
 también en el peor caso, como la mezcla, y comparando no se puede bajar de ahí
 (sección~\ref{sec:cotainferior}). No es estable, porque los cambios saltan entre
 posiciones lejanas. Su ventaja es que se puede hacer dentro de la misma lista, sin memoria extra; el
@@ -1058,20 +1058,20 @@ $k$ mayores (los da de mayor a menor).
 
 \section{Grafos}
 \label{sec:grafos}
-Un \textbf{grafo} (\emph{graph}) son cosas y conexiones entre ellas. Las cosas se llaman
-\textbf{nodos} (\emph{nodes}, o vértices) y las conexiones, \textbf{aristas} (\emph{edges}).
+Un \textbf{grafo}\index{grafo}\index{graph|see{grafo}} (\emph{graph}) son cosas y conexiones entre ellas. Las cosas se llaman
+\textbf{nodos}\index{nodo}\index{vertice@vértice|see{nodo}}\index{vertex|see{nodo}} (\emph{nodes}, o vértices) y las conexiones, \textbf{aristas}\index{arista}\index{edge|see{arista}} (\emph{edges}).
 Las estaciones de un metro y sus tramos, las páginas web y sus enlaces o las materias de una
 carrera y sus requisitos son grafos. Si la conexión vale en los dos sentidos, como un tramo
 de metro, el grafo es \emph{no dirigido}; si tiene sentido, como un enlace, es
-\emph{dirigido}.
+\emph{dirigido}\index{grafo dirigido}\index{directed graph|see{grafo dirigido}}.
 
-La forma más usada de guardarlo es la \textbf{lista de adyacencia} (\emph{adjacency list}):
+La forma más usada de guardarlo es la \textbf{lista de adyacencia}\index{lista de adyacencia}\index{adjacency list|see{lista de adyacencia}} (\emph{adjacency list}):
 para cada nodo, la lista de sus \emph{vecinos}, los nodos a los que llega con una arista. En
 Python es un \texttt{dict} de listas. Ocupa $O(V + E)$, donde $V$ es la cantidad de nodos y
 $E$ la de aristas. En uno no dirigido cada arista se anota dos veces, una en cada extremo.
 
 \subsection{Recorrido en anchura: el camino con menos aristas}
-El \textbf{recorrido en anchura} (\emph{breadth-first search}, BFS) avanza por capas: primero
+El \textbf{recorrido en anchura}\index{recorrido en anchura}\index{breadth-first search|see{recorrido en anchura}}\index{bfs@BFS|see{recorrido en anchura}} (\emph{breadth-first search}, BFS) avanza por capas: primero
 el origen, después los que están a una arista, después los que están a dos. Usa una cola: se
 saca un nodo, y sus vecinos nuevos entran al final. Como los de una capa entraron antes que
 los de la siguiente, también salen antes.
@@ -1104,12 +1104,12 @@ llega.
   \label{fig:metro}
 \end{figure}
 
-Hay que marcar los nodos ya vistos. Un grafo puede tener vueltas (\emph{ciclos}), como
+Hay que marcar los nodos ya vistos. Un grafo puede tener vueltas (\emph{ciclos}\index{ciclo de un grafo}), como
 Plaza, Museo, Parque, Puerto y otra vez Plaza, y sin la marca el recorrido no termina nunca.
 Se marcan al \emph{entrar} a la cola, para que ninguno entre dos veces.
 
 \subsection{Recorrido en profundidad}
-El \textbf{recorrido en profundidad} (\emph{depth-first search}, DFS) hace lo contrario:
+El \textbf{recorrido en profundidad}\index{recorrido en profundidad}\index{depth-first search|see{recorrido en profundidad}}\index{dfs@DFS|see{recorrido en profundidad}} (\emph{depth-first search}, DFS) hace lo contrario:
 sigue por el primer vecino mientras pueda y vuelve atrás recién cuando no le queda uno sin
 visitar. Usa una pila en vez de una cola, y cambia cuándo se marca un nodo: al \emph{salir}
 de la pila. Marcarlo al entrar le quitaría el turno: Puerto entra a la pila apenas se mira
@@ -1131,7 +1131,7 @@ menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza: para
 \label{sec:topologico}
 Una malla de cursos es un grafo dirigido: cada flecha va de un requisito al curso que lo pide
 (figura~\ref{fig:malla}). ¿En qué orden se pueden tomar? Uno en que cada curso venga después de todos sus
-requisitos se llama \textbf{orden topológico} (\emph{topological sort}). Lo mismo resuelve un programa que
+requisitos se llama \textbf{orden topológico}\index{orden topologico@orden topológico}\index{topological sort|see{orden topológico}} (\emph{topological sort}). Lo mismo resuelve un programa que
 instala paquetes, o el que decide qué archivos compilar primero.
 
 \begin{figure}[htbp]
@@ -1202,7 +1202,7 @@ Puerto son $1 + 2 = 3$.
   \label{fig:minutos}
 \end{figure}
 
-El \textbf{algoritmo de Dijkstra} es el recorrido en anchura con otra regla para elegir el
+El \textbf{algoritmo de Dijkstra}\index{dijkstra, algoritmo de@Dijkstra, algoritmo de} es el recorrido en anchura con otra regla para elegir el
 siguiente nodo: en vez del que entró primero, el que está \emph{más cerca del origen}. Lleva
 anotada la mejor distancia conocida a cada nodo. Los que ya tienen una anotación y no se han
 cerrado están \emph{pendientes}. Repite dos pasos:
@@ -1242,13 +1242,13 @@ Otra pregunta sobre el mismo mapa. Los números de la figura~\ref{fig:minutos} s
 cada tramo. ¿Cuáles conviene tender para que todas las estaciones queden conectadas gastando lo menos posible? No importa si
 de una a otra hay que dar una vuelta, solo que se llegue.
 
-El \textbf{algoritmo de Kruskal} mira los tramos del más barato al más caro y toma cada uno que conecte dos partes que
+El \textbf{algoritmo de Kruskal}\index{kruskal, algoritmo de@Kruskal, algoritmo de} mira los tramos del más barato al más caro y toma cada uno que conecte dos partes que
 todavía estaban separadas. Si sus dos puntas ya estaban conectadas, sobra. Aquí toma Plaza--Puerto (1), Puerto--Museo (2) y
 Parque--Estadio (3). Salta Plaza--Museo (4), porque ya se llega por Puerto. Toma Museo--Parque (5), y con eso
 está todo conectado: Puerto--Parque (8) sobra. Son $1 + 2 + 3 + 5 = 11$.
 
 Lo que queda está conectado y no tiene vueltas. En grafos, eso se llama \emph{árbol}, aunque no haya uno arriba de los
-demás como en los de búsqueda, y este es un \textbf{árbol de expansión mínima} (\emph{minimum spanning
+demás como en los de búsqueda, y este es un \textbf{árbol de expansión mínima}\index{arbol de expansion minima@árbol de expansión mínima}\index{minimum spanning tree|see{árbol de expansión mínima}} (\emph{minimum spanning
 tree}). En este mapa son los tramos gruesos de la figura, los mismos del camino más corto de Plaza a Estadio, pero es
 casualidad. Con tres estaciones, si A--B cuesta 2, B--C otros 2 y A--C cuesta 3, la red más barata deja fuera A--C, aunque
 para ir de A a C sea lo más corto.
@@ -1261,7 +1261,7 @@ ninguno de esos sale del grupo. Repitiendo el cambio, cualquier red se convierte
 precio.
 
 \textbf{Saber si ya están conectados.} Recorrer el grafo cada vez sería lento. Basta con llevar los grupos, que solo se
-juntan (\emph{union-find}). Cada estación apunta a otra de su grupo, y siguiendo las flechas se llega siempre a la misma,
+juntan (\emph{union-find}\index{union-find}). Cada estación apunta a otra de su grupo, y siguiendo las flechas se llega siempre a la misma,
 la \textbf{representante}, que se apunta a sí misma. Dos están conectadas si llegan a la misma. Para juntar dos
 grupos, la representante del más chico pasa a apuntar a la del más grande. Así, cada vez que una estación queda
 un paso más lejos, su grupo mide al menos el doble que antes. Como el grupo no puede pasar de $V$, nadie está a más de
@@ -1276,7 +1276,7 @@ también da el árbol de menor suma, porque solo los ordena. Y si el grafo está
 \section{Programación Dinámica}
 \label{sec:dinamica}
 Algunos problemas se resuelven con la respuesta de otros más chicos \emph{del mismo tipo}, y
-esos más chicos se repiten. La \textbf{programación dinámica} (\emph{dynamic programming}) es
+esos más chicos se repiten. La \textbf{programación dinámica}\index{programacion dinamica@programación dinámica}\index{dynamic programming|see{programación dinámica}} (\emph{dynamic programming}) es
 resolver cada uno una sola vez y anotar el resultado. Se paga memoria para ahorrar tiempo.
 
 \subsection{El problema: rehacer la misma cuenta}
@@ -1288,7 +1288,7 @@ $n = 30$, 2\,692\,537.
 
 El arreglo es una libreta. \texttt{fibonacci\_memo} mira primero si ya anotó la respuesta, y
 solo la calcula si no está. Con $n = 30$ quedan 59 llamadas: $O(n)$. Eso se llama
-\textbf{memoización} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
+\textbf{memoización}\index{memoizacion@memoización}\index{memoization|see{memoización}} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
 \texttt{@functools.cache} en la línea de arriba del \texttt{def}, si todos los argumentos son
 \emph{hashables}, porque los usa como clave. En el listado,
 \texttt{llamadas} es una lista que solo sirve para contarlas: con \texttt{cache} hay que

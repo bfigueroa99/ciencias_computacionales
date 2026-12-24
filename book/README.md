@@ -57,6 +57,12 @@ sabe leer cuatro órdenes, sueltas o en un `\foreach`: `\node[nodo] (nombre) at 
 en gris). Si la figura necesita otra, se le enseña ahí. El texto
 tiene que nombrar cada figura y cada tabla con `\ref`.
 
+## Agregar un término al índice alfabético
+
+Al presentar un término se marca para el índice alfabético, justo después:
+`\textbf{árbol}\index{arbol@árbol}\index{tree|see{árbol}} (\emph{tree})`. La clave de antes de la `@` va sin tildes, y el
+término en inglés remite al español. `latexmk` corre `makeindex` solo.
+
 ## Agregar un ejemplo de código
 
 1. Escribe el código en `code/<lenguaje>/<tema>.py` y su prueba en `code/<lenguaje>/test_<tema>.py`.
