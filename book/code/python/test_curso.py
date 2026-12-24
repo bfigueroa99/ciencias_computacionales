@@ -50,6 +50,17 @@ def test_una_lista_por_omision_es_un_error_al_definirla():
             evaluaciones: list = []
 
 
+def test_sin_anotacion_no_es_un_dato_del_objeto():
+    @dataclass
+    class Suelta:
+        nombre: str
+        evaluaciones = []  # de la clase, y la misma para todos
+
+    a, b = Suelta("a"), Suelta("b")
+    a.evaluaciones.append(1)
+    assert b.evaluaciones == [1] and repr(b).endswith("Suelta(nombre='b')")
+
+
 def test_python_no_revisa_las_anotaciones():
     def doble(n: int) -> int:
         return n * 2
