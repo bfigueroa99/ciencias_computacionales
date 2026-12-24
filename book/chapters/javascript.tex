@@ -129,7 +129,59 @@ for (const i in ["Ana", "Beto"]) console.log(i, typeof i); // 0 string, 1 string
 Por eso, para recorrer un arreglo conviene \texttt{for\ldots of}. \texttt{if},
 \texttt{else} y \texttt{while} se escriben como en Python, pero con la condición
 entre paréntesis, sin dos puntos, el bloque entre llaves y \texttt{else if} en vez
-de \texttt{elif}.
+de \texttt{elif}. Tampoco cuentan como falsos los mismos valores (sección~\ref{sec:jspython}).
+
+\subsection{Lo que se parece a Python y no es igual}
+\label{sec:jspython}
+Muchas expresiones cortas de Python (tabla~\ref{tab:atajos}) tienen su par, escrito de otra manera. La
+tabla~\ref{tab:jspython} pone juntas las más usadas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{La misma expresión en Python y en JavaScript}
+  \label{tab:jspython}
+  \begin{tabular}{lll}
+    \hline
+    Python & JavaScript & Da \\
+    \hline
+    \texttt{1 \textless{} 2 and 2 \textless{} 1} & \texttt{1 \textless{} 2 \&\& 2 \textless{} 1} & \texttt{false} \\
+    \texttt{1 \textless{} 2 or 2 \textless{} 1} & \texttt{1 \textless{} 2 \textbar{}\textbar{} 2 \textless{} 1} & \texttt{true} \\
+    \texttt{not 1 \textless{} 2} & \texttt{!(1 \textless{} 2)} & \texttt{false} \\
+    \texttt{6 in [5, 6, 7]} & \texttt{[5, 6, 7].includes(6)} & \texttt{true} \\
+    \texttt{[5, 6, 7][1:3]} & \texttt{[5, 6, 7].slice(1, 3)} & \texttt{[6, 7]} \\
+    \texttt{17 // 5} & \texttt{Math.floor(17 / 5)} & \texttt{3} \\
+    \texttt{\textquotedbl{}sí\textquotedbl{} if 1 \textless{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{1 \textless{} 2 ? \textquotedbl{}sí\textquotedbl{} : \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} \\
+    \texttt{f\textquotedbl{}van \{2 + 1\}\textquotedbl{}} & \texttt{\textasciigrave{}van \$\{2 + 1\}\textasciigrave{}} & \texttt{\textquotedbl{}van 3\textquotedbl{}} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Más cuidado piden estas cuatro, porque no fallan: dan otra cosa que la que uno espera.
+\begin{itemize}
+  \item \textbf{Lo vacío.} En una condición cuentan como falsos \texttt{false}, el cero, el texto vacío,
+        \texttt{null}, \texttt{undefined} y \texttt{NaN} (el resultado de una cuenta que no da un número, como
+        \texttt{0 / 0}). Un arreglo o un objeto vacíos, en cambio, cuentan como \emph{verdaderos}. El
+        \texttt{if lista:} de Python se escribe \texttt{if (lista.length \textgreater{} 0)}.
+  \item \textbf{El resto.} \texttt{-7 \symbol{37} 3} da \texttt{-1}, y en Python, \texttt{2}. En JavaScript el resto lleva el signo del primer
+        número; en Python, el del segundo.
+  \item \textbf{Comparar en cadena.} \texttt{3 \textgreater{} 2 \textgreater{} 1} da \texttt{false}. Primero calcula \texttt{3 \textgreater{} 2}, y después compara
+        ese \texttt{true}, convertido en 1, con el otro 1. Hay que escribir las dos: \texttt{3 \textgreater{} 2 \&\& 2 \textgreater{} 1}.
+  \item \textbf{Un valor por si falta.} \texttt{a \textbar{}\textbar{} b} da \texttt{b} si \texttt{a} cuenta como falso, igual que el
+        \texttt{or} de Python, y así un 0 válido se pierde. \texttt{a ?? b} da \texttt{b} solo si \texttt{a}
+        es \texttt{null} o \texttt{undefined}.
+\end{itemize}
+\texttt{undefined} es lo que da el lenguaje cuando algo no tiene valor; \texttt{null}, lo que se escribe a propósito para decir
+«nada», como el \texttt{None} de Python.
+\begin{lstlisting}[language=JavaScript, caption={No falla ninguna, pero hay que saber qué dan}]
+const lista = [];
+console.log(lista ? "entra" : "no entra"); // entra
+console.log(lista.length > 0 ? "entra" : "no entra"); // no entra
+console.log(-7 % 3); // -1
+console.log(3 > 2 > 1); // false
+const puntos = 0;
+console.log(puntos || 10); // 10
+console.log(puntos ?? 10); // 0
+\end{lstlisting}
 
 \subsection{Objetos y arreglos}
 \label{sec:objetos}

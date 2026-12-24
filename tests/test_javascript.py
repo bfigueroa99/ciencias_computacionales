@@ -180,3 +180,23 @@ def test_el_contador_no_falla_si_falta_un_elemento(falta, tmp_path):
     r = correr(tmp_path, DOM % CON_LOS_DOS + f"delete elementos['{falta}'];" + listado("addEventListener")
                + "elementos['#sumar']?.click?.();")
     assert r.returncode == 0, r.stderr
+
+
+@con_node
+def test_la_tabla_con_python_dice_lo_mismo_en_los_dos(tmp_path):
+    tabla = re.search(r"\\label\{tab:jspython\}.*?\\end\{table\}", TEX[LIBRO / "chapters" / "javascript.tex"], re.S)[0]
+    signos = {"textquotedbl": '"', "textless": "<", "textgreater": ">", "textasciigrave": "`", "textbar": "|"}
+
+    def codigo(celda):
+        texto = re.fullmatch(r"\\texttt\{(.*)\}", celda.strip())[1]
+        for orden, signo in signos.items():
+            texto = texto.replace(f"\\{orden}{{}}", signo)
+        return re.sub(r"\\([{}%_&$])", r"\1", texto)
+
+    filas = [[codigo(c) for c in re.split(r"(?<!\\)&", fila.removesuffix("\\\\"))]
+             for fila in tabla.splitlines() if "\\texttt" in fila]
+    assert len(filas) == 8
+    r = correr(tmp_path, "".join(f"console.log(JSON.stringify([{js}, {da}]));\n" for _, js, da in filas))
+    assert r.returncode == 0, r.stderr
+    for (python, js, da), linea in zip(filas, r.stdout.splitlines(), strict=True):
+        assert json.loads(linea) == [eval(python), eval(python)], (python, js, da)
