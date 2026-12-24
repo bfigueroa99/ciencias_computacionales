@@ -1360,14 +1360,14 @@ llegar a \emph{cal} desde nada hay que agregar tres letras.
     \foreach \y/\letra in {0/nada, -0.6/c, -1.2/a, -1.8/s, -2.4/a} \node[nota] at (-1, \y) {\letra};
     \foreach \x/\n in {1/1, 2/2, 3/3, 4/4, 5/5} \node[casilla] at (\x, 0) {\n};
     \foreach \x/\n in {0/1, 2/1, 3/2, 4/3, 5/4} \node[casilla] at (\x, -0.6) {\n};
-    \foreach \x/\n in {0/2, 1/1, 4/2, 5/3} \node[casilla] at (\x, -1.2) {\n};
-    \foreach \x/\n in {0/3, 1/2, 2/1, 3/1, 5/3} \node[casilla] at (\x, -1.8) {\n};
-    \foreach \x/\n in {0/4, 1/3, 2/2, 3/2, 4/2} \node[casilla] at (\x, -2.4) {\n};
+    \foreach \x/\n in {0/2, 1/1, 3/1, 4/2, 5/3} \node[casilla] at (\x, -1.2) {\n};
+    \foreach \x/\n in {0/3, 1/2, 2/1, 4/2, 5/3} \node[casilla] at (\x, -1.8) {\n};
+    \foreach \x/\n in {0/4, 1/3, 2/2, 3/2} \node[casilla] at (\x, -2.4) {\n};
     \foreach \x/\n in {0/0} \node[casilla, elegida] at (\x, 0) {\n};
     \foreach \x/\n in {1/0} \node[casilla, elegida] at (\x, -0.6) {\n};
-    \foreach \x/\n in {2/0, 3/1} \node[casilla, elegida] at (\x, -1.2) {\n};
-    \foreach \x/\n in {4/2} \node[casilla, elegida] at (\x, -1.8) {\n};
-    \foreach \x/\n in {5/3} \node[casilla, elegida] at (\x, -2.4) {\n};
+    \foreach \x/\n in {2/0} \node[casilla, elegida] at (\x, -1.2) {\n};
+    \foreach \x/\n in {3/1} \node[casilla, elegida] at (\x, -1.8) {\n};
+    \foreach \x/\n in {4/2, 5/3} \node[casilla, elegida] at (\x, -2.4) {\n};
   \end{tikzpicture}
   \caption[De \emph{casa} a \emph{calle}: la tabla de cambios]{De \emph{casa}, a la izquierda, a \emph{calle}, arriba. Cada casilla dice cuántos cambios separan los dos
     comienzos. En gris, el camino que llega a los 3.}
@@ -1376,7 +1376,7 @@ llegar a \emph{cal} desde nada hay que agregar tres letras.
 
 Para saber \emph{cuáles} son los cambios se vuelve desde la última casilla, como con las monedas, preguntando en cada
 una de dónde salió su número. Un paso en diagonal deja la letra o la reemplaza, uno hacia la izquierda agrega y uno hacia arriba
-borra. En el ejemplo, \emph{ca} queda igual, se agrega una \emph{l}, la \emph{s} pasa a \emph{l} y la \emph{a}, a
+borra. En el ejemplo, \emph{ca} queda igual, la \emph{s} y la \emph{a} pasan a ser las dos \emph{l}, y se agrega la
 \emph{e}. Puede haber otros caminos igual de cortos; \texttt{alinear} entrega uno.
 
 Cuesta $O(n \cdot m)$, con $n$ y $m$ los largos de las dos. Sirve para cualquier secuencia: con líneas en vez de letras se

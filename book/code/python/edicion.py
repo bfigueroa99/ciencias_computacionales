@@ -24,14 +24,13 @@ def alinear(a, b):
     pares = []
     i, j = len(a), len(b)
     while i > 0 or j > 0:
-        iguales = i > 0 and j > 0 and a[i - 1] == b[j - 1]
-        if iguales or (i > 0 and j > 0 and tabla[i][j] == 1 + tabla[i - 1][j - 1]):  # en diagonal
-            i, j = i - 1, j - 1
-            pares.append((a[i], b[j]))
-        elif i > 0 and tabla[i][j] == 1 + tabla[i - 1][j]:  # borrar
+        if i > 0 and tabla[i][j] == 1 + tabla[i - 1][j]:  # se borró a[i - 1]
             i -= 1
             pares.append((a[i], ""))
-        else:  # agregar
+        elif j > 0 and tabla[i][j] == 1 + tabla[i][j - 1]:  # se agregó b[j - 1]
             j -= 1
             pares.append(("", b[j]))
+        else:  # en diagonal: quedó igual o se reemplazó
+            i, j = i - 1, j - 1
+            pares.append((a[i], b[j]))
     return pares[::-1]

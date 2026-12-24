@@ -46,7 +46,7 @@ def test_bordes(a, b, cuantos):
 
 def test_el_ejemplo_del_libro():
     assert distancia("casa", "calle") == 3
-    assert alinear("casa", "calle") == [("c", "c"), ("a", "a"), ("", "l"), ("s", "l"), ("a", "e")]
+    assert alinear("casa", "calle") == [("c", "c"), ("a", "a"), ("s", "l"), ("a", "l"), ("", "e")]
 
 
 def test_sirve_con_cualquier_secuencia():
