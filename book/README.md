@@ -36,7 +36,7 @@ Corre cinco grupos de pruebas:
 - `tests/test_libro.py`: chequeos del `.tex`: que cada `\input`, `\include` y `\lstinputlisting` apunte a un archivo
   que existe, que los entornos y las llaves cierren, que no se repitan etiquetas y que todo ejemplo de `code/`
   aparezca en el libro. También que estén explicadas en el texto las escrituras de Python que usan los
-  listados, de una lista que la prueba sabe reconocer (`EXPLICADAS`). Los que compilan un ejemplo mínimo se saltan sin `pdflatex`.
+  listados, entre las que la prueba sabe reconocer (`_escrituras`). Los que compilan un ejemplo mínimo se saltan sin `pdflatex`.
 - `tests/test_figuras.py`: las figuras contra el código que ilustran, leídas del `.tex`. Cada una se rompe además a
   propósito de varias formas, para comprobar que la prueba lo nota.
 - `tests/test_javascript.py`: los listados de JavaScript, sacados del capítulo y ejecutados con `node`. Sin `node` se

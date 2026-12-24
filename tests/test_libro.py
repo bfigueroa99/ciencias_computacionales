@@ -651,7 +651,8 @@ def test_lo_que_el_texto_dice_de_las_escrituras_cortas():
 
 # Las escrituras que `_escrituras` reconoce en los listados, y cómo aparece cada una donde el capítulo de Python la
 # explica. Si un ejemplo nuevo usa otra de las que reconoce, la prueba falla: se explica en el texto y se anota aquí. Mira
-# la forma y no los tipos: `del d[k]` de un dict cuenta como el de una lista, y `a & b` de dos set, como el de los bits.
+# la forma y no los tipos: `del d[k]` de un dict cuenta como el de una lista, y `a & b` de dos set, como el de los bits. Y
+# comprueba que el ejemplo o la frase esté en el texto; si explica bien, lo juzga quien lee.
 EXPLICADAS = {
     "a // b": "17 // 5", "a % b": "17 % 5", "a ** b": "2 ** 10", "a < b < c": "1 <= 5 < 5",
     "a[:j]": "[5, 6, 7, 8][:2]", "a[i:]": "[5, 6, 7, 8][2:]", "a[-1]": "[5, 6, 7, 8][-1]", "[a] * n": "[0] * 3",
@@ -670,7 +671,7 @@ EXPLICADAS = {
     "f(a, *, b)": "Los que van después de un * solo", "f(*a) en el def": "Un * pegado a un parámetro",
 }
 # Estas dos se explican donde se usan, en el capítulo de algoritmos.
-EXPLICADAS_ALGORITMOS = {"a >> b": "mascara >> i & 1", "a & b": "mascara >> i & 1"}
+EXPLICADAS_ALGORITMOS = {"a >> b": "mascara >> i corre los bits", "a & b": "& 1 deja solo el último"}
 
 _SIGNOS = {ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**", ast.RShift: ">>", ast.LShift: "<<", ast.BitAnd: "&",
            ast.BitOr: "|", ast.BitXor: "^", ast.MatMult: "@", ast.Div: "/",
@@ -726,7 +727,8 @@ def _escrituras(arbol):
             case ast.Set(elts=elts) if hay(elts, ast.Starred):
                 yield "[*a]"
             case ast.Delete(targets=destinos):
-                yield "del" if hay(destinos, ast.Subscript) else "del a"
+                for destino in destinos:
+                    yield "del" if isinstance(destino, ast.Subscript) else "del a"
             case ast.Dict(keys=claves) if None in claves:
                 yield "{**a}"
             case ast.Call(args=args, keywords=con_nombre):
@@ -734,9 +736,14 @@ def _escrituras(arbol):
                     yield "f(*a)"
                 if any(k.arg is None for k in con_nombre):
                     yield "f(**a)"
+            case ast.JoinedStr(values=partes):
+                for antes, parte in zip(partes, partes[1:]):  # f"{a=}" llega como el texto «a=» y el valor de a
+                    if isinstance(antes, ast.Constant) and isinstance(parte, ast.FormattedValue) \
+                            and antes.value.endswith(ast.unparse(parte.value) + "="):
+                        yield "{a=}"
             case ast.FormattedValue(conversion=conversion, format_spec=formato):
                 if conversion != -1:
-                    yield "!r"
+                    yield f"!{chr(conversion)}"
                 if formato:
                     yield 'f"{a:.2f}"'
             case ast.Assign(targets=destinos):
@@ -749,7 +756,7 @@ def _escrituras(arbol):
             case ast.For(target=ast.Tuple()) | ast.comprehension(target=ast.Tuple()):
                 yield "for a, b in …"
             case ast.Raise(cause=causa) if causa:
-                yield "raise … from"
+                yield "raise … from None" if ast.unparse(causa) == "None" else "raise … from"
             case ast.Try(finalbody=final) if final:
                 yield "finally"
             case ast.arguments():
@@ -772,31 +779,65 @@ def _escrituras(arbol):
     ("for x in a: 0\nelse: 1", "for … else"), ("a << 1", "a << b"), ("a | b", "a | b"), ("a[::-1]", "a[::-1]"),
     ("(1,)", "(a,)"), ("[a, b] = c", "[a, b] = …"), ("del a", "del a"), ("'%s' % a", "texto % a"), ("a not in b", "a not in b"),
     ("a is not b", "a is not b"), ("a -= 1", "a -= b"),
+    ('f"{a=}"', "{a=}"), ('f"{a!s}"', "!s"), ("raise a from None", "raise … from None"), ("del a[0], b", "del a"),
 ])
 def test_reconoce_una_escritura_nueva(codigo, escritura):
     assert escritura in set(_escrituras(ast.parse(codigo)))
 
 
-def _solo_el_texto(ruta):
-    """El .tex como se lee: sin los listados ni sus títulos, y sin las órdenes que solo cambian la letra."""
-    texto = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}|^\\lstinputlisting.*?$", "", ruta.read_text("utf-8"), flags=re.S | re.M)
+def _listados_de_python(fuente):
+    """El código de cada listado de Python: el nombre de su archivo o su título, y el texto."""
+    archivos = re.findall(r"\\lstinputlisting.*?\{([^{}\s]+\.py)\}", fuente, re.S)
+    escritos = [(opciones, codigo) for opciones, codigo
+                in re.findall(r"\\begin\{lstlisting\}\s*\[(.*?)\][ \t]*\n(.*?)\\end\{lstlisting\}", fuente, re.S)
+                if re.search(r"(?i)language\s*=\s*python\b", opciones)]
+    leidos, anunciados = len(archivos) + len(escritos), len(re.findall(r"(?i)language\s*=\s*python\b", fuente))
+    assert leidos == anunciados, f"hay {anunciados} listados de Python y se pudieron leer {leidos}"
+    return {r: (LIBRO / r).read_text("utf-8") for r in archivos} | dict(escritos)
+
+
+@pytest.mark.parametrize("listado", [
+    "\\begin{lstlisting}[%s]\nglobal x\n\\end{lstlisting}" % opciones for opciones in (
+        "language=Python", "language=Python, caption={Uno [1]}", "caption=X, language=Python", "language=Python,\n  label=z")
+] + ["  \\lstinputlisting[language=Python,\n  caption=X]\n  {code/python/reinas.py}"])
+def test_lee_el_listado_como_sea_que_este_escrito(listado):
+    assert len(_listados_de_python(listado)) == 1
+
+
+def test_un_listado_que_no_se_puede_leer_se_avisa():
+    with pytest.raises(AssertionError, match="hay 1 listados de Python y se pudieron leer 0"):
+        _listados_de_python("\\begin{lstlisting}[language=Python] x = 1\n\\end{lstlisting}")
+
+
+def _solo_el_texto(texto):
+    """El .tex como se lee: sin listados, títulos ni partes apagadas, y sin las órdenes que solo cambian la letra."""
+    texto = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}|\\lstinputlisting.*?\{[^{}\s]+\.\w+\}|\\iffalse\b.*?\\fi\b", "",
+                   texto, flags=re.S)
     texto = "\n".join(sin_comentarios(linea) for linea in texto.splitlines())  # lo comentado no se lee
     texto = texto.replace(r"\{", "\0").replace(r"\}", "\1")
+    llaves = r"\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}"
+    texto = re.sub(r"\\(?:chapter|(?:sub)*section|(?:sub)?paragraph|caption)\*?(?:\[[^\]]*\])?" + llaves, "", texto)
     for orden, signo in (("textquotedbl", '"'), ("textless", "<"), ("textgreater", ">"), ("textbar", "|"), ("symbol{37}", "%")):
         texto = texto.replace(f"\\{orden}{{}}", signo).replace(f"\\{orden}", signo)
     texto = re.sub(r"\\(?:texttt|textbf|emph|mbox)(?=\{)|[{}]", "", texto)
     return " ".join(re.sub(r"\\([%_&#$])", r"\1", texto).replace("\0", "{").replace("\1", "}").split())
 
 
+@pytest.mark.parametrize("escondido", [
+    "% Aquí hola", "\\section{Con \\texttt{hola}}", "\\caption[c]{hola}", "\\iffalse\nhola\n\\fi",
+    "\\begin{lstlisting}[language=Python]\nhola\n\\end{lstlisting}", "\\lstinputlisting[caption={hola}]{code/python/a.py}",
+])
+def test_solo_cuenta_lo_que_esta_en_el_texto(escondido):
+    assert _solo_el_texto(f"antes\n{escondido}\ndespués") == "antes después"
+
+
 def test_toda_escritura_de_los_listados_esta_explicada():
     capitulos = {p.stem: p for p in sorted((LIBRO / "chapters").glob("*.tex"))}
     fuente = "\n".join(p.read_text("utf-8") for p in capitulos.values())
-    listados = {r: (LIBRO / r).read_text("utf-8") for r in re.findall(r"^\\lstinputlisting.*\{(\S+\.py)\}", fuente, re.M)}
-    listados |= dict(re.findall(r"\\begin\{lstlisting\}\[language=Python, caption=([^\n]*)\]\n(.*?)\\end", fuente, re.S))
-    usadas = {e: donde for donde, codigo in listados.items() for e in _escrituras(ast.parse(codigo))}
+    usadas = {e: donde for donde, codigo in _listados_de_python(fuente).items() for e in _escrituras(ast.parse(codigo))}
     todas = EXPLICADAS | EXPLICADAS_ALGORITMOS
     assert {e: r for e, r in usadas.items() if e not in todas} == {}, "explícala en el libro y anótala en EXPLICADAS"
     assert set(todas) - set(usadas) == set(), "ya no la usa ningún listado: sácala de EXPLICADAS"
     for marcas, capitulo in ((EXPLICADAS, "python"), (EXPLICADAS_ALGORITMOS, "algoritmos")):
-        texto = _solo_el_texto(capitulos[capitulo])
+        texto = _solo_el_texto(capitulos[capitulo].read_text("utf-8"))
         assert {e: marca for e, marca in marcas.items() if marca not in texto} == {}, f"falta en {capitulo}.tex"
