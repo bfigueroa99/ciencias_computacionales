@@ -818,3 +818,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #89
 - Siguiente: CONTENIDO, ordenamiento rápido (quicksort), el que falta entre los clásicos.
+
+## Loop 75 · CONTENIDO · 2026-12-23
+
+- Qué: subsección «Rápido (quicksort)» entre la mezcla y la comparación: el pivote, un ejemplo a mano, el costo promedio y el malo, la memoria y por qué no es estable. Su fila en la tabla. Ejemplo `rapido.py`, con pivote al azar y tres tramos.
+- Por qué: era el que faltaba de los clásicos, y el único cuyo costo depende de la suerte.
+- Verificación: se compara con `sorted`; el peor caso se cuenta exacto forzando el peor pivote; el revisor rehízo la recurrencia del promedio hasta 3000 y las llamadas pendientes hasta 100 000; `std::sort` leído en `stl_algo.h`; `loop/mutar.py rapido`: 24 cambios, 1 sin notar (qué lado va primero si miden lo mismo: da igual); `python3 loop/loop.py puerta` → VERDE con 559 pruebas (base 559) y `pdf: el PDF compila (78 páginas, 0 cajas desbordadas, base 0)` (base anterior, 536).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-testing (la mala suerte es un fixture que elige siempre el peor pivote, y así el caso cuadrático se cuenta en vez de esperarlo)
+- Revisión: subagente (listo con reservas: decía «algo más» de comparaciones que la mezcla y son cerca del doble, porque contaba miradas; corregido y con prueba)
+- Issues: sin pedidos
+- PR: #90
+- Siguiente: EJEMPLOS, unir una red con lo más barato (Kruskal y conjuntos que se unen), en «Grafos».
