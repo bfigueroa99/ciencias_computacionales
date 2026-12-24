@@ -17,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -52,19 +53,32 @@ RETOMAR, OCUPADA, SIN_PERMISO, SIN_REMOTO = 10, 11, 12, 13
 
 # ---------------------------------------------------------------- utilidades
 
+HIJOS: set[subprocess.Popen] = set()  # las órdenes de `sh` que están corriendo
+CORTE = threading.Event()  # se cortó la puerta: no se deja correr ninguna orden más
+
+
+def matar_grupo(p: subprocess.Popen) -> None:
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
 def sh(*args: str, cwd: Path | None = None, timeout: int = 120) -> subprocess.CompletedProcess:
     """Corre una orden; si se pasa del tiempo mata su grupo entero (latexmk deja hijos como pdflatex)."""
     p = subprocess.Popen(list(args), cwd=cwd or RAIZ, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          errors="replace", start_new_session=True)  # pdflatex escribe en latin-1 el texto que desborda
+    HIJOS.add(p)
     try:
+        if CORTE.is_set():
+            matar_grupo(p)
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        matar_grupo(p)
         p.communicate()
         raise
+    finally:
+        HIJOS.discard(p)
     return subprocess.CompletedProcess(list(args), p.returncode, out, err)
 
 
@@ -758,7 +772,13 @@ def cmd_puerta(a) -> int:
     from concurrent.futures import ThreadPoolExecutor
     peor = OK
     with ThreadPoolExecutor(max_workers=len(pasos)) as grupo:
-        resultados = list(grupo.map(evaluar, [fn for _, fn in pasos]))  # corren a la vez; `map` los devuelve en su orden
+        try:
+            resultados = list(grupo.map(evaluar, [fn for _, fn in pasos]))  # corren a la vez; `map` los devuelve en su orden
+        except KeyboardInterrupt:  # sin esto, Ctrl-C esperaría a que terminen las pruebas y el PDF
+            CORTE.set()
+            for p in list(HIJOS):
+                matar_grupo(p)
+            raise
     for (nombre, _), (estado, detalle) in zip(pasos, resultados):
         print(f"{nombre}: {estado}: {detalle.splitlines()[0] if detalle else ''}")
         if estado != "verde":

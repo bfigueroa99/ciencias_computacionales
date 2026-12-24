@@ -707,17 +707,48 @@ class PuertaALaVez(unittest.TestCase):
         self.assertEqual(codigo, loop.OK, lineas)
 
     def test_se_imprime_en_orden_aunque_el_primero_termine_al_final(self):
-        otros = threading.Barrier(2, timeout=10)
+        # Cada paso espera a que termine el que le sigue: terminan justo al revés de como se imprimen.
+        listos = {p: threading.Event() for p in self.PASOS}
+        siguiente = dict(zip(self.PASOS, self.PASOS[1:]))
 
-        def primero(*a, **k):
-            otros.wait()
-            return "verde", "primero"
+        def paso(nombre):
+            def correr(*a, **k):
+                esperado = nombre not in siguiente or listos[siguiente[nombre]].wait(10)
+                listos[nombre].set()
+                return "verde", f"soy {nombre}" if esperado else "nadie más corría"
+            return correr
+        _, lineas, _ = self.puerta(**{p: paso(p) for p in self.PASOS})
+        self.assertEqual(lineas[:-1], [f"{p}: verde: soy {p}" for p in self.PASOS])
 
-        def ultimo(*a, **k):
-            otros.wait()
-            return "verde", "último"
-        _, lineas, _ = self.puerta(loop=primero, frontera=ultimo)
-        self.assertEqual([l.split(":")[0] for l in lineas[:-1]], list(self.PASOS))
+    def test_en_verde_deja_sello_solo_si_todo_esta_commiteado(self):
+        for cambios, hay in (("", True), (" M LOOP.md\n", False)):
+            def git(*args, **k):
+                return subprocess.CompletedProcess(args, 0, cambios if args[0] == "status" else "abc\n", "")
+            with mock.patch.object(loop, "git", git):
+                codigo, lineas, sello = self.puerta()
+            self.assertEqual((codigo, sello), (loop.OK, hay), lineas)
+
+    def test_ctrl_c_corta_lo_que_esta_corriendo(self):
+        guion = ("import argparse, importlib.util, sys\n"
+                 f"e = importlib.util.spec_from_file_location('l', {str(AQUI / 'loop.py')!r})\n"
+                 "l = importlib.util.module_from_spec(e); e.loader.exec_module(l)\n"
+                 "nada = lambda *a, **k: ('verde', 'ok')\n"
+                 f"for p in {self.PASOS!r}: setattr(l, 'paso_' + p, nada)\n"
+                 "def largo(*a, **k):\n"
+                 "    print('ya', flush=True); l.sh('sleep', '30'); l.sh('sleep', '30'); return 'verde', 'ok'\n"
+                 "l.paso_pdf = largo\n"
+                 "l.cmd_puerta(argparse.Namespace())\n")
+        p = subprocess.Popen([sys.executable, "-c", guion], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.assertEqual(p.stdout.readline(), "ya\n")
+        time.sleep(0.3)
+        p.send_signal(signal.SIGINT)
+        try:
+            salida, error = p.communicate(timeout=10)
+        finally:
+            p.kill()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("KeyboardInterrupt", error)
+        self.assertNotIn("puerta:", salida)
 
     def test_un_rojo_manda_sobre_lo_que_falta_y_ninguno_deja_sello(self):
         def revienta(*a, **k):
