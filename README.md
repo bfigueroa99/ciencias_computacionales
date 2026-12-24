@@ -23,7 +23,7 @@ Más detalle (qué paquetes usa el libro y cómo sumar un ejemplo) en [`book/REA
 
 ## Probar los ejemplos
 
-Desde la raíz, con Python 3 y pytest:
+Desde la raíz, con Python 3.10 o posterior y pytest:
 
 ```sh
 python3 -m pytest

@@ -341,7 +341,8 @@ parámetro va después de dos puntos, y el de lo que devuelve, después de una f
   \item De una colección se dice además qué guarda: \texttt{list[str]} es una lista de textos, y
         \texttt{dict[str, float]}, un \texttt{dict} con claves de texto y valores \texttt{float}.
   \item Una barra es «o»: \texttt{int | None} es un entero o \texttt{None}. Es la que más avisa, porque dice que
-        puede no haber respuesta. En código más viejo se ve \texttt{Optional[int]}, que es lo mismo.
+        puede no haber respuesta. Se escribe así desde Python 3.10; antes daba \texttt{TypeError}, y en código más viejo se ve
+        \texttt{Optional[int]}, que es lo mismo.
   \item Una variable también se puede anotar, y casi nunca hace falta: con \texttt{total = 0} ya se sabe.
         Sirve cuando el valor no alcanza a decirlo, como un \texttt{\{\}} vacío, que no dice qué va a guardar.
 \end{itemize}

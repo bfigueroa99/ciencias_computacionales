@@ -25,7 +25,7 @@ Los auxiliares (`*.aux`, `*.toc`, `*.lof`, `*.lot`, el PDF…) están en `.gitig
 
 ## Probar los ejemplos y el libro
 
-Desde la raíz del repo, con Python 3 y pytest:
+Desde la raíz del repo, con Python 3.10 o posterior y pytest:
 
 ```sh
 python3 -m pytest

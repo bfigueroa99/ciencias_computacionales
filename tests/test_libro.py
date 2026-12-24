@@ -7,6 +7,7 @@ etiquetas repetidas y código de ejemplo que el libro ya no muestra.
 Correr desde la raíz del repo:  python3 -m pytest
 """
 
+import ast
 import builtins
 import keyword
 import os
@@ -624,7 +625,7 @@ def test_los_listados_resaltan_las_palabras_de_python_3(tmp_path):
     # listings trae las de Python 2: None, with y yield salían como un nombre cualquiera
     integradas = {n for n in vars(builtins) if n[0].islower()}
     del_sitio = {"copyright", "credits", "exit", "license", "quit"}  # las pone el módulo site, para la consola
-    opcionales = {"aiter", "anext"}  # de Python 3.10, el libro no las usa
+    opcionales = {"aiter", "anext", "frozendict", "sentinel"}  # de Python 3.10 y 3.15, el libro no las usa
     resaltadas = set(keyword.kwlist) | integradas - del_sitio - opcionales
     de_python_2 = set("access apply basestring buffer cmp coerce execfile file intern long reduce reload "
                       "unichr unicode xrange".split())
@@ -776,3 +777,14 @@ def test_latexmk_c_borra_lo_que_genero_y_deja_el_pdf(tmp_path):
     assert {"main.lol", "chapters/uno.aux"} <= archivos()
     subprocess.run(["latexmk", "-c"], cwd=tmp_path, capture_output=True, timeout=60, check=True)
     assert archivos() == escritos | {"main.pdf"}
+
+
+MINIMA = (3, 10)  # por `int | None` en curso.py; con 3.9 no se puede ni importar
+
+
+def test_se_dice_con_que_python_corren_los_ejemplos():
+    pide = f"Python {MINIMA[0]}.{MINIMA[1]} o posterior"
+    for ruta in (LIBRO.parent / "README.md", LIBRO / "README.md", LIBRO / "chapters" / "introduction.tex"):
+        assert pide in " ".join(ruta.read_text("utf-8").split()), ruta
+    for ruta in sorted(CODIGO.rglob("*.py")):  # sintaxis más nueva que esa daría SyntaxError
+        ast.parse(ruta.read_text("utf-8"), feature_version=MINIMA)
