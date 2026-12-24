@@ -199,4 +199,5 @@ def test_la_tabla_con_python_dice_lo_mismo_en_los_dos(tmp_path):
     r = correr(tmp_path, "".join(f"console.log(JSON.stringify([{js}, {da}]));\n" for _, js, da in filas))
     assert r.returncode == 0, r.stderr
     for (python, js, da), linea in zip(filas, r.stdout.splitlines(), strict=True):
-        assert json.loads(linea) == [eval(python), eval(python)], (python, js, da)
+        valor = json.dumps(eval(python))  # como texto: en Python, 1 == True
+        assert [json.dumps(x) for x in json.loads(linea)] == [valor, valor], (python, js, da)

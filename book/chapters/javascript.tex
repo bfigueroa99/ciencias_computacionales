@@ -134,7 +134,9 @@ de \texttt{elif}. Tampoco cuentan como falsos los mismos valores (sección~\ref{
 \subsection{Lo que se parece a Python y no es igual}
 \label{sec:jspython}
 Muchas expresiones cortas de Python (tabla~\ref{tab:atajos}) tienen su par, escrito de otra manera. La
-tabla~\ref{tab:jspython} pone juntas las más usadas.
+tabla~\ref{tab:jspython} pone juntas las más usadas. (Python escribe \texttt{True} y \texttt{False} con
+mayúscula.) Dos piden cuidado: sin el paréntesis, \texttt{!1 \textless{} 2} niega solo el 1; y \texttt{in} existe en
+JavaScript, pero en un arreglo pregunta por el \emph{índice}.
 
 \begin{table}[htbp]
   \centering
@@ -156,7 +158,7 @@ tabla~\ref{tab:jspython} pone juntas las más usadas.
   \end{tabular}
 \end{table}
 
-Más cuidado piden estas cuatro, porque no fallan: dan otra cosa que la que uno espera.
+Otras se parecen tanto que uno las da por sabidas, y no fallan: dan otra cosa que la esperada.
 \begin{itemize}
   \item \textbf{Lo vacío.} En una condición cuentan como falsos \texttt{false}, el cero, el texto vacío,
         \texttt{null}, \texttt{undefined} y \texttt{NaN} (el resultado de una cuenta que no da un número, como
@@ -164,14 +166,14 @@ Más cuidado piden estas cuatro, porque no fallan: dan otra cosa que la que uno 
         \texttt{if lista:} de Python se escribe \texttt{if (lista.length \textgreater{} 0)}.
   \item \textbf{El resto.} \texttt{-7 \symbol{37} 3} da \texttt{-1}, y en Python, \texttt{2}. En JavaScript el resto lleva el signo del primer
         número; en Python, el del segundo.
-  \item \textbf{Comparar en cadena.} \texttt{3 \textgreater{} 2 \textgreater{} 1} da \texttt{false}. Primero calcula \texttt{3 \textgreater{} 2}, y después compara
+  \item \textbf{Comparar en cadena.} \texttt{3 \textgreater{} 2 \textgreater{} 1} da \texttt{false}, y en Python, \texttt{True}. Primero calcula \texttt{3 \textgreater{} 2}, y después compara
         ese \texttt{true}, convertido en 1, con el otro 1. Hay que escribir las dos: \texttt{3 \textgreater{} 2 \&\& 2 \textgreater{} 1}.
-  \item \textbf{Un valor por si falta.} \texttt{a \textbar{}\textbar{} b} da \texttt{b} si \texttt{a} cuenta como falso, igual que el
-        \texttt{or} de Python, y así un 0 válido se pierde. \texttt{a ?? b} da \texttt{b} solo si \texttt{a}
+  \item \textbf{Un valor por si falta.} \texttt{a \textbar{}\textbar{} b} da \texttt{b} si \texttt{a} cuenta como falso, como el
+        \texttt{or} de Python pero con los falsos de JavaScript, y así un 0 válido se pierde. \texttt{a ?? b} da \texttt{b} solo si \texttt{a}
         es \texttt{null} o \texttt{undefined}.
 \end{itemize}
-\texttt{undefined} es lo que da el lenguaje cuando algo no tiene valor; \texttt{null}, lo que se escribe a propósito para decir
-«nada», como el \texttt{None} de Python.
+\texttt{undefined} lo pone el lenguaje; \texttt{null} se escribe a propósito para decir «nada», como el \texttt{None}
+de Python.
 \begin{lstlisting}[language=JavaScript, caption={No falla ninguna, pero hay que saber qué dan}]
 const lista = [];
 console.log(lista ? "entra" : "no entra"); // entra
