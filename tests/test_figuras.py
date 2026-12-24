@@ -30,6 +30,7 @@ class Figura(NamedTuple):
     leyenda: str
     finales: set  # rótulos de los nodos sin caja
     barras: dict  # rótulo -> Barra
+    casillas: dict  # (x, y) -> Casilla
 
 
 class Barra(NamedTuple):
@@ -39,15 +40,21 @@ class Barra(NamedTuple):
     elegida: bool
 
 
+class Casilla(NamedTuple):
+    rotulo: str
+    elegida: bool
+
+
 _NUMERO = r"-?\d+(?:\.\d+)?"
 _LUGAR = rf"\((?P<x>{_NUMERO}), (?P<y>{_NUMERO})\)"
-# Las cuatro órdenes que se saben leer: un nodo con nombre, una nota suelta, una línea entre dos nodos y una barra.
+# Las órdenes que se saben leer: un nodo con nombre, una nota suelta, una línea entre dos nodos, una barra y una casilla.
 _NODO = re.compile(rf"\\node\[nodo(?P<final>, final)?\] \((?P<nombre>\w+)\) at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _NOTA = re.compile(rf"\\node\[nota(?:, anchor=\w+)?\] at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _LINEA = re.compile(r"\\draw\[(?P<estilo>[^\]]*)\] \((?P<de>\w+)\) -- (?:node\[largo\] \{(?P<rotulo>[^{}]*)\} )?\((?P<a>\w+)\);")
 _BARRA = re.compile(rf"\\draw\[barra(?P<elegida>, elegida)?\] \((?P<desde>{_NUMERO}), (?P<y>{_NUMERO})\) rectangle "
                     rf"node \{{(?P<rotulo>[^{{}}]*)\}} \((?P<hasta>{_NUMERO}), (?P<y2>{_NUMERO})\);")
-ORDENES = (_NODO, _NOTA, _LINEA, _BARRA)
+_CASILLA = re.compile(rf"\\node\[casilla(?P<elegida>, elegida)?\] at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
+ORDENES = (_NODO, _NOTA, _LINEA, _BARRA, _CASILLA)
 _CICLO = re.compile(r"\\foreach (?P<variables>[\\\w/]+) in \{(?P<valores>[^{}]*)\}\s*(?P<cuerpo>\\(?:node|draw)[^;]*;)")
 
 
@@ -99,24 +106,30 @@ def interpretar(texto):
     for m in _BARRA.finditer(dibujo):
         assert m["rotulo"] not in barras and round(float(m["y2"]) - float(m["y"]), 6) == 0.6, f"barra repetida o de otro alto: {m['rotulo']}"
         barras[m["rotulo"]] = Barra(float(m["desde"]), float(m["hasta"]), float(m["y"]), bool(m["elegida"]))
+    casillas = {}
+    for m in _CASILLA.finditer(dibujo):
+        lugar = float(m["x"]), float(m["y"])
+        assert lugar not in casillas, f"dos casillas en {lugar}"
+        casillas[lugar] = Casilla(m["rotulo"], bool(m["elegida"]))
     lineas = [Linea(nombres[m["de"]], nombres[m["a"]], m["rotulo"] or "", m["estilo"]) for m in _LINEA.finditer(dibujo)]
     # Lo que quede sin leer es algo que nadie estaría revisando.
     for orden in ORDENES:
         dibujo = orden.sub("", dibujo)
     assert not dibujo.strip(), f"la prueba no sabe leer: {dibujo.strip()}"
     leyenda = re.search(r"\\caption\[[^\]]*\]\{(.*)\}\s*\\label", texto, re.S).group(1)
-    return Figura(nodos, notas, lineas, " ".join(leyenda.split()), finales, barras)
+    return Figura(nodos, notas, lineas, " ".join(leyenda.split()), finales, barras, casillas)
 
 
 ILUSTRA = {}
 
 
-def ilustra(etiqueta, con_finales=False, con_barras=False):
+def ilustra(etiqueta, con_finales=False, con_barras=False, con_casillas=False):
     """Registra la comprobación de una figura: recibe la Figura y falla si no es la del código."""
     def registrar(comprobar):
         def comprobar_todo(figura):
             assert con_finales or not figura.finales, "nodos sin caja que nadie revisa"
             assert con_barras or not figura.barras, "barras que nadie revisa"
+            assert con_casillas or not figura.casillas, "casillas que nadie revisa"
             comprobar(figura)
         ILUSTRA[etiqueta] = comprobar_todo
         return comprobar
@@ -302,6 +315,27 @@ def _monticulo(figura):
     assert figura.leyenda == rf"El montículo \texttt{{{datos}}}. Bajo cada nodo, su posición en la lista."
 
 
+@ilustra("fig:edicion", con_casillas=True)
+def _edicion(figura):
+    from edicion import alinear, tabla_de_edicion
+
+    a, b = "casa", "calle"
+    camino = {(0, 0)}
+    i = j = 0
+    for x, y in alinear(a, b):
+        i, j = i + len(x), j + len(y)
+        camino.add((i, j))
+    # Una columna por comienzo de b y una fila por comienzo de a, de arriba abajo.
+    assert figura.casillas == {
+        (j, round(-0.6 * i, 6)): Casilla(str(cambios), (i, j) in camino)
+        for i, fila in enumerate(tabla_de_edicion(a, b)) for j, cambios in enumerate(fila)}
+    assert figura.notas == {(j, 0.7): letra for j, letra in enumerate(["nada", *b])} | {
+        (-1, round(-0.6 * i, 6)): letra for i, letra in enumerate(["nada", *a])}
+    assert not figura.nodos and not figura.lineas
+    assert figura.leyenda == (rf"De \emph{{{a}}}, a la izquierda, a \emph{{{b}}}, arriba. Cada casilla dice cuántos cambios "
+                              f"separan los dos comienzos. En gris, el camino que llega a los {tabla_de_edicion(a, b)[-1][-1]}.")
+
+
 def test_cada_figura_del_libro_tiene_su_comprobacion():
     assert set(_figuras()) == set(ILUSTRA)
     assert len(_entornos("tikzpicture")) == len(ILUSTRA)  # ninguna suelta, fuera de un figure
@@ -355,6 +389,19 @@ ROTURAS_DE_BARRAS = {
 }
 
 
+# Y una de casillas, por sus casillas.
+CON_CASILLAS = {"fig:edicion"}
+
+
+ROTURAS_DE_CASILLAS = {
+    "otro número": lambda texto: texto.replace("5/3}", "5/4}"),
+    "otro camino": lambda texto: texto.replace("[casilla, elegida]", "[casilla]", 1),
+    "casilla corrida": lambda texto: texto.replace("(\\x, -2.4)", "(\\x, -3)"),
+    "casilla de más": _con(r"\node[casilla] at (20, -20) {9};"),
+    "otra letra": lambda texto: texto.replace("-1.8/s", "-1.8/z"),
+}
+
+
 ROTURAS = {
     "otro rótulo": _con_otro_rotulo,
     "nodo corrido": _con_un_nodo_corrido,
@@ -372,8 +419,10 @@ ROTURAS = {
 @pytest.mark.parametrize("etiqueta, romper", [
     pytest.param(e, f, id=f"{e}: {como}") for e in sorted(ILUSTRA) for como, f in ROTURAS.items()
     if not (como == "nodo corrido" and e in SIN_LUGAR)
-    and not (e in CON_BARRAS and como in ("otro rótulo", "nodo corrido", "otro grosor", "nodo sin caja"))
-] + [pytest.param(e, f, id=f"{e}: {como}") for e in sorted(CON_BARRAS) for como, f in ROTURAS_DE_BARRAS.items()])
+    and not (e in CON_CASILLAS and como == "línea de menos")
+    and not (e in CON_BARRAS | CON_CASILLAS and como in ("otro rótulo", "nodo corrido", "otro grosor", "nodo sin caja"))
+] + [pytest.param(e, f, id=f"{e}: {como}") for e in sorted(CON_BARRAS) for como, f in ROTURAS_DE_BARRAS.items()]
+  + [pytest.param(e, f, id=f"{e}: {como}") for e in sorted(CON_CASILLAS) for como, f in ROTURAS_DE_CASILLAS.items()])
 def test_una_figura_rota_no_pasa(etiqueta, romper):
     # La prueba de la prueba: sin esto, una comprobación floja se ve igual que una buena.
     sana = _figuras()[etiqueta]
