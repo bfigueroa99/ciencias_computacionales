@@ -37,6 +37,8 @@ APARTE = {
     "const a = 1\n": "test_sin_punto_y_coma_las_dos_lineas_son_una",  # falla a propósito
     "function triple": "test_las_dos_formas_de_escribir_una_funcion",  # solo define
     "document.querySelector": "test_el_contador_cuenta_los_clics",  # necesita una página
+    "export function promedio": "test_los_dos_modulos_corren_juntos",  # uno necesita al otro
+    "import { calculados, promedio }": "test_los_dos_modulos_corren_juntos",
 }
 
 con_node = pytest.mark.skipif(not shutil.which("node"), reason="no hay node")
@@ -182,6 +184,42 @@ def test_el_contador_no_falla_si_falta_un_elemento(falta, tmp_path):
     assert r.returncode == 0, r.stderr
 
 
+def correr_modulos(tmp_path, principal, notas=None):
+    """Corre ``principal`` como main.js, junto a notas.js y con el package.json que dice el libro."""
+    (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+    (tmp_path / "notas.js").write_text(notas or listado("export function promedio"), encoding="utf-8")
+    (tmp_path / "main.js").write_text(principal, encoding="utf-8")
+    return subprocess.run(["node", "main.js"], cwd=tmp_path, capture_output=True, text=True, timeout=30)
+
+
+@con_node
+def test_los_dos_modulos_corren_juntos(tmp_path):
+    codigo = listado("import { calculados, promedio }")
+    r = correr_modulos(tmp_path, codigo, notas=listado("export function promedio"))
+    assert not falta_en_la_salida(codigo, r.stdout.splitlines()), r.stderr
+
+
+@con_node
+@pytest.mark.parametrize("codigo, error", [
+    ('import { redondeo } from "./notas.js";', "SyntaxError"),
+    ('import { calculados } from "./notas.js"; calculados = 9;', "TypeError"),
+    ('import { promedio } from "./notas";', "ERR_MODULE_NOT_FOUND"),
+    ('import { promedio } from "notas.js";', "Cannot find package"),
+])
+def test_lo_que_un_modulo_no_deja_hacer(codigo, error, tmp_path):
+    r = correr_modulos(tmp_path, 'console.log("corre");' + codigo)
+    assert r.returncode != 0 and error in r.stderr
+    # Todo se revisa al cargar; solo la asignación espera a que el programa llegue a ella.
+    assert r.stdout.split() == (["corre"] if error == "TypeError" else [])
+
+
+@con_node
+def test_un_modulo_corre_una_vez_aunque_lo_importen_dos(tmp_path):
+    (tmp_path / "otro.js").write_text('import { promedio } from "./notas.js"; promedio([4]);', encoding="utf-8")
+    r = correr_modulos(tmp_path, 'import "./otro.js"; import * as notas from "./notas.js"; console.log(notas.calculados);')
+    assert r.stdout.split() == ["1"], r.stderr  # la cuenta de otro.js: es el mismo módulo
+
+
 @con_node
 def test_la_tabla_con_python_dice_lo_mismo_en_los_dos(tmp_path):
     tabla = re.search(r"\\label\{tab:jspython\}.*?\\end\{table\}", TEX[LIBRO / "chapters" / "javascript.tex"], re.S)[0]
@@ -246,7 +284,7 @@ setTimeout(() => console.log(cuenta.saldo), 20);
 
 @con_node
 def test_en_un_modulo_cambiar_lo_que_solo_tiene_get_lanza(tmp_path):
-    assert dice(r"En un módulo (un archivo que usa \texttt{import} o \texttt{export}), o dentro de una clase, sí lanza \texttt{TypeError}")
+    assert dice(r"En un módulo (sección~\ref{sec:jsmodulos}), o dentro de una clase, sí lanza \texttt{TypeError}")
     # node toma como módulo un archivo .mjs
     (tmp_path / "m.mjs").write_text(CUENTAS + "console.log(pasa(() => { c.saldo = 5; }));", encoding="utf-8")
     r = subprocess.run(["node", str(tmp_path / "m.mjs")], capture_output=True, text=True, timeout=30)

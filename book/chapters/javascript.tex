@@ -289,7 +289,7 @@ console.log(ana.saldo); // 700
 ana.saldo = 5000; // así no se cambia
 console.log(ana.saldo); // 700
 \end{lstlisting}
-Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo (un archivo que usa \texttt{import} o \texttt{export}), o dentro de una clase, sí lanza
+Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo (sección~\ref{sec:jsmodulos}), o dentro de una clase, sí lanza
 \texttt{TypeError}: ahí rige el \emph{modo estricto}\index{modo estricto}\index{strict mode|see{modo estricto}} (\emph{strict mode}), que convierte en errores varios descuidos callados.
 
 \textbf{Herencia.}\index{herencia} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el
@@ -453,3 +453,61 @@ if (boton && total) {
   });
 }
 \end{lstlisting}
+
+\section{Módulos}
+\label{sec:jsmodulos}
+Como en Python (sección~\ref{sec:modulos}), un programa largo se reparte en archivos, y cada uno es un
+\textbf{módulo}\index{modulo@módulo}. La diferencia está en qué se puede usar desde afuera. En Python, todo lo que el
+módulo define. En JavaScript, solo lo que lleva \texttt{export}\index{export};
+el resto queda adentro, y nadie más lo ve.
+
+El primer archivo, \texttt{notas.js}, entrega una función y una variable, y se guarda una constante:
+\begin{lstlisting}[language=JavaScript, caption={El módulo notas.js}]
+const redondeo = 10; // sin export: solo se ve en este archivo
+
+export let calculados = 0;
+
+export function promedio(notas) {
+  calculados += 1;
+  const suma = notas.reduce((total, nota) => total + nota, 0);
+  return Math.round((suma / notas.length) * redondeo) / redondeo;
+}
+\end{lstlisting}
+(\texttt{reduce} pasa por el arreglo acumulando: parte de \texttt{0} y le suma cada nota.) El segundo,
+\texttt{main.js}, está en la misma carpeta y pide lo que necesita entre llaves, por su nombre:
+\begin{lstlisting}[language=JavaScript, caption={main.js usa lo que notas.js exporta}]
+import { calculados, promedio } from "./notas.js";
+
+console.log(promedio([5, 6, 6])); // 5.7
+console.log(calculados); // 1
+\end{lstlisting}
+Pedir \texttt{redondeo} es un \texttt{SyntaxError}, y sale antes de que corra la primera línea: los
+\texttt{import} se revisan todos al cargar. Con \mbox{\texttt{import * as notas from \textquotedbl{}./notas.js\textquotedbl{}}} llega
+todo lo exportado en un objeto, y se usa \texttt{notas.promedio}.
+
+La segunda línea que escribe tiene su gracia. Al importar, \texttt{calculados} valía 0, y al preguntar
+vale 1. El nombre importado no es una copia, como sería en Python con \texttt{from}: es la misma variable, y se ve lo que
+el módulo le haga. Pero solo él la puede cambiar: \mbox{\texttt{calculados = 9}} en
+\texttt{main.js} es un \texttt{TypeError}.
+
+En lo demás se parecen. El archivo corre una sola vez, aunque lo importen varios. Y dentro de un módulo rige siempre
+el modo estricto de la sección~\ref{sec:jsclases}.
+
+\subsection{La ruta}
+La ruta se escribe completa. El \texttt{./} quiere decir «en la carpeta de este archivo», y la extensión no se
+puede omitir: con \texttt{\textquotedbl{}./notas\textquotedbl{}} no lo encuentra. Sin el \texttt{./},
+\texttt{\textquotedbl{}notas.js\textquotedbl{}} es el nombre de un paquete, y Node.js lo busca entre los que se
+instalaron con \texttt{npm}, que hace aquí el trabajo de \texttt{pip}.
+
+\subsection{Cómo se corren}
+Node.js tiene además un sistema anterior a este, en que se importa con \texttt{require}, y todavía se ve en
+mucho código. Para que siempre lea los archivos \texttt{.js} de una carpeta como los de esta sección, se pone en ella un
+\texttt{package.json} que diga \mbox{\texttt{\{\textquotedbl{}type\textquotedbl{}: \textquotedbl{}module\textquotedbl{}\}}}, y
+\texttt{node main.js} funciona.
+
+En una página se carga solo el primero, y él trae a los demás:
+\begin{center}\texttt{<script type=\textquotedbl{}module\textquotedbl{} src=\textquotedbl{}main.js\textquotedbl{}></script>}\end{center}
+No hace falta \texttt{defer}: un módulo espera a que la página esté leída, también si va escrito dentro de
+ella (salvo que se le ponga \texttt{async}, que lo corre apenas llega). Lo que sí hace falta es un servidor. Si la página se abre con doble clic, el navegador se niega a cargar el
+archivo, y lo dice en su consola. Uno para probar viene con Python: \texttt{python3 -m http.server}, desde la carpeta
+de la página, la deja en \path{http://localhost:8000}.
