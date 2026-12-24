@@ -730,8 +730,7 @@ llama a una función se apila un \textbf{marco}\index{marco}\index{frame|see{mar
 variables y dónde seguir), y cuando termina se desapila y el programa vuelve a quien
 la llamó. Por eso una función recursiva que nunca llega a su caso base haría crecer la
 pila sin fin: Python la corta antes, con un \texttt{RecursionError}, cuando hay más
-llamadas activas que \texttt{sys.getrecursionlimit()} (1000 si no se cambia, en el
-Python 3.13 con que se probó). El límite cuenta todas las llamadas activas, no solo
+llamadas activas que \texttt{sys.getrecursionlimit()} (1000 si no se cambia). El límite cuenta todas las llamadas activas, no solo
 las de esa función, y existe para que el programa falle con un mensaje y no se caiga
 por agotar la pila de verdad. Deshacer en un editor es
 otra pila: cada acción se apila y deshacer saca la última.

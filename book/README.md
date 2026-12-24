@@ -25,7 +25,7 @@ Los auxiliares (`*.aux`, `*.toc`, `*.lof`, `*.lot`, el PDF…) están en `.gitig
 
 ## Probar los ejemplos y el libro
 
-Desde la raíz del repo, con Python 3 y pytest:
+Desde la raíz del repo, con Python 3.10 o posterior y pytest:
 
 ```sh
 python3 -m pytest
@@ -46,6 +46,9 @@ Corre cinco grupos de pruebas:
   que no pueda llevarlo se anota ahí en SALIDA, y uno que necesite una página, en APARTE con su prueba. Si una línea
   escribe varias veces, dentro de un ciclo, el comentario las separa con «, ».
 - `loop/test_loop.py`: la herramienta del loop que mejora el libro (`LOOP.md`).
+
+Un ejemplo que use algo más nuevo que Python 3.10 pasa en un Python nuevo sin que nada avise (una prueba nota solo parte
+de la sintaxis). Para saberlo se corren con ese: `uv run --no-project --python 3.10 --with pytest python -m pytest book/code`.
 
 ## Agregar una figura
 
