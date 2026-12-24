@@ -962,3 +962,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #101
 - Siguiente: CONTENIDO, módulos en JavaScript (`import` y `export`).
+
+## Loop 87 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Módulos» en el capítulo de JavaScript: `export` e `import`, en qué se distinguen de los de Python, la ruta, y cómo se corren en Node.js y en una página.
+- Por qué: el capítulo nombraba los módulos dos veces sin explicarlos; el de Python sí tiene los suyos.
+- Verificación: los dos listados corren juntos en una prueba y lo que el texto dice que falla, falla; lo de la página, a mano en Chromium por `http` y como archivo; `python3 loop/loop.py puerta` → VERDE con 637 pruebas (base 637) y `pdf: el PDF compila (94 páginas, 0 cajas desbordadas, base 0)` (base anterior, 630).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (su tabla de bordes, aplicada a cada afirmación: sin exportar, sin extensión, sin `./`, asignar a lo importado, importar dos veces)
+- Revisión: subagente (listo con reservas: decía que `from` de Python copia el valor, y contradecía otra sección; corregido)
+- Issues: sin pedidos
+- PR: #102
+- Siguiente: EJEMPLOS, distancia de edición: programación dinámica con una tabla de dos dimensiones.
