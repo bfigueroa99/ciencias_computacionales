@@ -854,3 +854,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #92
 - Siguiente: CONTENIDO, cómo probar un programa en Python (`assert`, `pytest`, casos de borde).
+
+## Loop 78 · FORMATO · 2026-12-24
+
+- Qué: en los listados, las comillas simples salen rectas y los números de línea se ven y no se copian (`\numerodelinea`, con `ActualText` vacío, como la flecha de las líneas partidas).
+- Por qué: pegar un listado del PDF daba comillas curvas (`SyntaxError` en Python) y los números mezclados con el código.
+- Verificación: de 1010 líneas no vacías, 1009 se copian tal cual (antes, 1005; la otra no cabe y se copia en dos); una prueba lee el log de TeX en Python y en JavaScript y falla sin cada cambio; el revisor comparó las páginas con las de antes: mismos números, colores y cajas; `python3 loop/loop.py puerta` → VERDE con 569 pruebas (base 569) y `pdf: el PDF compila (81 páginas, 0 cajas desbordadas, base 0)` (base anterior, 567).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (comparar cada línea de los listados con lo que se copia del PDF mostró el defecto)
+- Revisión: subagente (listo con reservas: la cuenta de líneas del PR no era exacta; corregida)
+- Issues: sin pedidos
+- PR: #93
+- Siguiente: CONTENIDO, cómo probar un programa en Python (`assert`, `pytest`, casos de borde). Pendiente menor: el marcador lateral de «¿Se puede más rápido que n log n?» sale «n logn».
