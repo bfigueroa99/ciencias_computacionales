@@ -109,6 +109,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
 \texttt{isinstance(x, int)}; la segunda también acepta subclases.
 
 \subsection{Tipos simples}
+\label{sec:tipossimples}
 \begin{itemize}
   \item \texttt{int}: enteros de \emph{precisión arbitraria}. No se desbordan:
         \texttt{2**100} da el número exacto, con sus 31 cifras.
@@ -489,3 +490,58 @@ deja todo como estaba.
 \end{itemize}
 La carpeta \texttt{.venv} no se guarda en el repositorio. Se guarda \texttt{requirements.txt}, y quien lo baja
 instala lo mismo con \mbox{\texttt{pip install -r requirements.txt}}.
+
+\section{Pruebas}
+\label{sec:pruebas}
+Para saber si una función anda bien, uno la llama con algo y mira si el resultado es el que esperaba. Una \textbf{prueba}
+(\emph{test}) es eso mismo, escrito como código. Cuesta un poco más la primera vez y después es gratis: cada vez que el
+programa cambia se corren todas y avisan si se echó a perder algo que funcionaba. Cada ejemplo de Python de
+este libro tiene las suyas.
+
+\subsection{Escribir y correr una}
+Una prueba es una función con un \texttt{assert}, que no hace nada si lo que sigue es verdadero y lanza
+\texttt{AssertionError} si no. Para correrlas se usa \texttt{pytest}, que no viene con Python: se instala con
+\texttt{pip install pytest} (sección~\ref{sec:modulos}). La orden \texttt{python3 -m pytest} busca los archivos cuyo
+nombre calce con \texttt{test\_*.py}, donde el \texttt{*} es cualquier texto, corre en cada uno las funciones cuyo nombre empiece con \texttt{test} y dice cuáles fallaron.
+
+La \emph{mediana} de unos números es el que queda al medio al ordenarlos o, si son una cantidad par, el promedio de los dos del
+medio. Esta es la función, y más abajo, sus pruebas:
+
+\lstinputlisting[language=Python, caption={Lo que se quiere probar: la mediana}]{code/python/mediana.py}
+
+Un error fácil es olvidar el \texttt{sorted}. Con \texttt{orden = numeros}, \texttt{pytest} muestra la línea que falló y los
+valores que encontró: \texttt{assert 1 == 5}, y abajo, \texttt{where 1 = mediana([7, 1, 5])}. Con eso basta para ver
+qué pasó: devolvió el que estaba al medio sin ordenar.
+
+\subsection{Qué probar}
+Probar todas las entradas no se puede, así que se eligen las que tienen algo distinto:
+\begin{itemize}
+  \item \textbf{Cada camino.} La función tiene un \texttt{if} para la cantidad impar y otra salida para la par. Con una sola
+        prueba, una de las dos no se correría nunca.
+  \item \textbf{Los bordes.} Un solo elemento, repetidos, negativos. Ahí es donde más se equivoca uno, a menudo por una sola posición.
+  \item \textbf{Lo que no se puede.} Sin números no hay mediana. \texttt{pytest.raises} pasa solo si adentro se lanza ese error
+        (sección~\ref{sec:excepciones}).
+  \item \textbf{Lo que no debe pasar.} Que la lista de quien llama siga igual. Con \texttt{numeros.sort()} el resultado
+        sería correcto y esa prueba fallaría.
+  \item \textbf{Otra forma de saberlo.} Si hay otra función que hace lo mismo, aunque sea más lenta, se comparan las dos con muchas
+        entradas al azar. Este libro compara sus ordenamientos con \texttt{sorted}. La \emph{semilla} hace que el azar
+        sea siempre el mismo: si falla, se puede repetir.
+\end{itemize}
+
+\lstinputlisting[language=Python, caption={Las pruebas de la mediana}]{code/python/test_mediana.py}
+
+La línea que empieza con \texttt{@} es un \textbf{decorador} (\emph{decorator}): le agrega algo a la función de abajo. Este hace que
+\texttt{pytest} corra \texttt{test\_bordes} una vez por cada elemento de la lista. Así cuentan como tres pruebas, y si falla una se sabe con
+cuáles números.
+
+\subsection{Cuánto creerles}
+Una prueba que siempre pasa puede no estar probando nada. Para saberlo hay que verla \emph{fallar}: se echa a perder a propósito
+la función, se corre y se arregla. Por eso muchos escriben la prueba primero, antes que el código, y así la ven fallar siempre. Se llama desarrollo guiado por
+pruebas (\emph{test-driven development}, TDD).
+
+Y aunque pasen todas, solo dicen que con esas entradas anda. Una prueba puede mostrar que hay un error, nunca que no queda ninguno. Que un algoritmo
+sirve para toda entrada se demuestra, como se hizo con la cota de los ordenamientos (sección~\ref{sec:cotainferior}).
+
+Dos descuidos comunes: comparar con \texttt{==} dos \texttt{float} que salen de una cuenta (sección~\ref{sec:tipossimples}: para eso está
+\texttt{math.isclose}, o \texttt{pytest.approx}), y usar \texttt{assert} en el programa mismo para revisar lo que entrega otro. Con
+\texttt{python3 -O} los \texttt{assert} no se ejecutan. Ahí corresponde un \texttt{if} con su \texttt{raise}.
