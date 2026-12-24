@@ -2,7 +2,7 @@
 \section{Introducción a JavaScript}
 JavaScript (JS) es un lenguaje de programación ligero, interpretado (o compilado en tiempo de ejecución, \emph{just-in-time} o JIT), con funciones de primera clase. Es conocido sobre todo como el lenguaje con que se programa el comportamiento de las páginas web (un lenguaje de \emph{scripting}), aunque también corre fuera del navegador.
 
-Que tenga \emph{funciones de primera clase} (\emph{first-class functions}) quiere decir que una función es un valor
+Que tenga \emph{funciones de primera clase} (\emph{first-class functions})\index{funcion de primera clase@función de primera clase}\index{first-class function|see{función de primera clase}} quiere decir que una función es un valor
 más: se guarda en una variable, se pasa como argumento y se devuelve, igual que en
 Python. Pese al nombre, no es Java ni una versión de Java: tomó parte de su
 sintaxis, pero el lenguaje es otro.
@@ -13,17 +13,17 @@ Lo que se llama «JavaScript» junta dos cosas. Una es el
 ECMA-262, que prepara el comité TC39 de Ecma International y que sale en una
 edición nueva cada año desde 2015): sus
 tipos, su sintaxis, sus funciones y objetos de base. La otra es lo que pone el
-\textbf{entorno anfitrión} (\emph{host}) donde corre el programa: en el navegador,
+\textbf{entorno anfitrión}\index{entorno anfitrion@entorno anfitrión}\index{host|see{entorno anfitrión}} (\emph{host}) donde corre el programa: en el navegador,
 las API web (\emph{Web APIs}), entre ellas el DOM (sección~\ref{sec:dom}); fuera del navegador, un
 entorno como Node.js, que trae acceso a archivos y procesos en vez del DOM. Por
 eso \texttt{document} existe solo en una página, y hasta \texttt{console.log} lo pone
 el anfitrión: no es parte de ECMAScript, pero el navegador y Node.js lo traen los dos.
 
 \subsection{Tipos dinámicos que se convierten solos}
-Como en Python, el tipo es del valor y no de la variable (\emph{tipado dinámico}, \emph{dynamic typing}).
+Como en Python, el tipo es del valor y no de la variable (\emph{tipado dinámico}\index{tipado dinamico@tipado dinámico}, \emph{dynamic typing}).
 La diferencia está en qué pasa al mezclar tipos: Python lanza \texttt{TypeError} con
 \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}}, y JavaScript, en cambio, convierte
-uno de los dos por su cuenta (\emph{coerción}, \emph{type coercion}). El \texttt{+} con un texto pega
+uno de los dos por su cuenta (\emph{coerción}\index{coercion@coerción}\index{type coercion|see{coerción}}, \emph{type coercion}). El \texttt{+} con un texto pega
 textos, así que \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} da
 \texttt{\textquotedbl{}34\textquotedbl{}}; el \texttt{*} convierte a número los dos lados, así que
 \mbox{\texttt{\textquotedbl{}3\textquotedbl{} * 4}} da \texttt{12} (en Python repite el
@@ -31,13 +31,13 @@ texto: \texttt{\textquotedbl{}3333\textquotedbl{}}). Para comparar sin
 conversiones se usa \texttt{===}, no \texttt{==}.
 
 \subsection{Un solo hilo y el bucle de eventos}
-Cada programa de JavaScript (una página, o cada \emph{web worker}) ejecuta su código
-en un solo hilo (\emph{thread}), una cosa a la vez. Lo que tiene que esperar (un
+Cada programa de JavaScript (una página, o cada \emph{web worker}\index{web worker}) ejecuta su código
+en un solo hilo (\emph{thread})\index{hilo}\index{thread|see{hilo}}, una cosa a la vez. Lo que tiene que esperar (un
 clic, un temporizador (\emph{timer}), una respuesta de la red) no detiene el
 programa: se deja registrada una función de retorno (\emph{callback}); cuando llega
 el clic, vence el temporizador o llega la respuesta, el entorno pone esa función en
 una cola, y corre cuando el hilo queda libre y le toca su turno. Ese ciclo de sacar el siguiente trabajo de la cola es el
-\textbf{bucle de eventos} (\emph{event loop}), y cada trabajo corre hasta el final
+\textbf{bucle de eventos}\index{bucle de eventos}\index{event loop|see{bucle de eventos}} (\emph{event loop}), y cada trabajo corre hasta el final
 antes de que empiece otro. Por eso este fragmento escribe \texttt{uno}, \texttt{dos}
 y recién después \texttt{tres}, aunque el temporizador sea de 0 milisegundos:
 \begin{lstlisting}[language=JavaScript, caption=El temporizador espera a que termine lo que corre]
@@ -58,11 +58,11 @@ La sintaxis viene de la familia de C: los bloques van entre llaves \texttt{\{ \}
 la sangría es solo para leer mejor; los comentarios son \texttt{//} hasta el final
 de la línea o \texttt{/* \ldots{} */}. Las instrucciones simples (\emph{statements}) terminan
 en punto y coma. Si falta, el lenguaje lo inserta en muchos casos al final de la
-línea (\emph{automatic semicolon insertion}, ASI), pero no siempre. Si la línea
+línea (\emph{automatic semicolon insertion}\index{asi@ASI}\index{automatic semicolon insertion|see{ASI}}, ASI), pero no siempre. Si la línea
 siguiente puede ser la continuación de esta, lee las dos como una sola. Pasa, por
 ejemplo, cuando la siguiente empieza con \texttt{(}, \texttt{[}, \texttt{/},
 \texttt{+}, \texttt{-} o la comilla invertida que abre una plantilla de texto
-(\emph{template literal}):
+(\emph{template literal}\index{plantilla de texto}\index{template literal|see{plantilla de texto}}):
 \begin{lstlisting}[language=JavaScript, caption=Sin punto y coma: las dos líneas se leen como una]
 const a = 1
 (2)          // se lee 1(2): TypeError, 1 no es una función
@@ -90,13 +90,13 @@ Conviene declararlas antes de usarlas, con una de tres palabras:
         por eso hoy se prefiere \texttt{let}.
 \end{itemize}
 \texttt{const} y \texttt{let}, en cambio, existen solo dentro del bloque donde se
-declaran (\emph{block scope}).
+declaran (\emph{block scope}\index{bloque, alcance de}\index{block scope|see{bloque, alcance de}}).
 Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
 
 \subsection{Funciones y ciclos}
 \label{sec:jsfunciones}
 Una función se puede declarar con \texttt{function} o escribir como función flecha
-(\emph{arrow function}), que es más corta.
+(\emph{arrow function}\index{funcion flecha@función flecha}\index{arrow function|see{función flecha}}), que es más corta.
 \begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
 function triple(x) { return x * 3; }
 const doble = (x) => x * 2;
@@ -188,8 +188,8 @@ console.log(puntos ?? 10); // 0
 
 \subsection{Objetos y arreglos}
 \label{sec:objetos}
-Un \textbf{objeto} (\emph{object}) junta valores con nombre, como un \texttt{dict} de Python con claves de
-texto. Se escribe entre llaves, y cada \emph{propiedad} se lee y se cambia con un punto. Con corchetes
+Un \textbf{objeto}\index{objeto} (\emph{object}) junta valores con nombre, como un \texttt{dict} de Python con claves de
+texto. Se escribe entre llaves, y cada \emph{propiedad}\index{propiedad}\index{property|see{propiedad}} se lee y se cambia con un punto. Con corchetes
 el nombre puede estar en una variable. \texttt{Object.keys} da un arreglo con los nombres, y \texttt{join} pega los elementos de un arreglo en
 un texto, con lo que se le dé entre uno y otro. Pedir una propiedad que no existe no es un error, a diferencia de lo que pasa
 en un \texttt{dict}: da \texttt{undefined}. Lo que sí falla es seguir de largo, porque \texttt{undefined} no tiene propiedades; con
@@ -206,7 +206,7 @@ console.log(Object.keys(ana).join(" ")); // nombre nota curso
 \end{lstlisting}
 
 Asignar un objeto no lo copia, igual que en Python: los dos nombres llevan al mismo. Para copiarlo
-se \emph{esparcen} (\emph{spread}) sus propiedades en uno nuevo con \texttt{...}, y las que se escriben
+se \emph{esparcen}\index{esparcir}\index{spread|see{esparcir}} (\emph{spread}) sus propiedades en uno nuevo con \texttt{...}, y las que se escriben
 después reemplazan a las copiadas. La copia es de un solo nivel: si una propiedad es un arreglo, el original y
 la copia comparten el mismo. Y \texttt{===} entre dos objetos pregunta si son el \emph{mismo}, como
 \texttt{is} en Python, no si tienen lo mismo.
@@ -218,7 +218,7 @@ console.log(ana.nombre, ana.notas.length); // Ana 3
 console.log({ a: 1 } === { a: 1 }); // false
 \end{lstlisting}
 
-Un \textbf{arreglo} (\emph{array}) es como la \texttt{list} de Python: \texttt{push} agrega al final,
+Un \textbf{arreglo}\index{arreglo}\index{array|see{arreglo}} (\emph{array}) es como la \texttt{list} de Python: \texttt{push} agrega al final,
 \texttt{length} da el largo y el primero es el 0. Los índices negativos no cuentan desde el final:
 \texttt{ana.notas[-1]} da \texttt{undefined}, y el último es \texttt{ana.notas.at(-1)}. También se
 copia esparciéndolo, entre corchetes: \texttt{[...ana.notas]}.
@@ -264,7 +264,7 @@ Un objeto suelto basta para una cuenta. Para muchas del mismo tipo hay clases, c
         \texttt{new Cuenta(\textquotedbl{}Ana\textquotedbl{}, 1000)}. Olvidar el \texttt{new} da \texttt{TypeError}.
   \item Los métodos van sin \texttt{function} y sin recibir el objeto: adentro es \texttt{this}. Y hay que escribirlo siempre:
         \texttt{saldo} a secas sería otra variable, no la propiedad.
-  \item Lo que parte con \texttt{\#} es \textbf{privado}: usarlo fuera de la clase es un error de sintaxis, y el programa ni
+  \item Lo que parte con \texttt{\#} es \textbf{privado}\index{privado, campo}\index{private|see{privado, campo}}: usarlo fuera de la clase es un error de sintaxis, y el programa ni
         siquiera empieza. El guion bajo de Python es un acuerdo; esto lo hace cumplir el lenguaje.
   \item Un método con \texttt{get} se lee como una propiedad, sin paréntesis. Así el saldo se puede mirar y no cambiar.
 \end{itemize}
@@ -290,9 +290,9 @@ ana.saldo = 5000; // así no se cambia
 console.log(ana.saldo); // 700
 \end{lstlisting}
 Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo (un archivo que usa \texttt{import} o \texttt{export}), o dentro de una clase, sí lanza
-\texttt{TypeError}: ahí rige el \emph{modo estricto} (\emph{strict mode}), que convierte en errores varios descuidos callados.
+\texttt{TypeError}: ahí rige el \emph{modo estricto}\index{modo estricto}\index{strict mode|see{modo estricto}} (\emph{strict mode}), que convierte en errores varios descuidos callados.
 
-\textbf{Herencia.} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el
+\textbf{Herencia.}\index{herencia} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el
 \texttt{constructor} de la que hereda, \texttt{super(\ldots)} va antes de tocar \texttt{this}; en Python se puede
 olvidar, y aquí es un error. Un método que no está en la clase se busca en la de arriba. \texttt{instanceof} es el
 \texttt{isinstance}.
@@ -333,14 +333,14 @@ entregando una función flecha que llame al método sobre su objeto. En Python n
 \label{sec:promesas}
 Con funciones de retorno basta para una espera. Para tres seguidas (pedir un usuario, después
 sus pedidos, después el detalle de uno) hay que meter cada función dentro de la anterior, y
-revisar los errores en cada nivel. Una \textbf{promesa} (\emph{promise}) lo ordena: es un objeto
+revisar los errores en cada nivel. Una \textbf{promesa}\index{promesa}\index{promise|see{promesa}} (\emph{promise}) lo ordena: es un objeto
 que representa un resultado que va a llegar después. Está \emph{pendiente} hasta que pasa una de
 dos cosas: se \emph{cumple}, y entonces tiene un valor, o se \emph{rechaza}, y tiene un error.
 Lo que pasó no cambia más. Muchas funciones del navegador que tardan devuelven una,
 como \texttt{fetch}, que pide datos por la red.
 
 \subsection{Esperar con \texttt{await}}
-La forma más clara de usarla es \texttt{await}: detiene \emph{esa función} hasta que la promesa
+La forma más clara de usarla es \texttt{await}\index{await}: detiene \emph{esa función} hasta que la promesa
 se cumpla, y entrega el valor. Solo se puede escribir dentro de una función marcada con
 \texttt{async} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
 construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos.
@@ -422,12 +422,12 @@ comparar();
 \section{Manipulación del DOM}
 \label{sec:dom}
 Una página se escribe en HTML, un lenguaje de etiquetas que marca qué es cada cosa: un título,
-un párrafo, un botón. El \textbf{DOM} (\emph{Document Object Model}) es esa página, ya leída
+un párrafo, un botón. El \textbf{DOM}\index{dom@DOM}\index{document object model@Document Object Model|see{DOM}} (\emph{Document Object Model}) es esa página, ya leída
 por el navegador, puesta como objetos que JavaScript puede consultar y cambiar. Forman un
 árbol, porque cada elemento cuelga del que lo contiene (no uno de búsqueda, como los de la
 sección~\ref{sec:arboles}: aquí cada nodo puede tener muchos hijos y no hay menores ni mayores).
 
-Para encontrar un elemento se usa un \textbf{selector}, un texto escrito como en las hojas de
+Para encontrar un elemento se usa un \textbf{selector}\index{selector}, un texto escrito como en las hojas de
 estilo (CSS). El botón \mbox{\texttt{<button id=\textquotedbl{}sumar\textquotedbl{}>}} se encuentra con
 \texttt{\textquotedbl{}\#sumar\textquotedbl{}}, por su \texttt{id}. Con un punto,
 \texttt{\textquotedbl{}.aviso\textquotedbl{}} busca los que tienen

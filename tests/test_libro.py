@@ -477,6 +477,49 @@ def test_la_guarda_lee_las_opciones_de_un_listado(tmp_path):
     assert [n for n, _ in dobles_angulos(_texto_revisable(ruta))] == [1]
 
 
+# ------------------------------------------------------- índice alfabético
+
+def _entradas_del_indice():
+    """Las entradas ``\\index`` de los capítulos: (clave, texto, a qué remite o None)."""
+    todas = []
+    for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
+        for clave, texto, remite in re.findall(r"\\index\{([^{}|@]*)@?([^{}|]*)(?:\|see\{([^{}]*)\})?\}", ruta.read_text("utf-8")):
+            todas.append((clave, texto or clave, remite or None))
+    return todas
+
+
+def test_el_libro_trae_un_indice_alfabetico():
+    assert "\\indicealfabetico" in MAIN.read_text("utf-8")
+    entradas = _entradas_del_indice()
+    crudas = sum(r.read_text("utf-8").count("\\index{") for r in (LIBRO / "chapters").glob("*.tex"))
+    assert len(entradas) == crudas > 200
+    # makeindex ordena por byte: con una tilde en la clave, «árbol» quedaría después de la z.
+    for clave, texto, _ in entradas:
+        assert clave.isascii(), f"\\index{{{clave}}}: falta la clave sin tildes (arbol@árbol)"
+
+
+def test_cada_vease_del_indice_lleva_a_una_entrada_con_pagina():
+    entradas = _entradas_del_indice()
+    con_pagina = {texto for _, texto, remite in entradas if remite is None}
+    assert [e for e in entradas if e[2] and e[2] not in con_pagina] == []
+    remiten = [texto for _, texto, remite in entradas if remite]
+    assert len(remiten) == len(set(remiten)), "un término remite dos veces"
+    assert not set(remiten) & con_pagina, "un término tiene página y además remite a otro"
+
+
+def test_un_termino_en_ingles_se_encuentra_en_el_indice():
+    # «una pila (stack)»: quien leyó «stack» en otra parte lo busca así.
+    entradas = {texto.lower() for _, texto, _ in _entradas_del_indice()}
+    faltan = []
+    for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
+        texto = re.sub(r"\\index\{(?:[^{}]|\{[^{}]*\})*\}", "", ruta.read_text("utf-8"))
+        for ingles in re.findall(r"\\textbf\{[^{}]*\}\s+\(\\emph\{([^{}]*)\}", texto):
+            termino = " ".join(ingles.split()).lower()
+            if not {termino, termino.removesuffix("s")} & entradas:
+                faltan.append(f"{ruta.name}: {ingles}")
+    assert faltan == []
+
+
 # ------------------------------------------------------- índice de listados
 
 MAIN = LIBRO / "main.tex"

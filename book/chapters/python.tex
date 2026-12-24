@@ -1,6 +1,6 @@
 \chapter{Python}
 \section{Introducción a Python}
-Python es un lenguaje de programación de alto nivel cuya filosofía hace hincapié en la legibilidad de su código. Es multiparadigma, es decir, admite varias formas de organizar un programa: soporta la programación imperativa, la orientada a objetos (en Python todo valor es un objeto, con clases, herencia y métodos especiales) y, en menor medida, la funcional (funciones de primera clase, \texttt{lambda}, comprensiones, \texttt{map} y \texttt{filter}). Tiene tipado dinámico y fuerte, y su implementación de referencia, CPython, compila el código a \emph{bytecode}, unas instrucciones más simples que no son las del procesador. Las ejecuta un programa que hace de procesador, la \emph{máquina virtual} (\emph{virtual machine}). Como hay una versión de CPython para cada sistema, el mismo archivo \texttt{.py} corre en computadores distintos, si lo tienen instalado.
+Python es un lenguaje de programación de alto nivel cuya filosofía hace hincapié en la legibilidad de su código. Es multiparadigma, es decir, admite varias formas de organizar un programa: soporta la programación imperativa, la orientada a objetos (en Python todo valor es un objeto, con clases, herencia y métodos especiales) y, en menor medida, la funcional (funciones de primera clase, \texttt{lambda}, comprensiones, \texttt{map} y \texttt{filter}). Tiene tipado dinámico y fuerte, y su implementación de referencia, CPython, compila el código a \emph{bytecode}\index{bytecode}, unas instrucciones más simples que no son las del procesador. Las ejecuta un programa que hace de procesador, la \emph{máquina virtual}\index{maquina virtual@máquina virtual}\index{virtual machine|see{máquina virtual}} (\emph{virtual machine}). Como hay una versión de CPython para cada sistema, el mismo archivo \texttt{.py} corre en computadores distintos, si lo tienen instalado.
 
 \section{Sintaxis Básica}
 \label{sec:sintaxispy}
@@ -18,7 +18,7 @@ de esta sección.
 \begin{itemize}
   \item \textbf{La sangría es parte de la sintaxis.} No hay llaves: un bloque (\emph{block}) es
         el grupo de líneas que, después de una línea terminada en dos puntos, van con más
-        sangría (\emph{indentation}) que ella, todas con la misma (\texttt{def}, \texttt{if}, \texttt{for},
+        sangría (\emph{indentation})\index{sangria@sangría}\index{indentation|see{sangría}} que ella, todas con la misma (\texttt{def}, \texttt{if}, \texttt{for},
         \texttt{while}). Lo usual son cuatro espacios. Mezclar tabulaciones (\emph{tabs}) y espacios
         de modo que el sentido dependa de cuánto mide una tabulación da
         \texttt{TabError}.
@@ -42,7 +42,7 @@ Tres instrucciones deciden qué se ejecuta y cuántas veces:
         (\emph{else if}) puede repetirse, y \texttt{else} es opcional.
   \item \texttt{for x in secuencia:} recorre los elementos de cualquier secuencia
         (una lista, un texto, un \texttt{range}) en su orden y, en general, de
-        cualquier colección que se pueda recorrer (\emph{iterable}), como un
+        cualquier colección que se pueda recorrer (\emph{iterable}\index{iterable}), como un
         \texttt{set} o un \texttt{dict}. Para repetir $n$ veces se
         usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
   \item \texttt{while condición:} repite mientras la condición sea verdadera. Si nada
@@ -98,7 +98,7 @@ Otras son órdenes completas:
   \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
         intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos,
         y con \texttt{i = j = 0}, el mismo a los dos.
-  \item \texttt{return izq, der} devuelve los dos juntos, en una \emph{tupla}: varios valores en orden, que no se cambian. Quien llama los separa igual que arriba,
+  \item \texttt{return izq, der} devuelve los dos juntos, en una \emph{tupla}\index{tupla}\index{tuple|see{tupla}}: varios valores en orden, que no se cambian. Quien llama los separa igual que arriba,
         \texttt{i, miradas = busqueda\_binaria(datos, 7)}, o los toma como uno solo.
         Una tupla de un solo elemento lleva una coma: \texttt{(7,)}. Sin ella, \texttt{(7)} es el 7 entre paréntesis.
   \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
@@ -114,15 +114,15 @@ Otras son órdenes completas:
 \section{Tipos de Datos}
 \label{sec:tipos}
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
-primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
+primero a un número y después a un texto (\emph{tipado dinámico}\index{tipado dinamico@tipado dinámico}\index{dynamic typing|see{tipado dinámico}}). Pero no mezcla tipos
 sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
-(\emph{tipado fuerte}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
+(\emph{tipado fuerte}\index{tipado fuerte}\index{strong typing|see{tipado fuerte}}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
 \texttt{isinstance(x, int)}; la segunda también acepta subclases.
 
 \subsection{Tipos simples}
 \label{sec:tipossimples}
 \begin{itemize}
-  \item \texttt{int}: enteros de \emph{precisión arbitraria}. No se desbordan:
+  \item \texttt{int}: enteros de \emph{precisión arbitraria}\index{precision arbitraria@precisión arbitraria}. No se desbordan:
         \texttt{2**100} da el número exacto, con sus 31 cifras.
   \item \texttt{float}: números en coma flotante de doble precisión (IEEE~754, 64
         bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
@@ -157,7 +157,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
 \end{table}
 
 La tabla~\ref{tab:colecciones} resume las cuatro que más se usan. Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
-\emph{hashables}. De los tipos que trae Python, en la práctica son los inmutables (números,
+\emph{hashables}\index{hashable}. De los tipos que trae Python, en la práctica son los inmutables (números,
 textos, tuplas de inmutables).
 Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
 
@@ -177,15 +177,15 @@ modificar la que recibe.
 \section{Funciones}
 \label{sec:funciones}
 Una función le pone nombre a un trabajo para poder pedirlo muchas veces, con datos
-distintos, sin copiar el código. Conviene separar dos palabras: los \textbf{parámetros} son
-los nombres que van en el \texttt{def}, y los \textbf{argumentos}, los valores que se
+distintos, sin copiar el código. Conviene separar dos palabras: los \textbf{parámetros}\index{parametro@parámetro}\index{parameter|see{parámetro}} son
+los nombres que van en el \texttt{def}, y los \textbf{argumentos}\index{argumento}\index{argument|see{argumento}}, los valores que se
 entregan al llamarla.
 
 \subsection{Cómo se pasan los argumentos}
 Los argumentos calzan con los parámetros \emph{por posición}, en orden, o \emph{por
 nombre}, como en \mbox{\texttt{saludo=\textquotedbl{}Chao\textquotedbl{}}}. Los que van por
 nombre pueden ir en cualquier orden, siempre después de los de posición. Un parámetro puede tener un
-\textbf{valor por omisión} (\emph{default}), que se usa si no se entrega otro. Por eso
+\textbf{valor por omisión}\index{valor por omision@valor por omisión}\index{default|see{valor por omisión}} (\emph{default}), que se usa si no se entrega otro. Por eso
 \mbox{\texttt{saludar(\textquotedbl{}Ana\textquotedbl{})}} da \texttt{Hola, Ana.}
 
 Los que van después de un \texttt{*} solo se aceptan por nombre. Sirve cuando el valor
@@ -209,7 +209,7 @@ falsa, y no se usaría la que sí entregaron. (\texttt{anotar} modifica la lista
 a veces convenga devolver una nueva es otro tema, el de la sección~\ref{sec:mutables}.)
 
 \subsection{Dónde vive cada nombre}
-Un nombre al que se le asigna algo dentro de una función es \textbf{local}, igual que sus
+Un nombre al que se le asigna algo dentro de una función es \textbf{local}\index{local, variable}, igual que sus
 parámetros: pertenece a esa llamada y no toca a otro que se llame igual afuera. Si la
 función solo lo \emph{lee}, Python lo busca hacia afuera. Un \texttt{def} puede ir dentro de
 otro, así que primero mira en la función que la contiene, si hay una,
@@ -227,13 +227,13 @@ este libro: los ordenamientos reciben una función \texttt{clave}. Para una func
 sola expresión existe \texttt{lambda}, sin nombre: \texttt{lambda x: x * 2}.
 
 Lo normal es que las variables locales desaparezcan cuando la llamada termina. Pero si una
-función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso se llama \textbf{clausura} (\emph{closure}). En el ejemplo,
+función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso se llama \textbf{clausura}\index{clausura}\index{closure|see{clausura}} (\emph{closure}). En el ejemplo,
 cada llamada a \texttt{contador} crea una \texttt{cuenta} nueva y devuelve una función que
 la recuerda, así que dos contadores no se mezclan.
 
 El listado usa dos abreviaturas de Python. Una es el texto con una \texttt{f} delante
-(\emph{f-string}) de la tabla~\ref{tab:atajos}: lo que va entre llaves se reemplaza por su valor. La otra es
-la \emph{comprensión de lista}: \texttt{[funcion(x) for x in valores]} arma una lista con
+(\emph{f-string}\index{f-string}) de la tabla~\ref{tab:atajos}: lo que va entre llaves se reemplaza por su valor. La otra es
+la \emph{comprensión de lista}\index{comprension de lista@comprensión de lista}\index{list comprehension|see{comprensión de lista}}: \texttt{[funcion(x) for x in valores]} arma una lista con
 el resultado para cada elemento. Si termina con un \texttt{if}, entran solo los elementos que lo cumplen:
 \mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
 por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
@@ -245,19 +245,19 @@ tres listas vacías distintas.
 \section{Clases y Objetos}
 \label{sec:clases}
 Un \texttt{dict} puede guardar los datos de una cuenta, pero las funciones que la manejan
-quedan sueltas en otra parte, y nada dice cuáles son. Una \textbf{clase}
+quedan sueltas en otra parte, y nada dice cuáles son. Una \textbf{clase}\index{clase}\index{class|see{clase}}
 (\emph{class}) junta las dos cosas: los datos y las operaciones que valen sobre ellos. Es un
 tipo nuevo, como \texttt{list} o \texttt{str}, pero hecho por uno.
 
 \subsection{La clase y sus objetos}
-La clase es el molde; un \textbf{objeto} (o \emph{instancia}, \emph{instance}) es cada cosa
+La clase es el molde; un \textbf{objeto}\index{objeto}\index{object|see{objeto}} (o \emph{instancia}\index{instancia}\index{instance|see{instancia}}, \emph{instance}) es cada cosa
 hecha con él. Se crea llamando a la clase:
 \mbox{\texttt{ana = Cuenta(\textquotedbl{}Ana\textquotedbl{}, 1000)}}. Python hace un objeto
-vacío y llama a \texttt{\_\_init\_\_}, que le pone sus \textbf{atributos}
+vacío y llama a \texttt{\_\_init\_\_}, que le pone sus \textbf{atributos}\index{atributo}\index{attribute|see{atributo}}
 (\emph{attributes}): \texttt{ana.titular} y \texttt{ana.saldo}. Cada objeto tiene los suyos,
 así que girar de la cuenta de Ana no toca la de Beto.
 
-Las funciones definidas dentro de la clase se llaman \textbf{métodos} (\emph{methods}).
+Las funciones definidas dentro de la clase se llaman \textbf{métodos}\index{metodo@método}\index{method|see{método}} (\emph{methods}).
 Reciben primero el objeto sobre el que se las llama, y por costumbre ese parámetro se llama
 \texttt{self}. Escribir \texttt{ana.depositar(500)} es lo mismo que
 \texttt{Cuenta.depositar(ana, 500)}: por eso el \texttt{def} tiene un parámetro más que la
@@ -273,7 +273,7 @@ guion bajo al principio, como \texttt{\_datos} en la pila
 (sección~\ref{sec:pilas}).
 
 \subsection{Los métodos especiales}
-Los nombres con dos guiones bajos a cada lado los suele llamar Python, no uno. Con ellos un tipo
+Los nombres con dos guiones bajos a cada lado los suele llamar Python, no uno. Con ellos un tipo\index{metodo especial@método especial}
 propio responde a la sintaxis de siempre: \texttt{len(x)} llama a
 \texttt{x.\_\_len\_\_()}; \texttt{x[i]}, a \texttt{x.\_\_getitem\_\_(i)}, y
 \mbox{\texttt{x[i] = v}}, a \texttt{x.\_\_setitem\_\_(i, v)}. Además de
@@ -302,7 +302,7 @@ entrega un valor y deja la función en pausa hasta que el \texttt{for} pide el s
 (sección~\ref{sec:generadores}).
 
 \subsection{Herencia}
-Una clase puede partir de otra: \texttt{class CuentaConCredito(Cuenta)} \textbf{hereda}
+Una clase puede partir de otra: \texttt{class CuentaConCredito(Cuenta)} \textbf{hereda}\index{herencia}\index{inheritance|see{herencia}}
 (\emph{inheritance}) todo lo de \texttt{Cuenta} y escribe solo lo que cambia. Cuando se llama
 a un método, Python lo busca primero en la clase del objeto y después en aquella de la que
 hereda. Por eso \texttt{girar}, que está escrito una sola vez, usa el \texttt{disponible} de cada una: con
@@ -325,13 +325,13 @@ elementos por cualquier parte.
 Hay errores que se ven antes de partir: un archivo mal escrito da
 \texttt{SyntaxError} y no se ejecuta nada de él. Los otros aparecen al correr: dividir por cero, abrir un
 archivo que no existe, pedir \texttt{float(\textquotedbl{}siete\textquotedbl{})}. Cada uno es una
-\textbf{excepción} (\emph{exception}): un objeto que dice qué pasó y que corta lo que se estaba
+\textbf{excepción}\index{excepcion@excepción}\index{exception|see{excepción}} (\emph{exception}): un objeto que dice qué pasó y que corta lo que se estaba
 haciendo.
 
 \subsection{Cómo viaja un error}
 Lanzar una excepción (\texttt{raise}) no solo termina la función: el error pasa a quien la
 llamó, y de ahí a quien llamó a ese, hasta que alguien lo atrapa. Si nadie lo hace, el programa
-termina y muestra el \emph{traceback}: la lista de llamadas que estaban pendientes, con la más
+termina y muestra el \emph{traceback}\index{traceback}: la lista de llamadas que estaban pendientes, con la más
 reciente al final. Conviene leerlo de abajo hacia arriba: la última línea dice
 qué falló, la llamada de más abajo, dónde, y las de más arriba, cómo se llegó ahí.
 
@@ -378,7 +378,7 @@ resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
 Para sacar el promedio de las notas de un archivo no hace falta tenerlas todas a la vez: basta la
 suma, la cantidad y la nota que se está leyendo. Pero una función que las devuelve en una lista tiene
 que terminar de leer antes de entregar la primera, y con un archivo de diez millones de líneas la
-lista ocupa cientos de megas. Un \textbf{generador} (\emph{generator}) entrega los valores de a uno,
+lista ocupa cientos de megas. Un \textbf{generador}\index{generador}\index{generator|see{generador}} (\emph{generator}) entrega los valores de a uno,
 a medida que se los piden.
 
 \subsection{\texttt{yield}: entregar y quedar en pausa}
@@ -388,7 +388,7 @@ devuelve un objeto que está al principio, en pausa. Cada \texttt{next} lo hace 
 como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}.
 
 El \texttt{for} hace justamente eso con cualquier cosa que se pueda recorrer. Primero llama a
-\texttt{iter}, que devuelve un \textbf{iterador} (\emph{iterator}): el que recuerda por dónde va.
+\texttt{iter}, que devuelve un \textbf{iterador}\index{iterador}\index{iterator|see{iterador}} (\emph{iterator}): el que recuerda por dónde va.
 Después le pide con \texttt{next} hasta que llega ese error, y ahí termina el ciclo. Cada
 \texttt{iter} de una lista da un iterador nuevo que parte del principio; el de un generador es él
 mismo. Por eso una lista se puede recorrer muchas veces y un generador, una.
@@ -404,7 +404,7 @@ Los generadores se conectan uno con otro. Un archivo abierto ya entrega sus lín
 la siguiente. En memoria hay una nota a la vez: $O(1)$, aunque el archivo tenga $n$ líneas. El tiempo
 sigue siendo $O(n)$.
 
-Para un paso corto no hace falta una función. Una \textbf{expresión generadora}
+Para un paso corto no hace falta una función. Una \textbf{expresión generadora}\index{expresion generadora@expresión generadora}\index{generator expression|see{expresión generadora}}
 (\emph{generator expression}) es una comprensión entre paréntesis:
 \mbox{\texttt{(x * x for x in valores)}}. Cuando es el único argumento de una llamada no se repiten los
 paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con \texttt{any} y
@@ -439,7 +439,7 @@ muchos y basta con verlos pasar.
 \section{Módulos y Paquetes}
 \label{sec:modulos}
 Un programa de más de unas pantallas se reparte en varios archivos. En Python cada archivo \texttt{.py} es un
-\textbf{módulo} (\emph{module}), y lo que define se usa desde otro con \texttt{import}. En la sección~\ref{sec:pilas} ya
+\textbf{módulo}\index{modulo@módulo}\index{module|see{módulo}} (\emph{module}), y lo que define se usa desde otro con \texttt{import}. En la sección~\ref{sec:pilas} ya
 pasó: \texttt{aplanar.py} usa la clase \texttt{Pila}, y su primera línea de código es
 \mbox{\texttt{from pila import Pila}}.
 
@@ -469,14 +469,14 @@ llame \texttt{random.py}, \mbox{\texttt{import random}} trae ese y no el de Pyth
 \texttt{random.randint} «no existe». (Con algunos no pasa, como \texttt{sys}: están dentro del
 programa de Python, y esos van antes que las carpetas.)
 
-Otro error es el \textbf{import circular}: \texttt{a.py} importa de \texttt{b.py}, y \texttt{b.py} de
+Otro error es el \textbf{import circular}\index{import circular}: \texttt{a.py} importa de \texttt{b.py}, y \texttt{b.py} de
 \texttt{a.py}. Al llegar a la segunda vuelta \texttt{a} está a medio correr. Si se le pide con
 \texttt{from} un nombre que define más abajo, todavía no lo tiene, y sale \texttt{ImportError}. Con \texttt{import a} y usándolo después, dentro de una
 función, puede funcionar. Pero casi siempre significa que lo que los dos necesitan tiene que ir en un tercer
 archivo.
 
 \subsection{Paquetes}
-Un \textbf{paquete} (\emph{package}) es una carpeta con módulos y un archivo \texttt{\_\_init\_\_.py}, que
+Un \textbf{paquete}\index{paquete}\index{package|see{paquete}} (\emph{package}) es una carpeta con módulos y un archivo \texttt{\_\_init\_\_.py}, que
 puede estar vacío y corre al importarla. Por ejemplo, junto a \texttt{main.py}, una carpeta \texttt{tienda} con
 \texttt{\_\_init\_\_.py}, \texttt{precios.py} y \texttt{boleta.py}.
 
@@ -489,8 +489,8 @@ paquete. Por eso falla al correrlo suelto, con \texttt{python3 tienda/boleta.py}
 desde la carpeta en que uno está, que aquí es la de \texttt{main.py}.
 
 \subsection{Los de otros y los entornos virtuales}
-Los paquetes de otras personas se instalan con \texttt{pip}, desde el índice \emph{PyPI}. Conviene hacerlo en
-un \textbf{entorno virtual} (\emph{virtual environment}): una carpeta con su propio Python y sus propios
+Los paquetes de otras personas se instalan con \texttt{pip}, desde el índice \emph{PyPI}\index{pypi@PyPI}. Conviene hacerlo en
+un \textbf{entorno virtual}\index{entorno virtual}\index{virtual environment|see{entorno virtual}} (\emph{virtual environment}): una carpeta con su propio Python y sus propios
 paquetes, una por proyecto. Así, dos proyectos pueden usar versiones distintas de lo mismo, y borrar la carpeta
 deja todo como estaba.
 \begin{itemize}
@@ -505,7 +505,7 @@ instala lo mismo con \mbox{\texttt{pip install -r requirements.txt}}.
 
 \section{Pruebas}
 \label{sec:pruebas}
-Para saber si una función anda bien, uno la llama con algo y mira si el resultado es el que esperaba. Una \textbf{prueba}
+Para saber si una función anda bien, uno la llama con algo y mira si el resultado es el que esperaba. Una \textbf{prueba}\index{prueba}\index{test|see{prueba}}
 (\emph{test}) es eso mismo, escrito como código. Cuesta un poco más la primera vez y después es gratis: cada vez que el
 programa cambia se corren todas y avisan si se echó a perder algo que funcionaba. Cada ejemplo de Python de
 este libro tiene las suyas.
@@ -543,7 +543,7 @@ Probar todas las entradas no se puede, así que se eligen las que tienen algo di
 
 \lstinputlisting[language=Python, caption={Las pruebas de la mediana}]{code/python/test_mediana.py}
 
-La línea que empieza con \texttt{@} es un \textbf{decorador} (\emph{decorator}): le agrega algo a la función de abajo. Este hace que
+La línea que empieza con \texttt{@} es un \textbf{decorador}\index{decorador}\index{decorator|see{decorador}} (\emph{decorator}): le agrega algo a la función de abajo. Este hace que
 \texttt{pytest} corra \texttt{test\_bordes} una vez por cada elemento de la lista, repartido en los parámetros que nombra el
 texto \texttt{\textquotedbl{}numeros, esperada\textquotedbl{}}. Así cuentan como tres pruebas, y si falla una se sabe con
 cuáles números.
@@ -551,7 +551,7 @@ cuáles números.
 \subsection{Cuánto creerles}
 Una prueba que siempre pasa puede no estar probando nada. Para saberlo hay que verla \emph{fallar}: se echa a perder a propósito
 la función, se corre y se arregla. Otra manera es escribir la prueba primero, verla fallar, y recién entonces el código que
-la hace pasar. Trabajar así, de a un caso, se llama desarrollo guiado por pruebas (\emph{test-driven development}, TDD).
+la hace pasar. Trabajar así, de a un caso, se llama desarrollo guiado por pruebas (\emph{test-driven development}\index{desarrollo guiado por pruebas}\index{test-driven development|see{desarrollo guiado por pruebas}}, TDD).
 
 Y aunque pasen todas, solo dicen que con esas entradas anda. Una prueba puede mostrar que hay un error, nunca que no queda ninguno. Que un algoritmo
 sirve para toda entrada se demuestra, como se hizo al buscar una frontera (sección~\ref{sec:frontera}).
