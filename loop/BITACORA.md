@@ -1142,3 +1142,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #116
 - Siguiente: CONTENIDO, cuánta memoria pide un algoritmo.
+
+## Loop 102 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Cuánta memoria pide» en Conceptos Básicos: qué es la memoria extra, que se cuenta el máximo a la vez, y tres formas de hacer lo mismo con O(1), O(n) y O(n²) (`memoria.py`).
+- Por qué: el libro hablaba de «memoria extra» en varios lugares y no decía qué se cuenta.
+- Verificación: una prueba vuelve a medir la tabla con `tracemalloc` (exacta en Python 3.13; en 3.10, 3.11 y 3.14, a menos de un 10 %); `mutar.py`: 24 cambios, 1 sin notar, que da lo mismo; `python3 loop/loop.py puerta` → VERDE con 783 pruebas (base 783) y `pdf: el PDF compila (112 páginas, 0 cajas desbordadas, base 0)` (base anterior, 772).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (cada número de la tabla se vuelve a medir, y se dice en qué versión)
+- Revisión: subagente (listo con reservas: un número medido distinto que sus vecinos, la mezcla no usa «una lista más» y faltaba el tope de la recursión; corregidas)
+- Issues: sin pedidos
+- PR: #117
+- Siguiente: CORRECCION, releer lo que no se ha comprobado con código.
