@@ -1154,3 +1154,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #117
 - Siguiente: CORRECCION, releer lo que no se ha comprobado con código.
+
+## Loop 103 · CORRECCION · 2026-12-24
+
+- Qué: «módulo», «tupla», «byte», «en binario», «recursivamente», «amortizado» y «decorador» se explican donde aparecen por primera vez, o se dice en qué sección.
+- Por qué: el capítulo de algoritmos va primero y usaba palabras que el libro explica después, sin avisar.
+- Verificación: una prueba mira el primer uso de nueve palabras; con el texto anterior fallaban seis de las ocho primeras; `python3 loop/loop.py puerta` → VERDE con 793 pruebas (base 793) y `pdf: el PDF compila (112 páginas, 0 cajas desbordadas, base 0)` (base anterior, 783).
+- Rinde: producto
+- Skills: revision-adversaria; de turno writing-shape, en reemplazo de python-patterns, que no calzaba (cada párrafo se apoya solo en lo que el lector ya vio)
+- Revisión: subagente (listo con reservas: la prueba no veía mayúsculas ni cortes de línea, y no miraba «amortizado»; corregidas. Las remisiones que no son del primer uso quedan sin vigilar, y se dice)
+- Issues: sin pedidos
+- PR: #118
+- Siguiente: EJEMPLOS o META. Queda ejecutar en una prueba las cuentas escritas en el texto («X da Y»).

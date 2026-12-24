@@ -868,3 +868,47 @@ def test_la_tabla_de_memoria_dice_lo_que_se_mide(monkeypatch):
                 assert abs(medido - escrito) < max(escrito * 0.005, 0.05), (nombre, n, medido)
             else:
                 assert escrito * 0.9 < medido < escrito * 1.1, (nombre, n, medido)
+
+
+# Palabras que se explican en una sección y se usan también en otras: qué las explica y qué dice dónde.
+SE_EXPLICA_EN = {
+    r"(?:en|a) binario": (r"\index{binario}", r"\ref{sec:binario}"),
+    r"bytes?": (r"\index{byte}", r"\ref{sec:binario}"),
+    r"módulos?": (r"\index{modulo@módulo}", r"\ref{sec:modulos}"),
+    r"tuplas?": (r"\index{tupla}", r"\ref{sec:atajos}"),
+    r"hashables?": (r"\index{hashable}", r"\ref{sec:colecciones}"),
+    r"decorador(?:es)?": (r"\index{decorador}", r"\ref{sec:pruebas}"),
+    r"generador(?:es)?": (r"\index{generador}", r"\ref{sec:generadores}"),
+    r"recursi(?:va|vo|vas|vos|vamente|ón)": (r"\index{recursion@recursión}", r"\ref{sec:mezcla}"),
+    r"amortizad[oa]s?": (r"\index{amortizado, costo}", "se explica enseguida"),
+}
+
+
+def primer_uso(palabra, texto):
+    """El primer párrafo que la usa fuera de un título o de un trozo de código, o None."""
+    for parrafo in re.split(r"\n\s*\n|\\item\b", texto):
+        prosa = re.sub(r"\\(?:index|texttt)\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}", "", parrafo)
+        prosa = re.sub(r"\\(?:(?:sub)*section|caption|lstinputlisting)\b.*", "", prosa)
+        if re.search(rf"\b(?:{palabra})\b", " ".join(prosa.split()), re.IGNORECASE):
+            return parrafo
+
+
+@pytest.mark.parametrize("palabra", SE_EXPLICA_EN)
+def test_la_primera_vez_que_se_usa_una_palabra_se_explica_o_se_dice_donde(palabra):
+    # «módulo», «tupla» o «byte» aparecían en el capítulo de algoritmos sin decir qué son ni dónde se explican.
+    # Mira solo el primer uso: las remisiones que hay más adelante no las vigila.
+    texto = "\n\n".join(
+        "\n".join(linea for _, linea in lineas_de_codigo_tex(LIBRO / "chapters" / f"{nombre}.tex"))
+        for nombre in ("algoritmos", "python", "javascript"))
+    parrafo = primer_uso(palabra, texto)
+    assert parrafo, "nadie la usa: sácala de la tabla"
+    assert any(marca in parrafo for marca in SE_EXPLICA_EN[palabra]), parrafo
+
+
+def test_el_primer_uso_se_encuentra_como_venga_escrito():
+    antes = "\\section{Módulos}\n\nVa \\texttt{módulo}\\index{modulo@módulo}.\n\n"
+    for uso in ("Módulo aparte.", "un\nmódulo", "\\emph{módulos}"):
+        assert primer_uso(r"módulos?", antes + uso + "\n\notro módulo") == uso
+    binario = next(iter(SE_EXPLICA_EN))
+    assert primer_uso(binario, "escrito en\nbinario") and primer_uso(binario, "se pasa a binario")
+    assert primer_uso(binario, "un árbol binario con claves") is None
