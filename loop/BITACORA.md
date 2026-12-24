@@ -1046,3 +1046,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #108
 - Siguiente: CONTENIDO, archivos y JSON en Python.
+
+## Loop 94 · FORMATO · 2026-12-24
+
+- Qué: el índice alfabético trae las palabras de Python y JavaScript que el libro explica (`nonlocal`, `:=`, `heapq`, `??`…), en letra de código y con los signos al principio.
+- Por qué: solo tenía conceptos, y quien topa con un `nonlocal` no sabe que está en «Dónde vive cada nombre».
+- Verificación: en la página que da cada entrada aparece la palabra, contra el PDF, y se miraron las hojas del índice; `python3 loop/loop.py puerta` → VERDE con 692 pruebas (base 692) y `pdf: el PDF compila (101 páginas, 0 cajas desbordadas, base 0)` (base anterior, 690).
+- Rinde: producto
+- Skills: revision-adversaria; de turno validate-data (cada entrada se comprobó contra el PDF, no contra el `.tex`)
+- Revisión: subagente, dos veces (la primera no lo dio por listo: `sorted` mandaba a una mención de paso y faltaban `list`, `from`, `//` y otras; la segunda, listo con reservas: faltaban otros usos de `as` e `in` y el `%`; corregidas)
+- Issues: sin pedidos
+- PR: #109
+- Siguiente: CONTENIDO, archivos y JSON en Python. `||` y `&&` quedan fuera del índice.
