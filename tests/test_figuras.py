@@ -29,14 +29,24 @@ class Figura(NamedTuple):
     lineas: list  # Linea, por los rótulos de sus nodos
     leyenda: str
     finales: set  # rótulos de los nodos sin caja
+    barras: dict  # rótulo -> Barra
+
+
+class Barra(NamedTuple):
+    desde: float
+    hasta: float
+    y: float
+    elegida: bool
 
 
 _NUMERO = r"-?\d+(?:\.\d+)?"
 _LUGAR = rf"\((?P<x>{_NUMERO}), (?P<y>{_NUMERO})\)"
-# Las tres órdenes que se saben leer: un nodo con nombre, una nota suelta y una línea entre dos nodos.
+# Las cuatro órdenes que se saben leer: un nodo con nombre, una nota suelta, una línea entre dos nodos y una barra.
 _NODO = re.compile(rf"\\node\[nodo(?P<final>, final)?\] \((?P<nombre>\w+)\) at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _NOTA = re.compile(rf"\\node\[nota(?:, anchor=\w+)?\] at {_LUGAR} \{{(?P<rotulo>[^{{}}]*)\}};")
 _LINEA = re.compile(r"\\draw\[(?P<estilo>[^\]]*)\] \((?P<de>\w+)\) -- (?:node\[largo\] \{(?P<rotulo>[^{}]*)\} )?\((?P<a>\w+)\);")
+_BARRA = re.compile(rf"\\draw\[barra(?P<elegida>, elegida)?\] \((?P<desde>{_NUMERO}), (?P<y>{_NUMERO})\) rectangle "
+                    rf"node \{{(?P<rotulo>[^{{}}]*)\}} \((?P<hasta>{_NUMERO}), (?P<y2>{_NUMERO})\);")
 _CICLO = re.compile(r"\\foreach (?P<variables>[\\\w/]+) in \{(?P<valores>[^{}]*)\}\s*(?P<cuerpo>\\(?:node|draw)[^;]*;)")
 
 
@@ -84,23 +94,28 @@ def interpretar(texto):
         lugar = float(m["x"]), float(m["y"])
         assert lugar not in notas, f"dos notas en {lugar}"
         notas[lugar] = m["rotulo"]
+    barras = {}
+    for m in _BARRA.finditer(dibujo):
+        assert m["rotulo"] not in barras and round(float(m["y2"]) - float(m["y"]), 6) == 0.6, f"barra repetida o de otro alto: {m['rotulo']}"
+        barras[m["rotulo"]] = Barra(float(m["desde"]), float(m["hasta"]), float(m["y"]), bool(m["elegida"]))
     lineas = [Linea(nombres[m["de"]], nombres[m["a"]], m["rotulo"] or "", m["estilo"]) for m in _LINEA.finditer(dibujo)]
     # Lo que quede sin leer es algo que nadie estaría revisando.
-    for orden in (_NODO, _NOTA, _LINEA):
+    for orden in (_NODO, _NOTA, _LINEA, _BARRA):
         dibujo = orden.sub("", dibujo)
     assert not dibujo.strip(), f"la prueba no sabe leer: {dibujo.strip()}"
     leyenda = re.search(r"\\caption\[[^\]]*\]\{(.*)\}\s*\\label", texto, re.S).group(1)
-    return Figura(nodos, notas, lineas, " ".join(leyenda.split()), finales)
+    return Figura(nodos, notas, lineas, " ".join(leyenda.split()), finales, barras)
 
 
 ILUSTRA = {}
 
 
-def ilustra(etiqueta, con_finales=False):
+def ilustra(etiqueta, con_finales=False, con_barras=False):
     """Registra la comprobación de una figura: recibe la Figura y falla si no es la del código."""
     def registrar(comprobar):
         def comprobar_todo(figura):
             assert con_finales or not figura.finales, "nodos sin caja que nadie revisa"
+            assert con_barras or not figura.barras, "barras que nadie revisa"
             comprobar(figura)
         ILUSTRA[etiqueta] = comprobar_todo
         return comprobar
@@ -253,6 +268,23 @@ def _decisiones(figura):
                               "dos preguntas; los otros cuatro necesitan tres.")
 
 
+@ilustra("fig:charlas", con_barras=True)
+def _charlas(figura):
+    from charlas import CHARLAS, elegir
+
+    assert not figura.nodos and not figura.lineas
+    assert sorted(figura.barras) == sorted(n for n, _, _ in CHARLAS)
+    horas = {x: int(h) for (x, _), h in figura.notas.items()}  # el eje: una hora cada 1,2
+    assert horas == {round(1.2 * i, 6): 9 + i for i in range(10)} and len({y for _, y in figura.notas}) == 1
+    assert [(n, horas[b.desde], horas[b.hasta]) for n, b in sorted(figura.barras.items())] == CHARLAS
+    assert {n for n, b in figura.barras.items() if b.elegida} == set(elegir(CHARLAS))
+    # Una por fila, en el orden de la lista, sobre el eje.
+    assert [figura.barras[n].y for n, _, _ in CHARLAS] == [0, -0.8, -1.6, -2.4, -3.2]
+    assert {y for _, y in figura.notas} == {-3.6}
+    assert figura.leyenda == ("Las charlas del ejemplo y sus horas. En gris, las tres que elige el algoritmo: la que "
+                              "termina antes entre las que caben, cada vez.")
+
+
 @ilustra("fig:monticulo")
 def _monticulo(figura):
     from monticulo import Monticulo
@@ -309,6 +341,19 @@ def _con_otra_linea(texto):
 SIN_LUGAR = {"fig:minutos"}
 
 
+# Una figura de barras no tiene nodos ni líneas: se rompe por sus barras.
+CON_BARRAS = {"fig:charlas"}
+
+
+ROTURAS_DE_BARRAS = {
+    "barra corrida": lambda texto: texto.replace("/7.2/10.8/", "/7.2/9.6/"),
+    "otra elegida": lambda texto: texto.replace("[barra, elegida]", "[barra]"),
+    "barra de más": _con(r"\draw[barra] (0, -20) rectangle node {Z} (1.2, -19.4);"),
+    "otro nombre": lambda texto: texto.replace("Bases/", "Bases y más/"),
+    "otra hora": lambda texto: texto.replace("0/9,", "0/8,"),
+}
+
+
 ROTURAS = {
     "otro rótulo": _con_otro_rotulo,
     "nodo corrido": _con_un_nodo_corrido,
@@ -325,7 +370,9 @@ ROTURAS = {
 
 @pytest.mark.parametrize("etiqueta, romper", [
     pytest.param(e, f, id=f"{e}: {como}") for e in sorted(ILUSTRA) for como, f in ROTURAS.items()
-    if not (como == "nodo corrido" and e in SIN_LUGAR)])
+    if not (como == "nodo corrido" and e in SIN_LUGAR)
+    and not (e in CON_BARRAS and como in ("otro rótulo", "nodo corrido", "otro grosor", "nodo sin caja"))
+] + [pytest.param(e, f, id=f"{e}: {como}") for e in sorted(CON_BARRAS) for como, f in ROTURAS_DE_BARRAS.items()])
 def test_una_figura_rota_no_pasa(etiqueta, romper):
     # La prueba de la prueba: sin esto, una comprobación floja se ve igual que una buena.
     sana = _figuras()[etiqueta]
