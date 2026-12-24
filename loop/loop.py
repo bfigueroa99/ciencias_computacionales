@@ -658,7 +658,29 @@ PAQUETES_TEX = ("latexmk", "texlive-latex-recommended", "texlive-latex-extra", "
 TOPE_PDF_S = 600
 
 
-DESBORDE = re.compile(r"^(Overfull \\[hv]box .*)$", re.M)
+def con_su_archivo(texto: str) -> list[str]:
+    """Las cajas desbordadas de un main.log, cada una con el archivo que se leía: TeX solo dice las líneas.
+
+    TeX escribe «(ruta» al abrir un archivo y «)» al cerrarlo (tex.web §537 y §362). El trozo de párrafo que sigue a
+    un aviso de caja puede traer paréntesis del libro, que no abren ni cierran nada.
+    """
+    desbordes, abiertos, en_caja = [], [], False
+    for linea in texto.splitlines():
+        if re.match(r"(Over|Under)full \\[hv]box ", linea):
+            en_caja = True
+            if linea.startswith("Overfull"):
+                ruta = next((a for a in reversed(abiertos) if a), "main.tex")
+                desbordes.append(f"{Path(ruta).name if Path(ruta).is_absolute() else ruta.removeprefix('./')}: {linea}")
+            continue
+        if en_caja and linea.strip():
+            continue
+        en_caja = False
+        for m in re.finditer(r"\((\S*?\.\w+(?=[\s()]|$))?|\)", linea):
+            if m[0] != ")":
+                abiertos.append(m[1])
+            elif abiertos:
+                abiertos.pop()
+    return desbordes
 
 
 def paso_pdf(libro: Path | None = None, base: dict | None = None) -> tuple[str, str]:
@@ -689,7 +711,7 @@ def paso_pdf(libro: Path | None = None, base: dict | None = None) -> tuple[str, 
             return "rojo", "referencias sin definir (salen «??» en el PDF): " + (", ".join(sueltas) or "ver main.log")
         m = re.search(r"Output written on \S+ \((\d+) pages?", texto)
         paginas = f"{m.group(1)} páginas" if m else "sin el número de páginas"
-        desbordes = DESBORDE.findall(texto)
+        desbordes = con_su_archivo(texto)
         tope = (base or {}).get("cajas_desbordadas", 0)
         if len(desbordes) > tope:
             return "rojo", (f"{len(desbordes)} cajas desbordadas, más que la base ({tope}): texto que se sale del margen\n"

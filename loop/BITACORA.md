@@ -998,3 +998,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #104
 - Siguiente: CONTENIDO, anotaciones de tipos y `dataclass` en Python.
+
+## Loop 90 · META · 2026-12-24
+
+- Qué: cuando un texto se sale del margen, la puerta dice en qué archivo está, además de las líneas.
+- Por qué: en esta tanda hubo que buscar varias veces «lines 175--179» en todos los capítulos.
+- Verificación: con el libro entero y cajas anchas puestas a propósito salen el archivo y la línea; cuatro roturas de la función dejan sus pruebas en rojo; `python3 loop/loop.py puerta` → VERDE con 659 pruebas (base 659) y `pdf: el PDF compila (96 páginas, 0 cajas desbordadas, base 0)` (base anterior, 659).
+- Rinde: loop
+- Skills: revision-adversaria; de turno source-driven-development (cómo marca TeX los archivos en su registro, leído en `tex.web` y no de memoria)
+- Revisión: subagente (listo con reservas: la prueba no notaba tres roturas, entre ellas dejar de contar las cajas verticales; corregida)
+- Issues: sin pedidos
+- PR: #105
+- Siguiente: CONTENIDO, anotaciones de tipos y `dataclass` en Python.
