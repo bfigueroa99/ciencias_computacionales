@@ -219,17 +219,34 @@ function pasa(f) { try { return String(f()); } catch (error) { return error.name
     ("dentro de una clase, sí lanza", "c.cambiar()", "TypeError"),
     ("se busca en la de arriba", "c.saldo", "1"),
     ("se puede olvidar, y aquí es un error", "new SinSuper()", "ReferenceError"),
+    ("Llamado suelto, el", "{ class A { ver() { return this; } } const { ver } = new A(); return ver(); }", "undefined"),
     ("sería otra variable", "{ class A { x = 1; ver() { return typeof x; } } return new A().ver(); }", "undefined"),
 ])
 def test_lo_que_el_texto_dice_de_las_clases(frase, codigo, da, tmp_path):
-    texto = " ".join(TEX[LIBRO / "chapters" / "javascript.tex"].split())
-    assert frase in texto
+    assert dice(frase)
     r = correr(tmp_path, CUENTAS + f"console.log(pasa(() => {codigo}));")
     assert r.stdout.strip() == da, r.stderr
 
 
+def dice(frase):
+    return frase in " ".join(TEX[LIBRO / "chapters" / "javascript.tex"].split())
+
+
+@con_node
+def test_un_metodo_entregado_a_settimeout_no_falla_ni_cambia_la_cuenta(tmp_path):
+    assert dice(r"\texttt{setTimeout} pone otro objeto, y ahí \texttt{this.saldo -= 100} no falla ni cambia la cuenta")
+    r = correr(tmp_path, """
+class Cuenta { saldo = 1000; girar() { console.log(typeof this, this === cuenta); this.saldo -= 100; } }
+const cuenta = new Cuenta();
+setTimeout(cuenta.girar, 0);
+setTimeout(() => console.log(cuenta.saldo), 20);
+""")
+    assert r.returncode == 0 and r.stdout.split() == ["object", "false", "1000"], r.stderr
+
+
 @con_node
 def test_en_un_modulo_cambiar_lo_que_solo_tiene_get_lanza(tmp_path):
+    assert dice(r"En un módulo, o dentro de una clase, sí lanza \texttt{TypeError}")
     # node toma como módulo un archivo .mjs
     (tmp_path / "m.mjs").write_text(CUENTAS + "console.log(pasa(() => { c.saldo = 5; }));", encoding="utf-8")
     r = subprocess.run(["node", str(tmp_path / "m.mjs")], capture_output=True, text=True, timeout=30)
@@ -238,11 +255,15 @@ def test_en_un_modulo_cambiar_lo_que_solo_tiene_get_lanza(tmp_path):
 
 @con_node
 def test_lo_privado_fuera_de_la_clase_no_deja_empezar_el_programa(tmp_path):
+    assert dice("usarlo fuera de la clase es un error de sintaxis, y el programa ni siquiera empieza")
     r = correr(tmp_path, 'console.log("antes");' + CUENTAS + "c.#saldo;")
     assert r.stdout == "" and "SyntaxError" in r.stderr
 
 
 def test_en_python_se_puede_olvidar_super_y_un_metodo_recuerda_su_objeto():
+    assert dice("en Python se puede olvidar, y aquí es un error")
+    assert dice(r"En Python no pasa, porque \texttt{beto.puede\_girar} ya recuerda de quién es")
+
     class Cuenta:
         def __init__(self):
             self.saldo = 1

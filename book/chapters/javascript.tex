@@ -322,11 +322,12 @@ try {
 const amarrado = (monto) => beto.puedeGirar(monto);
 console.log(amarrado(100)); // true
 \end{lstlisting}
-La última parte es el tropiezo más común, el mismo de la sección~\ref{sec:jsfunciones}: un método guardado en una
-variable, o entregado como función de retorno, pierde su \texttt{this}. Dentro de una clase queda en
-\texttt{undefined}, y falla al pedirle algo. Se arregla
-entregando una función flecha que lo llame sobre su objeto. En Python no pasa, porque \texttt{beto.puede\_girar} ya
-recuerda de quién es.
+La última parte es el tropiezo más común, el mismo de la sección~\ref{sec:jsfunciones}: un método separado de su
+objeto pierde su \texttt{this}. Llamado suelto, el \texttt{this} de un método de clase es \texttt{undefined}, y falla al
+pedirle algo. Entregado como función de retorno puede ser peor: \texttt{this} lo pone quien la llama.
+\texttt{setTimeout} pone otro objeto, y ahí \texttt{this.saldo -= 100} no falla ni cambia la cuenta. Se arregla
+entregando una función flecha que llame al método sobre su objeto. En Python no pasa, porque
+\texttt{beto.puede\_girar} ya recuerda de quién es.
 
 \section{Promesas y \texttt{async}}
 \label{sec:promesas}
@@ -343,7 +344,7 @@ La forma más clara de usarla es \texttt{await}: detiene \emph{esa función} has
 se cumpla, y entrega el valor. Solo se puede escribir dentro de una función marcada con
 \texttt{async} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
 construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos.
-\texttt{new Promise} (\texttt{new} crea un objeto) recibe una función y la llama enseguida,
+\texttt{new Promise} recibe una función y la llama enseguida,
 entregándole otra, aquí \texttt{cumplir}: el día que alguien la llame con un valor, la promesa
 queda cumplida con él. Se necesita solo para envolver algo que usa funciones de retorno, como
 \texttt{setTimeout}:
@@ -369,9 +370,8 @@ Una función \texttt{async} siempre devuelve una promesa, aunque adentro diga
 valor. La llamada \texttt{saludar();} no lo lleva porque nadie usa lo que devuelve y nada
 tiene que esperarla.
 
-En JavaScript un error se lanza con \texttt{throw} y se atrapa con \texttt{try} y
-\texttt{catch}, que hacen de \texttt{raise}, \texttt{try} y \texttt{except}
-(sección~\ref{sec:excepciones}). Si se lanza dentro de una función \texttt{async}, la promesa se
+Los errores también se lanzan con \texttt{throw} y se atrapan con \texttt{try} y \texttt{catch}
+(sección~\ref{sec:jsclases}). Si uno se lanza dentro de una función \texttt{async}, la promesa se
 rechaza, y el \texttt{await} de quien llamó lo lanza de nuevo. Así se atrapa como cualquier
 otro. Un \texttt{catch} no elige el tipo: atrapa todos, y si no era el que se esperaba hay que
 volver a lanzarlo. Si nadie atrapa el rechazo, Node.js termina el programa y el navegador lo
@@ -432,7 +432,7 @@ estilo (CSS). El botón \mbox{\texttt{<button id=\textquotedbl{}sumar\textquoted
 \texttt{\textquotedbl{}\#sumar\textquotedbl{}}, por su \texttt{id}. Con un punto,
 \texttt{\textquotedbl{}.aviso\textquotedbl{}} busca los que tienen
 \mbox{\texttt{class=\textquotedbl{}aviso\textquotedbl{}}} (una clase de HTML es un nombre para agrupar
-elementos, no una clase de Python), y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
+elementos, no las clases de la sección~\ref{sec:jsclases}), y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
 \texttt{querySelector} devuelve el primero que calce, o \texttt{null} si no hay ninguno.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
 sin interpretarlo como HTML. Se puede probar en una página que tenga un botón

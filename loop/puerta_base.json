@@ -1,5 +1,5 @@
 {
-  "pruebas": 602,
+  "pruebas": 604,
   "cajas_desbordadas": 0,
   "nota": "Trinquetes. pruebas: la cantidad de pruebas de pytest (book/code y tests) solo sube; subirla se fija en el mismo commit que suma las pruebas. cajas_desbordadas: los «Overfull hbox/vbox» del main.log al compilar el PDF (texto que se sale del margen) no suben. Aflojar cualquiera de las dos pide una persona."
 }
