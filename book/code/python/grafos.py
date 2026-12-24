@@ -26,7 +26,12 @@ def distancias(grafo, origen):
 
 
 def camino_con_menos_aristas(grafo, origen, destino):
-    """Un camino con la menor cantidad de aristas, o None si no hay."""
+    """Un camino con la menor cantidad de aristas, o None si no hay.
+
+    El origen tiene que estar en el grafo: si no, KeyError, como en las otras dos.
+    """
+    if origen not in grafo:
+        raise KeyError(origen)
     anterior = {origen: None}  # desde dónde se llegó a cada nodo
     cola = deque([origen])
     while cola and destino not in anterior:

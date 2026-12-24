@@ -938,3 +938,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #99
 - Siguiente: CORRECCION, `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino.
+
+## Loop 85 · CORRECCION · 2026-12-24
+
+- Qué: siete remisiones vagas («la sección anterior», «la primera parte») llevan ahora el número de la sección; `book/README.md` nombra las cuatro órdenes de figura que se saben leer; `camino_con_menos_aristas` lanza `KeyError` si el origen no está en el grafo.
+- Por qué: el libro creció y esas frases quedaron atrás; la función devolvía `[x]` para un nodo que no existe, y las otras dos ya daban error.
+- Verificación: las pruebas nuevas fallan con el README y el código de antes; `python3 loop/loop.py puerta` → VERDE con 627 pruebas (base 627) y `pdf: el PDF compila (88 páginas, 0 cajas desbordadas, base 0)` (base anterior, 624).
+- Rinde: producto
+- Skills: revision-adversaria; de turno living-docs-governance (buscar lo escrito que ya no es cierto, en el libro y en su README)
+- Revisión: subagente (listo con reservas: la prueba del README usaba su propia lista de órdenes y no habría notado una nueva; corregida)
+- Issues: sin pedidos
+- PR: #100
+- Siguiente: FORMATO, un índice alfabético de términos.

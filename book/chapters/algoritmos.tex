@@ -631,6 +631,7 @@ más, un anterior y un siguiente. Lo que las distingue es \emph{por dónde} se a
 se sacan elementos, y cuánto cuesta cada operación.
 
 \subsection{Listas}
+\label{sec:listas}
 La \texttt{list} de Python es un \emph{arreglo dinámico}: una fila de casillas contiguas en
 memoria. Cada casilla guarda una referencia, que dice dónde está el elemento, y no el
 elemento mismo. Como todas miden lo mismo, la posición de la casilla $i$ se calcula sin
@@ -668,7 +669,7 @@ guarda dos cosas: el dato y una referencia al nodo que sigue. El último apunta 
   cabeza $\to$ \fbox{5} $\to$ \fbox{1} $\to$ \fbox{4} $\to$ \texttt{None}
 \end{center}
 A pesar del nombre, la \texttt{list} de Python no es una lista enlazada: es el arreglo
-dinámico de la sección anterior.
+dinámico de la sección~\ref{sec:listas}.
 
 Lo que se gana es que agregar o sacar no mueve a nadie. Para agregar al principio se crea
 un nodo que apunta a la cabeza de antes, y pasa a ser la nueva cabeza: $O(1)$, contra el
