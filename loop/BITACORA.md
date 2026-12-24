@@ -842,3 +842,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #91
 - Siguiente: CORRECCION, JavaScript dice que `if` y `while` son como en Python, y un arreglo vacío ahí cuenta como verdadero; faltan `&&`, `||`, `!` y `?:`.
+
+## Loop 77 · CORRECCION · 2026-12-24
+
+- Qué: subsección «Lo que se parece a Python y no es igual» en JavaScript, con una tabla de ocho expresiones en los dos lenguajes y las que no fallan pero dan otra cosa: lo vacío, el resto con negativos, comparar en cadena, `||` frente a `??`.
+- Por qué: el capítulo decía que `if` y `while` se escriben como en Python, y ahí un arreglo vacío cuenta como verdadero. Tampoco explicaba `&&`, que el contador de clics usa.
+- Verificación: cada fila se calcula en Python y en Node, y el listado se corre; valores falsos, resto y `??` contrastados con MDN (Falsy, Remainder, Nullish coalescing); página mirada con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 567 pruebas (base 567) y `pdf: el PDF compila (81 páginas, 0 cajas desbordadas, base 0)` (base anterior, 565).
+- Rinde: producto
+- Skills: revision-adversaria; de turno source-driven-development (la lista de falsos y el signo del resto salen de MDN); saltada create-viz (no hay gráficos de datos)
+- Revisión: subagente (listo con reservas: `||` no es «igual» que `or` con lo vacío, y la prueba no distinguía `1` de `true`; corregido, y las tres roturas que pasaban ahora fallan)
+- Issues: sin pedidos
+- PR: #92
+- Siguiente: CONTENIDO, cómo probar un programa en Python (`assert`, `pytest`, casos de borde).
