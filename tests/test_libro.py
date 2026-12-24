@@ -539,14 +539,23 @@ def test_un_termino_en_ingles_se_encuentra_en_el_indice():
     assert faltan == []
 
 
-def test_las_palabras_de_python_que_explica_el_texto_estan_en_el_indice():
+RESERVADAS_DE_JS = set("""async await catch class const else export extends finally for function if import in instanceof
+    let new null return super this throw try typeof var while""".split())
+IGUALES_QUE_EN_PYTHON = {"class", "else", "for", "if", "in", "return", "try", "while"}
+
+
+@pytest.mark.parametrize("capitulo, palabras", [
+    ("python.tex", set(keyword.kwlist) - {"True", "False", "not"} | {"list", "dict", "set", "enumerate", "range", "self"}),
+    ("javascript.tex", RESERVADAS_DE_JS - IGUALES_QUE_EN_PYTHON),
+])
+def test_las_palabras_del_lenguaje_que_un_capitulo_presenta_estan_en_el_indice(capitulo, palabras):
     # Quien topa con un «nonlocal» no sabe que eso se llama «dónde vive cada nombre»: busca la palabra.
-    textos = {t for _, t, _ in _entradas_del_indice()}
-    python = (LIBRO / "chapters" / "python.tex").read_text("utf-8")
-    presentadas = {p for p in keyword.kwlist if re.search(rf"\\texttt\{{{p}\}}", python)}
-    assert len(presentadas) > 25
-    en_otra = {"True", "False", "not", "from", "as"}  # se ven en la entrada de otra: bool, in, import y with
-    assert {p for p in presentadas - en_otra if f"\\texttt{{{p}}}" not in textos} == set()
+    texto = (LIBRO / "chapters" / capitulo).read_text("utf-8")
+    en_el_indice = set(re.findall(r"\\index\{[^{}|@]*@\\texttt\{([^{}]*)\}\}", texto))
+    sin_indice = re.sub(r"\\index\{(?:[^{}]|\{[^{}]*\})*\}", "", texto)
+    presentadas = {p for p in palabras if f"\\texttt{{{p}}}" in sin_indice}
+    assert len(presentadas) > 10
+    assert presentadas - en_el_indice == set()
 
 
 # ------------------------------------------------------- índice de listados

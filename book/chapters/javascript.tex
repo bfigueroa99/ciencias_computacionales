@@ -119,7 +119,7 @@ const cuenta = {
 cuenta.girarTodos([100, 200]);
 console.log(cuenta.saldo); // 700
 \end{lstlisting}
-\texttt{forEach} llama a la función una vez por cada elemento del arreglo.
+\texttt{forEach}\index{foreach@\texttt{forEach}} llama a la función una vez por cada elemento del arreglo.
 
 Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of}\index{for...of@\texttt{for...of}} da los \emph{valores}, y \texttt{for\ldots in}\index{for...in@\texttt{for...in}} da los
 nombres de las propiedades (\emph{properties}), que en un arreglo son los índices, y como texto:
@@ -266,7 +266,7 @@ Un objeto suelto basta para una cuenta. Para muchas del mismo tipo hay clases, c
         \texttt{saldo} a secas sería otra variable, no la propiedad.
   \item Lo que parte con \texttt{\#} es \textbf{privado}\index{privado, campo}\index{private|see{privado, campo}}: usarlo fuera de la clase es un error de sintaxis, y el programa ni
         siquiera empieza. El guion bajo de Python es un acuerdo; esto lo hace cumplir el lenguaje.
-  \item Un método con \texttt{get} se lee como una propiedad, sin paréntesis. Así el saldo se puede mirar y no cambiar.
+  \item Un método con \texttt{get}\index{get@\texttt{get}} se lee como una propiedad, sin paréntesis. Así el saldo se puede mirar y no cambiar.
 \end{itemize}
 \texttt{throw}\index{throw@\texttt{throw}} lanza un error, y \texttt{try} con \texttt{catch}\index{catch@\texttt{catch}} lo atrapan: son el \texttt{raise}, el \texttt{try} y el
 \texttt{except} de Python (sección~\ref{sec:excepciones}).
@@ -482,7 +482,7 @@ console.log(promedio([5, 6, 6])); // 5.7
 console.log(calculados); // 1
 \end{lstlisting}
 Pedir \texttt{redondeo} es un \texttt{SyntaxError}, y sale antes de que corra la primera línea: los
-\texttt{import} se revisan todos al cargar. Con \mbox{\texttt{import * as notas from \textquotedbl{}./notas.js\textquotedbl{}}} llega
+\texttt{import}\index{import@\texttt{import}} se revisan todos al cargar. Con \mbox{\texttt{import * as notas from \textquotedbl{}./notas.js\textquotedbl{}}} llega
 todo lo exportado en un objeto, y se usa \texttt{notas.promedio}.
 
 La segunda línea que escribe tiene su gracia. Al importar, \texttt{calculados} valía 0, y al preguntar

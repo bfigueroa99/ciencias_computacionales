@@ -262,7 +262,7 @@ también falla con algunas monedas (sección~\ref{sec:monedas}). En los grafos h
 demostración: Dijkstra (sección~\ref{sec:dijkstra}) y Kruskal (sección~\ref{sec:kruskal}).
 
 El código ordena por hora de término y pasa una vez por la lista: $O(n \log n)$, casi todo en ordenar.
-\texttt{key} le dice a \texttt{sorted}\index{sorted@\texttt{sorted}} por qué comparar, aquí el tercer dato de cada charla.
+\texttt{key}\index{key@\texttt{key}} le dice a \texttt{sorted} por qué comparar, aquí el tercer dato de cada charla.
 
 \lstinputlisting[language=Python, caption={Elegir charlas por la que termina antes}]{code/python/charlas.py}
 
@@ -528,7 +528,7 @@ $O(n \log k)$ y no necesita tener todos los datos a la vez.
 
 La tabla~\ref{tab:ordenamiento} pone juntos los cuatro, que solo comparan. El mejor caso
 del rápido es una lista con todos iguales; con elementos distintos no baja de $O(n \log n)$. En la práctica se usa el ordenamiento
-del lenguaje: \texttt{sorted()} y
+del lenguaje: \texttt{sorted()}\index{sorted@\texttt{sorted}} y
 \texttt{list.sort()} de Python usan \emph{Timsort}\index{timsort@Timsort}, un ordenamiento por mezcla que
 aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados
 (\emph{runs}), ascendentes o descendentes (estos los da vuelta). Los tramos más cortos

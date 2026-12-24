@@ -65,9 +65,9 @@ al leerlas.
     \hline
     Expresión & Da & Qué es \\
     \hline
-    \texttt{17 // 5} & \texttt{3} & división entera \\
-    \texttt{17 \symbol{37} 5} & \texttt{2} & el resto de esa división \\
-    \texttt{2 ** 10} & \texttt{1024} & potencia \\
+    \texttt{17 // 5}\index{//@\texttt{//}} & \texttt{3} & división entera \\
+    \texttt{17 \symbol{37} 5} & \texttt{2} & el resto de esa división\index{resto de una division@resto de una división} \\
+    \texttt{2 ** 10}\index{**@\texttt{**}} & \texttt{1024} & potencia \\
     \texttt{1 \textless{}= 5 \textless{} 5} & \texttt{False} & tienen que cumplirse las dos \\
     \texttt{[5, 6, 7, 8][1:3]} & \texttt{[6, 7]} & de la 1 hasta \emph{antes} de la 3 \\
     \texttt{[5, 6, 7, 8][:2]} & \texttt{[5, 6]} & desde el principio \\
@@ -76,7 +76,7 @@ al leerlas.
     \texttt{[5, 6, 7, 8][::-1]} & \texttt{[8, 7, 6, 5]} & en orden inverso \\
     \texttt{[0] * 3} & \texttt{[0, 0, 0]} & el contenido repetido \\
     \texttt{[1, *[2, 3], 4]} & \texttt{[1, 2, 3, 4]} & los de adentro, uno por uno \\
-    \texttt{6 in [5, 6, 7]}\index{in@\texttt{in}} & \texttt{True} & si está adentro; al revés, \texttt{not in} \\
+    \texttt{6 in [5, 6, 7]}\index{in@\texttt{in}} & \texttt{True} & si está adentro; al revés, \texttt{not in}\index{not in@\texttt{not in}} \\
     \texttt{\{x * x for x in [2, -2, 3]\}} & \texttt{\{4, 9\}} & un \texttt{set}, que no repite, con \texttt{for} \\
     \texttt{\{x: x * x for x in [2, 3]\}} & \texttt{\{2: 4, 3: 9\}} & un \texttt{dict} hecho con un \texttt{for} \\
     \texttt{\textquotedbl{}sí\textquotedbl{} if 3 \textgreater{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} & un \texttt{if} que da un valor \\
@@ -148,15 +148,15 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
     \hline
     Tipo & Ejemplo & ¿Se puede cambiar? & Orden \\
     \hline
-    \texttt{list} & \texttt{[1, 2, 2]} & Sí & El de los elementos \\
+    \texttt{list}\index{list@\texttt{list}} & \texttt{[1, 2, 2]} & Sí & El de los elementos \\
     \texttt{tuple} & \texttt{(1, 2, 2)} & No & El de los elementos \\
-    \texttt{dict} & \texttt{\{\textquotedbl{}a\textquotedbl{}: 1\}} & Sí & El de inserción de las claves \\
-    \texttt{set} & \texttt{\{1, 2\}} & Sí & Sin orden; no repite \\
+    \texttt{dict}\index{dict@\texttt{dict}} & \texttt{\{\textquotedbl{}a\textquotedbl{}: 1\}} & Sí & El de inserción de las claves \\
+    \texttt{set}\index{set@\texttt{set}} & \texttt{\{1, 2\}} & Sí & Sin orden; no repite \\
     \hline
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:colecciones} resume las cuatro que más se usan. Las claves de un \texttt{dict}\index{dict@\texttt{dict}} y los elementos de un \texttt{set}\index{set@\texttt{set}} tienen que ser
+La tabla~\ref{tab:colecciones} resume las cuatro que más se usan. Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
 \emph{hashables}\index{hashable}. De los tipos que trae Python, en la práctica son los inmutables (números,
 textos, tuplas de inmutables).
 Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
@@ -194,7 +194,7 @@ nombre pueden ir en cualquier orden, siempre después de los de posición. Un pa
 \textbf{valor por omisión}\index{valor por omision@valor por omisión}\index{default|see{valor por omisión}} (\emph{default}), que se usa si no se entrega otro. Por eso
 \mbox{\texttt{saludar(\textquotedbl{}Ana\textquotedbl{})}} da \texttt{Hola, Ana.}
 
-Los que van después de un \texttt{*} solo se aceptan por nombre. Sirve cuando el valor
+Los que van después de un \texttt{*}\index{*@\texttt{*}} solo se aceptan por nombre. Sirve cuando el valor
 suelto no diría qué es: al leer la llamada,
 \mbox{\texttt{signo=\textquotedbl{}!\textquotedbl{}}} se entiende, y un
 \mbox{\texttt{\textquotedbl{}!\textquotedbl{}}} solo, no.
@@ -282,7 +282,7 @@ guion bajo al principio, como \texttt{\_datos} en la pila
 \subsection{Los métodos especiales}
 Los nombres con dos guiones bajos a cada lado los suele llamar Python, no uno. Con ellos un tipo\index{metodo especial@método especial}
 propio responde a la sintaxis de siempre: \texttt{len(x)} llama a
-\texttt{x.\_\_len\_\_()}; \texttt{x[i]}, a \texttt{x.\_\_getitem\_\_(i)}, y
+\texttt{x.\_\_len\_\_()}\index{__len__@\texttt{\_\_len\_\_}}; \texttt{x[i]}, a \texttt{x.\_\_getitem\_\_(i)}\index{__getitem__@\texttt{\_\_getitem\_\_}}, y
 \mbox{\texttt{x[i] = v}}, a \texttt{x.\_\_setitem\_\_(i, v)}. Además de
 \texttt{\_\_init\_\_}, la cuenta define dos:
 \begin{itemize}
@@ -399,7 +399,7 @@ tipo de error que se espera:
   \item \texttt{except FileNotFoundError:} corre si el error es de ese tipo o de una subclase
         suya. Los demás siguen su camino.
         Con \texttt{except ValueError as error:} queda además en la variable \texttt{error}.
-  \item \texttt{else:} corre si no hubo error.
+  \item \texttt{else:}\index{else@\texttt{else}} corre si no hubo error.
   \item \texttt{finally:}\index{finally@\texttt{finally}} corre siempre, con error o sin él. Es para dejar las cosas en orden.
 \end{itemize}
 
@@ -445,7 +445,7 @@ devuelve un objeto que está al principio, en pausa. Cada \texttt{next}\index{ne
 como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}.
 
 El \texttt{for} hace justamente eso con cualquier cosa que se pueda recorrer. Primero llama a
-\texttt{iter}, que devuelve un \textbf{iterador}\index{iterador}\index{iterator|see{iterador}} (\emph{iterator}): el que recuerda por dónde va.
+\texttt{iter}\index{iter@\texttt{iter}}, que devuelve un \textbf{iterador}\index{iterador}\index{iterator|see{iterador}} (\emph{iterator}): el que recuerda por dónde va.
 Después le pide con \texttt{next} hasta que llega ese error, y ahí termina el ciclo. Cada
 \texttt{iter} de una lista da un iterador nuevo que parte del principio; el de un generador es él
 mismo. Por eso una lista se puede recorrer muchas veces y un generador, una.
@@ -464,8 +464,8 @@ sigue siendo $O(n)$.
 Para un paso corto no hace falta una función. Una \textbf{expresión generadora}\index{expresion generadora@expresión generadora}\index{generator expression|see{expresión generadora}}
 (\emph{generator expression}) es una comprensión entre paréntesis:
 \mbox{\texttt{(x * x for x in valores)}}. Cuando es el único argumento de una llamada no se repiten los
-paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con \texttt{any} y
-\texttt{all} además se ahorra trabajo, porque dejan de pedir apenas saben la respuesta.
+paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con \texttt{any}\index{any@\texttt{any}} y
+\texttt{all}\index{all@\texttt{all}} además se ahorra trabajo, porque dejan de pedir apenas saben la respuesta.
 
 Y para entregar todo lo que entrega otro generador está \texttt{yield from}\index{yield from@\texttt{yield from}}. En \texttt{hojas}, que es
 recursiva, un \texttt{yield hojas(rama)} entregaría el generador mismo, sin recorrer, en vez de sus
@@ -513,7 +513,7 @@ import math                    # se usa con el nombre del módulo: math.sqrt(2)
 from math import sqrt          # trae solo ese nombre: sqrt(2)
 import collections as col      # el módulo, con un nombre más corto: col.deque()
 \end{lstlisting}
-Con la primera se ve de dónde viene cada cosa. La segunda es más corta, pero crea un nombre \emph{nuevo}, que
+Con la primera\index{as@\texttt{as}} se ve de dónde viene cada cosa. La segunda\index{from@\texttt{from}} es más corta, pero crea un nombre \emph{nuevo}, que
 apunta al valor de ese momento: si el módulo cambia después su variable, este no se entera. Existe
 además \mbox{\texttt{from math import *}}, que trae casi todos (no los que parten con guion bajo); se evita, porque puede tapar uno propio y después no se sabe
 de dónde salió ninguno.
