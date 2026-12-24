@@ -87,7 +87,7 @@ contarlas. Si el buscado no está, la frontera igual existe: es el lugar donde h
 insertarlo para que la lista siga ordenada, y las dos fronteras coinciden, así que está 0
 veces. Tampoco hace falta una lista: \texttt{raiz\_entera} busca, entre los números, el
 primero cuyo cuadrado se pasa de $n$, y responde el anterior. Para $n = 10^{12}$ le bastan
-40 preguntas. Python trae las dos fronteras en el módulo \texttt{bisect}\index{bisect@\texttt{bisect}}:
+40 preguntas. Python trae las dos fronteras en \texttt{bisect}\index{bisect@\texttt{bisect}}, un módulo que hay que importar (sección~\ref{sec:modulos}):
 \texttt{bisect\_left(datos, x)} da la posición donde empieza \texttt{x}, y
 \texttt{bisect\_right(datos, x)}, la \emph{siguiente} a la última; su resta es cuántas
 veces está.
@@ -165,7 +165,7 @@ Tres formas de ver si una lista se lee igual al revés, como \mbox{\texttt{[1, 2
 
 La tabla~\ref{tab:memoria} lo mide con listas que sí se leen igual: \texttt{tracemalloc}\index{tracemalloc@\texttt{tracemalloc}}, que viene con Python, anota cuánta memoria se pide y se
 devuelve (el \texttt{finally} del código, que lo apaga pase lo que pase, está en la sección~\ref{sec:excepciones}). En una lista, cada
-elemento son 8 bytes, los de la referencia que dice dónde está: 400 son 3200. Al duplicar $n$, la primera fila se duplica, la segunda se queda igual y la tercera se multiplica por cuatro.
+elemento son 8 bytes (un byte son ocho bits, sección~\ref{sec:binario}), los de la referencia que dice dónde está: 400 son 3200. Al duplicar $n$, la primera fila se duplica, la segunda se queda igual y la tercera se multiplica por cuatro.
 
 \begin{table}[htbp]
   \centering
@@ -199,7 +199,7 @@ La última fila de la tabla~\ref{tab:ordenes} es la de un algoritmo que prueba t
 subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
 elemento, y con $n$ elementos, $2 \cdot 2 \cdots 2 = 2^n$ subconjuntos. Para
 recorrerlos basta contar: el número \texttt{mascara}, de $0$ a $2^n - 1$, escrito en
-binario con $n$ bits, dice con su bit $i$ (contando desde 0 por la derecha) si el
+binario con $n$ bits (sección~\ref{sec:binario}), dice con su bit $i$ (contando desde 0 por la derecha) si el
 elemento $i$ entra. Para leerlo, \texttt{mascara \textgreater{}\textgreater{} i} corre
 los bits $i$ lugares a la derecha, y \texttt{\& 1} deja solo el último, que es 0 o 1
 (no hacen falta paréntesis: el desplazamiento se evalúa primero). Con \texttt{[1, 2, 3]} salen, en
@@ -467,8 +467,8 @@ suya, con búsqueda binaria, para alargar los tramos cortos
 
 \subsection{Mezcla (\emph{merge sort})}
 \label{sec:mezcla}
-Aplica \emph{divide y vencerás}\index{divide y venceras@divide y vencerás}: parte la lista por la mitad, ordena cada mitad\index{mezcla, ordenamiento por}\index{merge sort|see{mezcla, ordenamiento por}}
-(recursivamente) y mezcla las dos mitades ordenadas en una sola. Siempre toma
+Aplica \emph{divide y vencerás}\index{divide y venceras@divide y vencerás}: parte la lista por la mitad, ordena cada mitad\index{mezcla, ordenamiento por}\index{merge sort|see{mezcla, ordenamiento por}} de la misma manera
+y mezcla las dos mitades ordenadas en una sola. Siempre toma
 $O(n \log n)$, a cambio de usar memoria extra proporcional a $n$.
 
 \textbf{Mezclar dos listas ordenadas} es la pieza fácil. El menor de todos tiene que ser
@@ -667,7 +667,7 @@ criterio \emph{secundario} (el nombre) y después, con un algoritmo estable, por
 \emph{principal} (el curso). La segunda pasada no desordena a los del mismo curso,
 así que quedan por nombre: Ana, Carla y Diego en 1A, y Beto y Elisa en 1B. Con un
 algoritmo que no sea estable, el orden por nombre puede perderse. En Python da lo
-mismo ordenar una vez por la tupla \texttt{(curso, nombre)}; las dos pasadas sirven
+mismo ordenar una vez por los dos juntos, en la tupla \texttt{(curso, nombre)} (sección~\ref{sec:atajos}); las dos pasadas sirven
 cuando los criterios van en sentidos distintos, por ejemplo el curso de mayor a
 menor y el nombre de la A a la Z: se ordena por nombre y después con
 \texttt{sorted(..., reverse=True)} por curso, que sigue siendo estable. (Invertir el
@@ -758,7 +758,7 @@ La \texttt{list} de Python es un \emph{arreglo dinámico}\index{arreglo dinamico
 memoria. Cada casilla guarda una referencia, que dice dónde está el elemento, y no el
 elemento mismo. Como todas miden lo mismo, la posición de la casilla $i$ se calcula sin
 recorrer las anteriores. Leer o escribir \texttt{lista[i]} cuesta $O(1)$, y agregar o sacar al
-\emph{final} (\texttt{append}, \texttt{pop()}) cuesta $O(1)$ amortizado. Insertar o
+\emph{final} (\texttt{append}, \texttt{pop()}) cuesta $O(1)$ \emph{amortizado}, que se explica enseguida. Insertar o
 sacar al \emph{principio} (\texttt{insert(0, x)}, \texttt{pop(0)}) cuesta $O(n)$,
 porque hay que correr todos los demás.
 
@@ -1536,8 +1536,8 @@ $n = 30$, 2\,692\,537.
 El arreglo es una libreta. \texttt{fibonacci\_memo} mira primero si ya anotó la respuesta, y
 solo la calcula si no está. Con $n = 30$ quedan 59 llamadas: $O(n)$. Eso se llama
 \textbf{memoización}\index{memoizacion@memoización}\index{memoization|see{memoización}} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
-\texttt{@functools.cache}\index{functools.cache@\texttt{functools.cache}} en la línea de arriba del \texttt{def}, si todos los argumentos son
-\emph{hashables}, porque los usa como clave. En el listado,
+\texttt{@functools.cache}\index{functools.cache@\texttt{functools.cache}} en la línea de arriba del \texttt{def} (es un decorador, sección~\ref{sec:pruebas}), si todos los argumentos son
+\emph{hashables} (sección~\ref{sec:colecciones}), porque los usa como clave. En el listado,
 \texttt{llamadas} es una lista que solo sirve para contarlas: con \texttt{cache} hay que
 sacarla.
 

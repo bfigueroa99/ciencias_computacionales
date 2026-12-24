@@ -868,3 +868,32 @@ def test_la_tabla_de_memoria_dice_lo_que_se_mide(monkeypatch):
                 assert abs(medido - escrito) < max(escrito * 0.005, 0.05), (nombre, n, medido)
             else:
                 assert escrito * 0.9 < medido < escrito * 1.1, (nombre, n, medido)
+
+
+# Palabras que se explican en una sección y se usan también en otras, y dónde se explican.
+SE_EXPLICA_EN = {
+    r"binario con|en binario": ("binario", "sec:binario"),
+    r"bytes?": ("byte", "sec:binario"),
+    r"módulos?": ("modulo@módulo", "sec:modulos"),
+    r"tuplas?": ("tupla", "sec:atajos"),
+    r"hashables?": ("hashable", "sec:colecciones"),
+    r"decorador(?:es)?": ("decorador", "sec:pruebas"),
+    r"generador(?:es)?": ("generador", "sec:generadores"),
+    r"recursi(?:va|vo|vas|vos|vamente|ón)": ("recursion@recursión", "sec:mezcla"),
+}
+
+
+@pytest.mark.parametrize("palabra", SE_EXPLICA_EN)
+def test_la_primera_vez_que_se_usa_una_palabra_se_explica_o_se_dice_donde(palabra):
+    # «módulo», «tupla» o «byte» aparecían en el capítulo de algoritmos sin decir qué son ni dónde se explican.
+    clave, etiqueta = SE_EXPLICA_EN[palabra]
+    capitulos = [LIBRO / "chapters" / f"{nombre}.tex" for nombre in ("algoritmos", "python", "javascript")]
+    for ruta in capitulos:
+        texto = "\n".join(linea for _, linea in lineas_de_codigo_tex(ruta))
+        for parrafo in re.split(r"\n\s*\n|\\item\b", texto):
+            prosa = re.sub(r"\\(?:index|texttt)\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}", "", parrafo)
+            prosa = re.sub(r"\\(?:(?:sub)*section|caption|lstinputlisting)\b.*", "", prosa)
+            if re.search(rf"\b(?:{palabra})\b", prosa):
+                assert rf"\index{{{clave}}}" in parrafo or rf"\ref{{{etiqueta}}}" in parrafo, f"{ruta.name}: {parrafo}"
+                return
+    pytest.fail("nadie la usa: sácala de la tabla")

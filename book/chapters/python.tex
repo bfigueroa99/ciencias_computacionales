@@ -125,7 +125,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
   \item \texttt{int}\index{int@\texttt{int}}: enteros de \emph{precisión arbitraria}\index{precision arbitraria@precisión arbitraria}. No se desbordan:
         \texttt{2**100} da el número exacto, con sus 31 cifras.
   \item \texttt{float}\index{float@\texttt{float}}: números en coma flotante de doble precisión (IEEE~754, 64
-        bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
+        bits). Guardan una aproximación en binario (el porqué, en la sección~\ref{sec:binario}), así que \texttt{0.1 + 0.2 == 0.3}
         es \texttt{False}. Para compararlos se usa una tolerancia, como
         \texttt{math.isclose}\index{math.isclose@\texttt{math.isclose}}. Su tolerancia es relativa al tamaño de los números (por
         omisión, \texttt{rel\_tol=1e-9}), así que contra 0 solo acepta un 0 exacto: \texttt{0.1 + 0.2 - 0.3} da unos $5{,}6 \times 10^{-17}$, y aun así
@@ -362,7 +362,7 @@ demás de este libro no las llevan.
 
 \subsection{Una clase que solo guarda datos}
 Hay clases que son poco más que sus atributos, y su \texttt{\_\_init\_\_} solo copia parámetros a \texttt{self}.
-\texttt{@dataclass}\index{dataclass@\texttt{dataclass}}, que va en la línea de arriba (es un decorador: le agrega cosas a lo que está debajo), lee las
+\texttt{@dataclass}\index{dataclass@\texttt{dataclass}}, que va en la línea de arriba (es un decorador, sección~\ref{sec:pruebas}: le agrega cosas a lo que está debajo), lee las
 anotaciones de la clase (aquí son obligatorias: lo que no lleva una no es un dato del objeto) y escribe ese \texttt{\_\_init\_\_}. También un \texttt{\_\_repr\_\_} que muestra los datos y un
 \texttt{\_\_eq\_\_} que los compara, los que se hicieron a mano en la sección~\ref{sec:clases}.
 Tampoco revisa los tipos: \mbox{\texttt{Evaluacion(\textquotedbl{}Ana\textquotedbl{}, \textquotedbl{}seis\textquotedbl{})}} se crea igual.
