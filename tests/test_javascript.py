@@ -186,7 +186,10 @@ def test_el_contador_no_falla_si_falta_un_elemento(falta, tmp_path):
 
 def correr_modulos(tmp_path, principal, notas=None):
     """Corre ``principal`` como main.js, junto a notas.js y con el package.json que dice el libro."""
-    (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+    paquete = '{"type": "module"}'
+    escrito = paquete.replace('"', r"\textquotedbl{}")
+    assert dice(r"\texttt{\{" + escrito[1:-1] + r"\}}")
+    (tmp_path / "package.json").write_text(paquete, encoding="utf-8")
     (tmp_path / "notas.js").write_text(notas or listado("export function promedio"), encoding="utf-8")
     (tmp_path / "main.js").write_text(principal, encoding="utf-8")
     return subprocess.run(["node", "main.js"], cwd=tmp_path, capture_output=True, text=True, timeout=30)
@@ -209,8 +212,17 @@ def test_los_dos_modulos_corren_juntos(tmp_path):
 def test_lo_que_un_modulo_no_deja_hacer(codigo, error, tmp_path):
     r = correr_modulos(tmp_path, 'console.log("corre");' + codigo)
     assert r.returncode != 0 and error in r.stderr
+    assert dice(r"Pedir \texttt{redondeo} es un \texttt{SyntaxError}")
+    assert dice(r"\texttt{calculados = 9}} en \texttt{main.js} es un \texttt{TypeError}")
     # Todo se revisa al cargar; solo la asignación espera a que el programa llegue a ella.
     assert r.stdout.split() == (["corre"] if error == "TypeError" else [])
+
+
+@con_node
+def test_lo_que_se_exporta_por_omision_va_sin_llaves(tmp_path):
+    (tmp_path / "otro.js").write_text("export default function promedio() { return 7; }", encoding="utf-8")
+    r = correr_modulos(tmp_path, 'import calcular from "./otro.js"; console.log(calcular());')
+    assert r.stdout.split() == ["7"], r.stderr
 
 
 @con_node

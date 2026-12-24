@@ -473,7 +473,7 @@ export function promedio(notas) {
   return Math.round((suma / notas.length) * redondeo) / redondeo;
 }
 \end{lstlisting}
-(\texttt{reduce} pasa por el arreglo acumulando: parte de \texttt{0} y le suma cada nota.) El segundo,
+El segundo,
 \texttt{main.js}, está en la misma carpeta y pide lo que necesita entre llaves, por su nombre:
 \begin{lstlisting}[language=JavaScript, caption={main.js usa lo que notas.js exporta}]
 import { calculados, promedio } from "./notas.js";
@@ -486,12 +486,15 @@ Pedir \texttt{redondeo} es un \texttt{SyntaxError}, y sale antes de que corra la
 todo lo exportado en un objeto, y se usa \texttt{notas.promedio}.
 
 La segunda línea que escribe tiene su gracia. Al importar, \texttt{calculados} valía 0, y al preguntar
-vale 1. El nombre importado no es una copia, como sería en Python con \texttt{from}: es la misma variable, y se ve lo que
-el módulo le haga. Pero solo él la puede cambiar: \mbox{\texttt{calculados = 9}} en
+vale 1. El nombre importado es la misma variable del módulo, y se ve lo que él le haga. (En Python,
+\texttt{from} crea otro nombre, que habría seguido en 0.) Pero solo el módulo la puede cambiar: \mbox{\texttt{calculados = 9}} en
 \texttt{main.js} es un \texttt{TypeError}.
 
-En lo demás se parecen. El archivo corre una sola vez, aunque lo importen varios. Y dentro de un módulo rige siempre
+Como en Python, el archivo corre una sola vez, aunque lo importen varios. Y dentro de un módulo rige siempre
 el modo estricto de la sección~\ref{sec:jsclases}.
+
+También se ve \mbox{\texttt{export default}}, a lo más uno por archivo. Ese se importa sin llaves y con el nombre que uno
+quiera: \mbox{\texttt{import calcular from \textquotedbl{}./otro.js\textquotedbl{}}}.
 
 \subsection{La ruta}
 La ruta se escribe completa. El \texttt{./} quiere decir «en la carpeta de este archivo», y la extensión no se
