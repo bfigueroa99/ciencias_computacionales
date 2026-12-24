@@ -216,7 +216,7 @@ Con ocho reinas, para la primera respuesta basta preguntar 876 veces si una casi
 que hay, 15\,720. Igual sigue siendo exponencial: con 10 reinas ya son 348\,150 para pedirlas todas, y
 cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}\index{poda}: mientras antes se
 note que un camino no sirve, más se ahorra. Así se resuelven
-también un sudoku o un laberinto. Y la suma exacta, cuando los números son positivos: se corta apenas lo que
+también un sudoku o un laberinto (cualquier salida; para la más corta, la sección~\ref{sec:laberinto}). Y la suma exacta, cuando los números son positivos: se corta apenas lo que
 va sumado se pasa del objetivo.
 
 \lstinputlisting[language=Python, caption={Las $n$ reinas, probando y volviendo atrás}]{code/python/reinas.py}
@@ -1126,6 +1126,44 @@ menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza: para
 (sección~\ref{sec:dijkstra}).
 
 \lstinputlisting[language=Python, caption={Grafos: recorrido en anchura y en profundidad}]{code/python/grafos.py}
+
+\subsection{Un grafo que no está escrito: salir de un laberinto}
+\label{sec:laberinto}
+A veces nadie anotó el grafo, y tampoco hace falta. En un laberinto dibujado en una cuadrícula los nodos son los lugares por donde
+se puede pasar, y dos están unidos si uno está justo arriba, abajo o al lado del otro. En vez de guardar los vecinos de cada uno, una
+función los calcula cuando se los piden: \texttt{vecinos} recibe un lugar, prueba los cuatro que lo rodean y descarta los que
+son muro o se salen del mapa. Lo demás es el recorrido en anchura de siempre.
+
+La figura~\ref{fig:laberinto} muestra a cuántos pasos de la entrada queda cada lugar. Los números crecen como una mancha de agua: primero
+todos los 1, después todos los 2. La salida, abajo a la derecha, está a 10. Para saber por dónde se va no hace falta anotar desde dónde se llegó a
+cada uno, basta volver desde la salida: al lado de un 10 siempre hay un 9, al lado de ese un 8, y así hasta el 0. Si hay dos,
+cualquiera sirve.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \foreach \x/\n in {2/\#, 3/7, 4/8, 5/9, 6/10} \node[casilla] at (\x, 0) {\n};
+    \foreach \x/\n in {0/1, 2/\#, 3/6, 4/\#, 5/\#, 6/11} \node[casilla] at (\x, -0.6) {\n};
+    \foreach \x/\n in {0/\#, 4/\#, 5/9, 6/10} \node[casilla] at (\x, -1.2) {\n};
+    \foreach \x/\n in {0/5, 1/4, 2/\#, 6/\#} \node[casilla] at (\x, -1.8) {\n};
+    \foreach \x/\n in {0/6, 1/\#, 2/8, 3/7, 4/\#} \node[casilla] at (\x, -2.4) {\n};
+    \foreach \x/\n in {0/0, 1/1} \node[casilla, elegida] at (\x, 0) {\n};
+    \foreach \x/\n in {1/2} \node[casilla, elegida] at (\x, -0.6) {\n};
+    \foreach \x/\n in {1/3, 2/4, 3/5} \node[casilla, elegida] at (\x, -1.2) {\n};
+    \foreach \x/\n in {3/6, 4/7, 5/8} \node[casilla, elegida] at (\x, -1.8) {\n};
+    \foreach \x/\n in {5/9, 6/10} \node[casilla, elegida] at (\x, -2.4) {\n};
+  \end{tikzpicture}
+  \caption[Un laberinto y sus pasos]{El laberinto del ejemplo. Cada número dice a cuántos pasos está de la entrada, que es el 0, y
+    \texttt{\#} es muro. En gris, un camino más corto hasta la salida.}
+  \label{fig:laberinto}
+\end{figure}
+
+La misma idea sirve cuando el grafo es demasiado grande para escribirlo. En un juego como el puzle de quince fichas, cada nodo es una
+posición del tablero y sus vecinos, las que quedan tras una jugada. Desde una se puede llegar a más de diez billones. Ahí hay
+que parar apenas aparece la que se busca, como hace \texttt{camino\_con\_menos\_aristas}: así solo se calculan las que se
+alcanzan a mirar. \texttt{pasos\_desde} no para, porque aquí se quería el número de todos los lugares.
+
+\lstinputlisting[language=Python, caption={Salir de un laberinto con la menor cantidad de pasos}]{code/python/laberinto.py}
 
 \subsection{Tareas que dependen de otras: el orden topológico}
 \label{sec:topologico}
