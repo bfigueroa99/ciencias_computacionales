@@ -1070,3 +1070,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #110
 - Siguiente: EJEMPLOS, un árbol de letras para completar palabras.
+
+## Loop 96 · EJEMPLOS · 2026-12-24
+
+- Qué: el árbol de prefijos con que se completan palabras (`prefijos.py`), con su subsección en Árboles de Búsqueda y una figura atada al código.
+- Por qué: los árboles del libro solo ordenaban números, y ninguno mostraba nodos con muchos hijos.
+- Verificación: contra mirar todas las palabras en 200 conjuntos al azar; `mutar.py`: 12 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 734 pruebas (base 734) y `pdf: el PDF compila (104 páginas, 0 cajas desbordadas, base 0)` (base anterior, 711).
+- Rinde: producto
+- Skills: revision-adversaria; de turno data-visualization (cada palabra se rotula junto a su nodo, sin leyenda de colores que descifrar)
+- Revisión: subagente (listo con reservas: la prueba de que el resto no se recorre se podía burlar; corregida)
+- Issues: sin pedidos
+- PR: #111
+- Siguiente: META, una prueba de la herramienta que depende de cuán cargada esté la máquina: `test_sigue_y_la_llamada_siguiente_se_engancha` dejó roja una puerta de esta iteración, sin relación con el cambio.
