@@ -9,8 +9,10 @@ import pytest
 from burbuja import ordenar_burbuja
 from insercion import ordenar_insercion
 from mezcla import ordenar_mezcla
+from rapido import ordenar_rapido
 
-ALGORITMOS = [ordenar_burbuja, ordenar_insercion, ordenar_mezcla]
+ESTABLES = [ordenar_burbuja, ordenar_insercion, ordenar_mezcla]
+ALGORITMOS = [*ESTABLES, ordenar_rapido]
 
 
 @pytest.mark.parametrize("ordenar", ALGORITMOS)
@@ -47,7 +49,7 @@ def test_listas_aleatorias(ordenar):
         assert ordenar(datos) == sorted(datos)
 
 
-@pytest.mark.parametrize("ordenar", ALGORITMOS)
+@pytest.mark.parametrize("ordenar", ESTABLES)
 def test_es_estable(ordenar):
     # Pares (clave, etiqueta): los de igual clave deben conservar su orden relativo.
     datos = [(2, "a"), (1, "b"), (2, "c"), (1, "d"), (0, "e")]
