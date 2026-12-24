@@ -974,3 +974,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #102
 - Siguiente: EJEMPLOS, distancia de edición: programación dinámica con una tabla de dos dimensiones.
+
+## Loop 88 · EJEMPLOS · 2026-12-24
+
+- Qué: distancia de edición (`edicion.py`): la tabla de dos dimensiones y la vuelta que dice cuáles son los cambios, con su sección y una figura de la tabla de *casa* a *calle*; la prueba de las figuras aprende la orden `casilla`.
+- Por qué: la programación dinámica del libro solo usaba tablas de una fila, y el caso de dos dimensiones es el que más se encuentra.
+- Verificación: contra probar todos los cambios en palabras cortas al azar; `mutar.py`: 73 cambios, 2 sin notar y equivalentes; la figura contra el código, con sus roturas en rojo; `python3 loop/loop.py puerta` → VERDE con 658 pruebas (base 658) y `pdf: el PDF compila (96 páginas, 0 cajas desbordadas, base 0)` (base anterior, 637).
+- Rinde: producto
+- Skills: revision-adversaria; de turno data-visualization (resaltar una sola cosa, el camino, con gris y borde grueso, y dejar el resto sin color)
+- Revisión: subagente (listo con reservas de texto: decía que toda casilla mira tres vecinas, y no explicaba por qué las letras iguales se dejan; corregidas)
+- Issues: sin pedidos
+- PR: #103
+- Siguiente: CORRECCION, releer Python contra lo que hace CPython hoy.
