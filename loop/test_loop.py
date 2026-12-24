@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from contextlib import redirect_stdout
@@ -682,6 +683,84 @@ class Pdf(unittest.TestCase):
 
     def test_la_puerta_lo_corre(self):
         self.assertIn("paso_pdf", Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_puerta", 1)[1].split("def ", 1)[0])
+
+
+class PuertaALaVez(unittest.TestCase):
+    """Los pasos de la puerta corren a la vez, y lo que se imprime y el código son los de correrlos en fila."""
+
+    PASOS = ("loop", "check", "pruebas", "libro", "pdf", "secretos", "frontera")
+
+    def puerta(self, **cambios):
+        pasos = {p: lambda *a, **k: ("verde", "ok") for p in self.PASOS} | cambios
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(io.StringIO()) as out, \
+                mock.patch.multiple(loop, ruta_sello=lambda: Path(d, "sello"), **{f"paso_{p}": fn for p, fn in pasos.items()}):
+            codigo = loop.cmd_puerta(argparse.Namespace())
+            return codigo, out.getvalue().splitlines(), Path(d, "sello").exists()
+
+    def test_un_paso_no_espera_al_anterior(self):
+        juntos = threading.Barrier(len(self.PASOS), timeout=10)  # si corrieran en fila, el primero se quedaría esperando
+
+        def paso(*a, **k):
+            juntos.wait()
+            return "verde", "ok"
+        codigo, lineas, _ = self.puerta(**{p: paso for p in self.PASOS})
+        self.assertEqual(codigo, loop.OK, lineas)
+
+    def test_se_imprime_en_orden_aunque_el_primero_termine_al_final(self):
+        # Cada paso espera a que termine el que le sigue: terminan justo al revés de como se imprimen.
+        listos = {p: threading.Event() for p in self.PASOS}
+        siguiente = dict(zip(self.PASOS, self.PASOS[1:]))
+
+        def paso(nombre):
+            def correr(*a, **k):
+                esperado = nombre not in siguiente or listos[siguiente[nombre]].wait(10)
+                listos[nombre].set()
+                return "verde", f"soy {nombre}" if esperado else "nadie más corría"
+            return correr
+        _, lineas, _ = self.puerta(**{p: paso(p) for p in self.PASOS})
+        self.assertEqual(lineas[:-1], [f"{p}: verde: soy {p}" for p in self.PASOS])
+
+    def test_en_verde_deja_sello_solo_si_todo_esta_commiteado(self):
+        for cambios, hay in (("", True), (" M LOOP.md\n", False)):
+            def git(*args, **k):
+                return subprocess.CompletedProcess(args, 0, cambios if args[0] == "status" else "abc\n", "")
+            with mock.patch.object(loop, "git", git):
+                codigo, lineas, sello = self.puerta()
+            self.assertEqual((codigo, sello), (loop.OK, hay), lineas)
+
+    def test_ctrl_c_corta_lo_que_esta_corriendo(self):
+        guion = ("import argparse, importlib.util, signal\n"
+                 "signal.signal(signal.SIGINT, signal.default_int_handler)\n"  # `puerta &` desde un guion la hereda ignorada
+                 f"e = importlib.util.spec_from_file_location('l', {str(AQUI / 'loop.py')!r})\n"
+                 "l = importlib.util.module_from_spec(e); e.loader.exec_module(l)\n"
+                 "nada = lambda *a, **k: ('verde', 'ok')\n"
+                 f"for p in {self.PASOS!r}: setattr(l, 'paso_' + p, nada)\n"
+                 "def largo(*a, **k):\n"
+                 "    l.sh('true'); assert not l.HIJOS; print('ya', flush=True)\n"
+                 "    l.sh('sleep', '30'); l.sh('sleep', '30'); return 'verde', 'ok'\n"
+                 "l.paso_pdf = largo\n"
+                 "l.cmd_puerta(argparse.Namespace())\n")
+        p = subprocess.Popen([sys.executable, "-c", guion], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.assertEqual(p.stdout.readline(), "ya\n")
+        time.sleep(0.3)
+        p.send_signal(signal.SIGINT)
+        try:
+            salida, error = p.communicate(timeout=10)
+        finally:
+            p.kill()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("KeyboardInterrupt", error)
+        self.assertNotIn("puerta:", salida)
+
+    def test_un_rojo_manda_sobre_lo_que_falta_y_ninguno_deja_sello(self):
+        def revienta(*a, **k):
+            raise ValueError("adrede")
+        falta = lambda *a, **k: ("entorno", "no hay node")  # noqa: E731
+        for cambios, esperado in (({"pruebas": falta}, loop.ENTORNO), ({"pruebas": falta, "pdf": revienta}, loop.ROJO),
+                                  ({"loop": revienta, "frontera": falta}, loop.ROJO)):
+            codigo, lineas, sello = self.puerta(**cambios)
+            self.assertEqual((codigo, sello), (esperado, False), lineas)
+        self.assertIn("loop: rojo: el paso reventó: ValueError('adrede')", lineas)
 
 
 class InstalarTex(unittest.TestCase):

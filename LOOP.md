@@ -83,6 +83,8 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `secretos` | ninguna clave en los archivos del repo |
 | `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
+- **A la vez**: los pasos corren al mismo tiempo y se imprimen en el orden de la tabla. Ninguno puede apoyarse en lo que
+  otro escribe, ni dejar algo en el repo mientras corre.
 - **Sello**: la puerta verde con el árbol commiteado guarda el árbol que vio; después solo puede cambiar la
   bitácora, y `cierre` lo comprueba.
 - **Trinquete**: subir la base de pruebas va en el mismo commit que suma las pruebas.
