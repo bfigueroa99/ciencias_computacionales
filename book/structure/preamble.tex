@@ -72,8 +72,15 @@
 \usepackage{listings}
 \usepackage{accsupp} % texto de reemplazo al copiar (flecha de línea partida)
 \addto\captionsspanish{\renewcommand{\lstlistingname}{Listado}\renewcommand{\lstlistlistingname}{Índice de listados}}
-% En el índice de listados, «2.10.» necesita más que los 2,3em de listings.
-\makeatletter\renewcommand*{\l@lstlisting}{\@dottedtocline{1}{1.5em}{2.8em}}\makeatother
+% En los índices, «2.10.» necesita más que los 2,3em de fábrica: el número quedaba pegado a su título.
+% «3.10.10.» no cabe en los 3,2em suyos. Cada nivel parte donde empieza el título del anterior.
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{1.5em}{2.8em}}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{4.3em}{3.8em}}
+\renewcommand*{\l@figure}{\@dottedtocline{1}{1.5em}{2.8em}}
+\let\l@table\l@figure
+\let\l@lstlisting\l@figure
+\makeatother
 \usepackage{caption}
 
 \DeclareCaptionFormat{listing}{\rule{\dimexpr\textwidth\relax}{0.4pt}\par\vskip1pt#1#2#3}
@@ -219,6 +226,15 @@
     bookmarksnumbered=true,   % los marcadores llevan el número de la sección, como el índice
     bookmarksopen=true,
 }
+% Los índices del comienzo no se listan a sí mismos en el índice general, pero sí van en los marcadores:
+% desde cualquier página se vuelve a ellos con un clic. El \clearpage deja el marcador en su página.
+\newcounter{indices}
+\newcommand{\marcarindice}[1]{\clearpage\stepcounter{indices}\pdfbookmark[0]{#1}{indice-\arabic{indices}}}
+\newcommand{\sinmarcador}{\PackageError{libro}{un índice del comienzo quedó sin marcador}{}}
+% \lstlistoflistings llama a \tableofcontents con su propio \contentsname: con esta línea van los dos.
+\pretocmd{\tableofcontents}{\marcarindice{\contentsname}}{}{\sinmarcador}
+\pretocmd{\listoffigures}{\marcarindice{\listfigurename}}{}{\sinmarcador}
+\pretocmd{\listoftables}{\marcarindice{\listtablename}}{}{\sinmarcador}
 
 % --- Índice alfabético ---
 % latexmk corre makeindex solo. Va al índice general como un capítulo más, y su marcador queda al nivel de

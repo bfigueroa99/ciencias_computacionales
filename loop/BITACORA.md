@@ -1130,3 +1130,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #115
 - Siguiente: CONTENIDO, espacio que ocupa un algoritmo, o formularios y eventos en JavaScript.
+
+## Loop 101 · FORMATO · 2026-12-24
+
+- Qué: los índices general, de figuras, de tablas y de listados están en los marcadores del PDF; el de «n log n» se lee bien; y en todos los índices el número de dos cifras deja espacio antes de su título.
+- Por qué: desde la mitad del libro no se podía volver a un índice con un clic, y «3.10.» y «2.11.» quedaban a 3,6pt del título.
+- Verificación: dos pruebas compilan con el preámbulo del libro y miran el texto y la página de cada marcador, y el espacio medido; con siete cambios a mano, siempre falla alguna; `python3 loop/loop.py puerta` → VERDE con 772 pruebas (base 772) y `pdf: el PDF compila (110 páginas, 0 cajas desbordadas, base 0)` (base anterior, 771).
+- Rinde: producto
+- Skills: revision-adversaria; de turno living-docs-governance (un solo dueño por dato: el ancho del número se escribe una vez y no por índice)
+- Revisión: subagente (listo con reservas: la prueba no miraba a qué página lleva cada marcador; corregida. El nivel no cambia nada: al ser los primeros, quedan arriba con cualquiera)
+- Issues: sin pedidos
+- PR: #116
+- Siguiente: CONTENIDO, cuánta memoria pide un algoritmo.

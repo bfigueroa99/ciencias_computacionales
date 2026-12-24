@@ -202,6 +202,19 @@ def test_el_pdf_declara_su_idioma():
     assert re.search(r"pdflang\s*=\s*\{?es", _hypersetup())
 
 
+con_tex = pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live (la puerta lo exige)")
+
+
+def _log_de_compilar(carpeta, cuerpo):
+    """Lo que TeX escribe en el .log al compilar `cuerpo` con el preámbulo del libro."""
+    (carpeta / "prueba.tex").write_text(
+        r"\documentclass[12pt,a4paper,openany]{book}\input{structure/preamble}\begin{document}" + cuerpo + r"\end{document}",
+        encoding="utf-8")
+    subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=carpeta, capture_output=True, timeout=120,
+                   env={**os.environ, "TEXINPUTS": f"{LIBRO}:"})
+    return (carpeta / "prueba.log").read_text(encoding="latin-1")
+
+
 # ------------------------------------------------- índices de tablas y figuras
 
 _LISTAS = {"listoftables": "table", "listoffigures": "figure"}
@@ -223,6 +236,43 @@ def test_un_indice_de_tablas_o_figuras_solo_si_hay_que_listar(lista):
     pedidas = [n for r in TEX for n, l in lineas_de_codigo_tex(r) if re.search(r"\\" + lista + r"\b", l)]
     if pedidas:
         assert _flotantes_con_titulo(_LISTAS[lista]) > 0, f"\\{lista} imprime un índice vacío"
+
+
+@con_tex
+def test_los_marcadores_llevan_a_cada_indice_y_dicen_lo_que_dice_el_titulo(tmp_path):
+    # Los cuatro índices del comienzo no estaban en el panel de marcadores, y ahí «n log n» salía «n logn».
+    pedidos = [l.strip() for _, l in lineas_de_codigo_tex(LIBRO / "main.tex")
+               if re.match(r"\\(tableofcontents|(lst)?listof\w+)", l)]
+    titulos = [l for r in TEX for _, l in lineas_de_codigo_tex(r) if re.match(r"\\(chapter|(sub)*section)\{", l)]
+    assert len(pedidos) == 4 and len(titulos) > 100
+    log = _log_de_compilar(tmp_path, "\\pdfcompresslevel=0 \\pdfobjcompresslevel=0 Portada.\n" + "\n".join(pedidos + titulos))
+    assert "Token not allowed in a PDF string" not in log, "usa \\texorpdfstring{fórmula}{texto}"
+    marcadores = [
+        re.sub(rb"\\(\d{3}|.)", lambda m: bytes([int(m[1], 8)]) if len(m[1]) == 3 else m[1], bytes.fromhex(crudo)).decode("utf-16")
+        for crudo in re.findall(r"\\BKM@entry\{id=.*\}\{(\w+)\}", (tmp_path / "prueba.aux").read_text("latin-1"))]
+    assert marcadores[:4] == ["Índice general", "Índice de figuras", "Índice de tablas", "Índice de listados"]
+    assert len(marcadores) == 4 + len(titulos)
+    assert any(m.endswith("¿Se puede más rápido que n log n?") for m in marcadores)
+    # A qué página lleva cada uno: tras la portada, un índice por página
+    pdf = (tmp_path / "prueba.pdf").read_bytes().decode("latin-1")
+    partes = re.split(r"^(?:% )?(\d+) 0 obj$", pdf, flags=re.M)  # con «% », los que van dentro de otro
+    objetos = dict(zip(partes[1::2], partes[2::2]))
+    paginas = [n for n, o in objetos.items() if o.startswith("\n<<\n/Type /Page\n")]
+    destinos = dict(re.findall(r"\((indice-[^)]*)\) (\d+) 0 R", pdf))
+    en = {nombre: paginas.index(re.search(r"/D \[(\d+) 0 R", objetos[n])[1]) for nombre, n in destinos.items()}
+    assert [en[nombre] for nombre in sorted(en)] == [1, 2, 3, 4]
+
+
+@con_tex
+def test_en_los_indices_el_numero_no_queda_pegado_a_su_titulo(tmp_path):
+    # Con los anchos de fábrica, «3.10.» y «2.11.» quedaban a 3,6pt del título, y «3.10.10.» no cabía. Aquí
+    # se mide cada uno; reemplaza a la prueba que solo leía el ancho escrito para los listados (Loop 30).
+    entradas = {"section": "3.10", "subsection": "3.10.10", "figure": "2.10", "table": "2.10", "lstlisting": "2.10"}
+    log = _log_de_compilar(tmp_path, r"\makeatletter\renewcommand{\numberline}[1]{\setbox0\hbox{#1.}\typeout{SOBRA "
+                           r"\the\dimexpr\@tempdima-\wd0}}" + "".join(
+                               rf"\csname l@{tipo}\endcsname{{\numberline{{{n}}}T}}{{1}}" for tipo, n in entradas.items()))
+    sobra = [float(x) for x in re.findall(r"SOBRA (-?[\d.]+)pt", log)]
+    assert len(sobra) == len(entradas) and min(sobra) >= 5, dict(zip(entradas, sobra))
 
 
 def test_los_indices_compilados_no_se_versionan():
@@ -354,19 +404,6 @@ class A:
 class B:
     pass
 """
-
-
-con_tex = pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live (la puerta lo exige)")
-
-
-def _log_de_compilar(carpeta, cuerpo):
-    """Lo que TeX escribe en el .log al compilar `cuerpo` con el preámbulo del libro."""
-    (carpeta / "prueba.tex").write_text(
-        r"\documentclass[12pt,a4paper]{book}\input{structure/preamble}\begin{document}" + cuerpo + r"\end{document}",
-        encoding="utf-8")
-    subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=carpeta, capture_output=True, timeout=120,
-                   env={**os.environ, "TEXINPUTS": f"{LIBRO}:"})
-    return (carpeta / "prueba.log").read_text(encoding="latin-1")
 
 
 @con_tex
@@ -594,15 +631,6 @@ def test_el_indice_de_listados_se_titula_en_espanol():
     # Sin esto, listings lo titula «Listings».
     texto = PREAMBULO.read_text(encoding="utf-8")
     assert re.search(r"\\renewcommand\{\\lstlistlistingname\}\{Índice de listados\}", texto)
-
-
-def test_el_numero_de_un_listado_de_dos_cifras_cabe_en_el_indice():
-    # «2.10.» con los 2,3em de listings toca el título (Loop 30, visto en el PDF).
-    m = re.search(
-        r"\\renewcommand\*?\{\\l@lstlisting\}\{\\@dottedtocline\{1\}\{[\d.]+em\}\{([\d.]+)em\}\}",
-        PREAMBULO.read_text(encoding="utf-8"),
-    )
-    assert m and float(m.group(1)) >= 2.8
 
 
 @con_tex
