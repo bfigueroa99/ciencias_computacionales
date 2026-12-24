@@ -421,6 +421,17 @@ def _texto_revisable(ruta):
         yield numero, _TAL_CUAL.sub("", linea)
 
 
+def test_un_signo_de_mayor_o_menor_no_se_come_el_espacio():
+    # También es un atajo de babel cuando va solo: «x > 0» sale «x >0». Fuera de una fórmula va \\textgreater{}.
+    malas = []
+    for ruta in TEX:
+        for numero, linea in _texto_revisable(ruta):
+            fuera = re.sub(r"\$[^$]*\$|\\begin\{lstlisting\}.*", "", linea)
+            if re.search(r"[<>]\s", fuera + "\n"):
+                malas.append(f"{ruta.name}:{numero}: {linea.strip()}")
+    assert malas == []
+
+
 def dobles_angulos(lineas):
     """Líneas con << o >>, también partidos entre una línea y la siguiente."""
     malas = []
