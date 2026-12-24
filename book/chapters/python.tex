@@ -97,7 +97,7 @@ Otras son órdenes completas:
   \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
         intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos,
         y con \texttt{i = j = 0}, el mismo a los dos.
-  \item \texttt{return izq, der} devuelve los dos juntos, en una tupla. Quien llama los separa igual que arriba,
+  \item \texttt{return izq, der} devuelve los dos juntos, en una \emph{tupla}: varios valores en orden, que no se cambian. Quien llama los separa igual que arriba,
         \texttt{i, miradas = busqueda\_binaria(datos, 7)}, o los toma como uno solo.
         Una tupla de un solo elemento lleva una coma: \texttt{(7,)}. Sin ella, \texttt{(7)} es el 7 entre paréntesis.
   \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
