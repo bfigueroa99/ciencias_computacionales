@@ -66,7 +66,7 @@ al leerlas.
     Expresión & Da & Qué es \\
     \hline
     \texttt{17 // 5}\index{//@\texttt{//}} & \texttt{3} & división entera \\
-    \texttt{17 \symbol{37} 5} & \texttt{2} & el resto de esa división\index{resto de una division@resto de una división} \\
+    \texttt{17 \symbol{37} 5}\index{\%@\texttt{\%}} & \texttt{2} & el resto de esa división\index{resto de una division@resto de una división} \\
     \texttt{2 ** 10}\index{**@\texttt{**}} & \texttt{1024} & potencia \\
     \texttt{1 \textless{}= 5 \textless{} 5} & \texttt{False} & tienen que cumplirse las dos \\
     \texttt{[5, 6, 7, 8][1:3]} & \texttt{[6, 7]} & de la 1 hasta \emph{antes} de la 3 \\
@@ -92,7 +92,7 @@ cuesta lo que mide. La división entera redondea hacia abajo, también con negat
 
 Otras son órdenes completas:
 \begin{itemize}
-  \item \texttt{suma += x}, con números y textos, es lo mismo que \texttt{suma = suma + x}. También hay
+  \item \texttt{suma += x}\index{+=@\texttt{+=}}, con números y textos, es lo mismo que \texttt{suma = suma + x}. También hay
         \texttt{-=}, \texttt{*=} y \texttt{//=}, y \texttt{\textbar{}=} para agregarle a un \texttt{set} los de otro. Con una lista, \texttt{+=} agrega a esa \emph{misma} lista, y
         lo ven todos los que la usan (sección~\ref{sec:mutables}).
   \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
@@ -149,7 +149,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
     Tipo & Ejemplo & ¿Se puede cambiar? & Orden \\
     \hline
     \texttt{list}\index{list@\texttt{list}} & \texttt{[1, 2, 2]} & Sí & El de los elementos \\
-    \texttt{tuple} & \texttt{(1, 2, 2)} & No & El de los elementos \\
+    \texttt{tuple}\index{tupla} & \texttt{(1, 2, 2)} & No & El de los elementos \\
     \texttt{dict}\index{dict@\texttt{dict}} & \texttt{\{\textquotedbl{}a\textquotedbl{}: 1\}} & Sí & El de inserción de las claves \\
     \texttt{set}\index{set@\texttt{set}} & \texttt{\{1, 2\}} & Sí & Sin orden; no repite \\
     \hline
@@ -398,7 +398,7 @@ tipo de error que se espera:
 \begin{itemize}
   \item \texttt{except FileNotFoundError:} corre si el error es de ese tipo o de una subclase
         suya. Los demás siguen su camino.
-        Con \texttt{except ValueError as error:} queda además en la variable \texttt{error}.
+        Con \texttt{except ValueError as error:}\index{as@\texttt{as}} queda además en la variable \texttt{error}.
   \item \texttt{else:}\index{else@\texttt{else}} corre si no hubo error.
   \item \texttt{finally:}\index{finally@\texttt{finally}} corre siempre, con error o sin él. Es para dejar las cosas en orden.
 \end{itemize}
@@ -424,7 +424,7 @@ otro error fue la causa, y el \emph{traceback} muestra los dos.
 Un archivo abierto hay que cerrarlo, también si algo falla entremedio. \texttt{with}\index{with@\texttt{with}} se encarga:
 al salir del bloque lo cierra, haya terminado bien, con un \texttt{return} o con un error. Sirve
 con cualquier objeto que tenga dos métodos especiales: \texttt{\_\_enter\_\_}\index{__enter__@\texttt{\_\_enter\_\_}}, que corre al
-entrar y entrega lo que recibe el \texttt{as}, y \texttt{\_\_exit\_\_}\index{__exit__@\texttt{\_\_exit\_\_}}, que corre al salir y
+entrar y entrega lo que recibe el \texttt{as}\index{as@\texttt{as}}, y \texttt{\_\_exit\_\_}\index{__exit__@\texttt{\_\_exit\_\_}}, que corre al salir y
 recibe el error, si hubo. Si \texttt{\_\_exit\_\_} devuelve algo verdadero, el error se da por
 resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
 
