@@ -27,9 +27,10 @@ class Conjuntos:
 
 
 def red_mas_barata(grafo):
-    """Los tramos (largo, a, b) que conectan todo con la menor suma. O(E log V).
+    """Los tramos (largo, a, b) del árbol que conecta todo con la menor suma.
 
-    El grafo es no dirigido: cada tramo está anotado en sus dos nodos.
+    El grafo es no dirigido: cada tramo está anotado en sus dos nodos, que tienen
+    que poder compararse, como los textos. O(V + E log V).
     """
     tramos = [(largo, a, b) for a in grafo for b, largo in grafo[a].items() if a < b]
     grupos = Conjuntos(grafo)

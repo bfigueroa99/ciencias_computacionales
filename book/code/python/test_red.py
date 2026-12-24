@@ -1,4 +1,4 @@
-"""Pruebas de red.py: la red más barata contra todas las posibles."""
+"""Pruebas de red.py: el árbol más barato contra todos los posibles."""
 import itertools
 import math
 import random
@@ -24,7 +24,7 @@ def test_el_ejemplo_del_libro():
     assert sum(largo for largo, _, _ in red) == 11
 
 
-def test_no_hay_otra_red_mas_barata():
+def test_no_hay_otro_arbol_mas_barato():
     rng = random.Random(76)
     for _ in range(120):
         nodos = range(rng.randint(1, 5))
@@ -33,7 +33,7 @@ def test_no_hay_otra_red_mas_barata():
         red = red_mas_barata(grafo)
         assert set(red) <= set(tramos)
         partes = {frozenset(_alcanza(grafo, n)) for n in nodos}
-        assert len(red) == len(nodos) - len(partes)  # sin círculos, ni un tramo de más
+        assert len(red) == len(nodos) - len(partes)  # sin vueltas, ni un tramo de más
         posibles = [
             sum(largo for largo, _, _ in otra)
             for otra in itertools.combinations(tramos, len(red))
