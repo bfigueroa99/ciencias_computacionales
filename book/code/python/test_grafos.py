@@ -48,6 +48,14 @@ def test_un_nodo_solo_y_un_lazo():
         assert en_profundidad(grafo, 1) == [1]
 
 
+def test_un_origen_que_no_esta_es_un_error_en_las_tres():
+    for buscar in (distancias, en_profundidad, lambda g, x: camino_con_menos_aristas(g, x, x),
+                   lambda g, x: camino_con_menos_aristas(g, x, "Plaza")):
+        with pytest.raises(KeyError, match="Luna"):
+            buscar(METRO, "Luna")
+    assert camino_con_menos_aristas(METRO, "Plaza", "Luna") is None
+
+
 def test_un_grafo_dirigido_no_vuelve():
     grafo = {"a": ["b"], "b": []}
     assert camino_con_menos_aristas(grafo, "a", "b") == ["a", "b"]

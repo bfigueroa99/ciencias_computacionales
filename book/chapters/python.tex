@@ -3,6 +3,7 @@
 Python es un lenguaje de programación de alto nivel cuya filosofía hace hincapié en la legibilidad de su código. Es multiparadigma, es decir, admite varias formas de organizar un programa: soporta la programación imperativa, la orientada a objetos (en Python todo valor es un objeto, con clases, herencia y métodos especiales) y, en menor medida, la funcional (funciones de primera clase, \texttt{lambda}, comprensiones, \texttt{map} y \texttt{filter}). Tiene tipado dinámico y fuerte, y su implementación de referencia, CPython, compila el código a \emph{bytecode}, unas instrucciones más simples que no son las del procesador. Las ejecuta un programa que hace de procesador, la \emph{máquina virtual} (\emph{virtual machine}). Como hay una versión de CPython para cada sistema, el mismo archivo \texttt{.py} corre en computadores distintos, si lo tienen instalado.
 
 \section{Sintaxis Básica}
+\label{sec:sintaxispy}
 \begin{lstlisting}[language=Python, caption=Hola Mundo en Python]
 def main():
     print("¡Hola, Mundo!")
@@ -22,8 +23,8 @@ de esta sección.
         de modo que el sentido dependa de cuánto mide una tabulación da
         \texttt{TabError}.
   \item \textbf{Se asigna sin declarar.} \texttt{total = 0} crea el nombre
-        \texttt{total} y lo hace apuntar al valor \texttt{0}; no se dice el tipo (sección
-        siguiente). Lo que va después de un \texttt{\#} es un comentario.
+        \texttt{total} y lo hace apuntar al valor \texttt{0}; no se dice el tipo
+        (sección~\ref{sec:tipos}). Lo que va después de un \texttt{\#} es un comentario.
   \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):} y
         devuelven con \texttt{return}; sin \texttt{return}, devuelven \texttt{None}.
   \item \textbf{\texttt{\_\_name\_\_}}: cada módulo (archivo \texttt{.py}) tiene esa
@@ -111,6 +112,7 @@ Otras son órdenes completas:
 \end{itemize}
 
 \section{Tipos de Datos}
+\label{sec:tipos}
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
 primero a un número y después a un texto (\emph{tipado dinámico}). Pero no mezcla tipos
 sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
@@ -204,7 +206,7 @@ comparten la misma, y la segunda se encuentra con lo que dejó la primera. Lo us
 \texttt{None} y crear la lista adentro, como en \texttt{anotar}. Ahí se pregunta con
 \texttt{is None} y no con \texttt{if not lista}, porque una lista vacía también cuenta como
 falsa, y no se usaría la que sí entregaron. (\texttt{anotar} modifica la lista que recibe; que
-a veces convenga devolver una nueva es otro tema, el de la sección anterior.)
+a veces convenga devolver una nueva es otro tema, el de la sección~\ref{sec:mutables}.)
 
 \subsection{Dónde vive cada nombre}
 Un nombre al que se le asigna algo dentro de una función es \textbf{local}, igual que sus
@@ -267,7 +269,8 @@ Lo que se gana es que las reglas quedan en un solo lugar. Todo el que use \textt
 por la misma revisión, y si el monto no sirve, \texttt{raise} corta el método con un error
 antes de tocar el saldo. Es un acuerdo y no un candado: Python deja escribir
 \texttt{ana.saldo = -5} desde afuera. Cuando un atributo o un método es de uso interno se avisa con un
-guion bajo al principio, como \texttt{\_datos} en la pila de la primera parte.
+guion bajo al principio, como \texttt{\_datos} en la pila
+(sección~\ref{sec:pilas}).
 
 \subsection{Los métodos especiales}
 Los nombres con dos guiones bajos a cada lado los suele llamar Python, no uno. Con ellos un tipo
@@ -311,7 +314,7 @@ mostraría el crédito, así que la subclase escribe el suyo.
 
 Heredar dice «\emph{es un}»: una cuenta con crédito es una cuenta, y sirve donde se
 espere una (\texttt{isinstance} responde \texttt{True}). Si la relación es «\emph{tiene un}»,
-conviene guardar el otro objeto en un atributo, como la pila de la primera parte, que tiene
+conviene guardar el otro objeto en un atributo, como la pila de la sección~\ref{sec:pilas}, que tiene
 una lista. Si heredara de \texttt{list}, tendría también un \texttt{insert}, que mete
 elementos por cualquier parte.
 
@@ -436,7 +439,7 @@ muchos y basta con verlos pasar.
 \section{Módulos y Paquetes}
 \label{sec:modulos}
 Un programa de más de unas pantallas se reparte en varios archivos. En Python cada archivo \texttt{.py} es un
-\textbf{módulo} (\emph{module}), y lo que define se usa desde otro con \texttt{import}. En la primera parte ya
+\textbf{módulo} (\emph{module}), y lo que define se usa desde otro con \texttt{import}. En la sección~\ref{sec:pilas} ya
 pasó: \texttt{aplanar.py} usa la clase \texttt{Pila}, y su primera línea de código es
 \mbox{\texttt{from pila import Pila}}.
 
@@ -444,7 +447,7 @@ pasó: \texttt{aplanar.py} usa la clase \texttt{Pila}, y su primera línea de c�
 Importar un módulo es \emph{correr} su archivo, de arriba abajo, y quedarse con los nombres que definió. Se
 corre una sola vez: si otro lo importa después, recibe el mismo módulo ya cargado. Por eso no conviene dejar
 en él, fuera de toda función, algo que tarde o que imprima. Lo que solo debe pasar al ejecutar el archivo va bajo
-el \texttt{if \_\_name\_\_ == \textquotedbl{}\_\_main\_\_\textquotedbl{}:} que vimos al principio. (El
+el \texttt{if \_\_name\_\_ == \textquotedbl{}\_\_main\_\_\textquotedbl{}:} de la sección~\ref{sec:sintaxispy}. (El
 archivo que se ejecuta es la excepción: si otro lo importa, corre de nuevo, ahora con su nombre.)
 
 Hay tres formas de traer un nombre:

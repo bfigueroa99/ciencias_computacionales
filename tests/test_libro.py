@@ -620,6 +620,13 @@ def _colores(carpeta, codigo):
     return colores
 
 
+def test_otra_seccion_se_nombra_por_su_numero():
+    # «La sección anterior» deja de ser cierto apenas se agrega una en medio.
+    for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
+        texto = " ".join(ruta.read_text("utf-8").split())
+        assert re.findall(r"[^.]*\bsección (?:anterior|siguiente|previa|que sigue)\b", texto) == [], ruta.name
+
+
 def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
     tabla = re.search(r"\\label\{tab:atajos\}.*?\\end\{table\}", (LIBRO / "chapters" / "python.tex").read_text("utf-8"), re.S)[0]
 

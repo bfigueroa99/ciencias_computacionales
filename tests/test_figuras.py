@@ -382,6 +382,15 @@ def test_una_figura_rota_no_pasa(etiqueta, romper):
         ILUSTRA[etiqueta](interpretar(rota))
 
 
+def test_el_readme_nombra_las_ordenes_que_se_saben_leer():
+    texto = (LIBRO / "README.md").read_text(encoding="utf-8")
+    ordenes = re.findall(r"`(\\(?:node|draw)[^`]*;)`", texto)
+    for letra, numero in (("(x, y)", "(0, 0)"), ("(x2, y2)", "(1, 0.6)")):
+        ordenes = [o.replace(letra, numero) for o in ordenes]
+    leidas = [[patron for patron in (_NODO, _NOTA, _LINEA, _BARRA) if patron.fullmatch(o)] for o in ordenes]
+    assert leidas == [[_NODO], [_NOTA], [_LINEA], [_BARRA]]
+
+
 def test_toda_figura_y_tabla_se_nombra_en_el_texto():
     # Los flotantes se corren de página: si nadie los nombra, el lector no sabe cuándo mirarlos.
     flotantes = _entornos("figure") + _entornos("table")
