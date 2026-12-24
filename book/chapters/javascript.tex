@@ -28,7 +28,7 @@ textos, así que \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} da
 \texttt{\textquotedbl{}34\textquotedbl{}}; el \texttt{*} convierte a número los dos lados, así que
 \mbox{\texttt{\textquotedbl{}3\textquotedbl{} * 4}} da \texttt{12} (en Python repite el
 texto: \texttt{\textquotedbl{}3333\textquotedbl{}}). Para comparar sin
-conversiones se usa \texttt{===}, no \texttt{==}.
+conversiones se usa \texttt{===}\index{===@\texttt{===}}, no \texttt{==}.
 
 \subsection{Un solo hilo y el bucle de eventos}
 Cada programa de JavaScript (una página, o cada \emph{web worker}\index{web worker}) ejecuta su código
@@ -70,7 +70,7 @@ const a = 1
 Por eso se recomienda escribirlo siempre. Hay casos al revés, que ese hábito no arregla.
 El más común es \texttt{return}: ahí el lenguaje sí corta al final de la línea. Con
 \texttt{return} en una línea y \texttt{42;} en la de abajo, la función devuelve
-\texttt{undefined}, el valor de lo que no tiene valor (el que da también una función sin
+\texttt{undefined}\index{undefined@\texttt{undefined}}, el valor de lo que no tiene valor (el que da también una función sin
 \texttt{return}). Lo mismo pasa, sin aviso, con un objeto
 (sección~\ref{sec:objetos}). En JavaScript se puede escribir sin tener una clase, con sus propiedades entre llaves: \mbox{\texttt{\{a: 1\}}} es
 un objeto cuya propiedad \texttt{a} vale 1. Pero en la línea de abajo esas
@@ -80,12 +80,12 @@ el programa ni siquiera parte. El valor tiene que empezar en la misma línea que
 \subsection{Variables}
 Conviene declararlas antes de usarlas, con una de tres palabras:
 \begin{itemize}
-  \item \texttt{const}: no se puede reasignar, y hay que darle valor al declararla.
+  \item \texttt{const}\index{const@\texttt{const}}: no se puede reasignar, y hay que darle valor al declararla.
         Lo que queda fijo es a qué valor apunta el nombre, no el contenido de ese
         valor: a un arreglo (\emph{array})\index{arreglo} declarado con \texttt{const} se le pueden agregar elementos, pero reasignarlo lanza
         \texttt{TypeError}.
-  \item \texttt{let}: se puede reasignar.
-  \item \texttt{var}: la forma antigua. No respeta el bloque: vale en toda la
+  \item \texttt{let}\index{let@\texttt{let}}: se puede reasignar.
+  \item \texttt{var}\index{var@\texttt{var}}: la forma antigua. No respeta el bloque: vale en toda la
         función que la contiene (o en todo el programa, si está fuera de una), y
         por eso hoy se prefiere \texttt{let}.
 \end{itemize}
@@ -95,13 +95,13 @@ Lo usual es \texttt{const} y, si el valor tiene que cambiar, \texttt{let}.
 
 \subsection{Funciones y ciclos}
 \label{sec:jsfunciones}
-Una función se puede declarar con \texttt{function} o escribir como función flecha
+Una función se puede declarar con \texttt{function}\index{function@\texttt{function}} o escribir como función flecha
 (\emph{arrow function}\index{funcion flecha@función flecha}\index{arrow function|see{función flecha}}), que es más corta.
 \begin{lstlisting}[language=JavaScript, caption=Dos formas de escribir una función]
 function triple(x) { return x * 3; }
 const doble = (x) => x * 2;
 \end{lstlisting}
-Se diferencian en \texttt{this}. Dentro de una \texttt{function} es el objeto sobre el que se
+Se diferencian en \texttt{this}\index{this@\texttt{this}}. Dentro de una \texttt{function} es el objeto sobre el que se
 la llamó: en \texttt{cuenta.girar(500)}, \texttt{this} es \texttt{cuenta}, como el
 \texttt{self} de Python (sección~\ref{sec:clases}), pero sin escribirlo entre los parámetros.
 A diferencia de Python, el objeto no viaja con la función: si se la guarda en una variable y se
@@ -121,7 +121,7 @@ console.log(cuenta.saldo); // 700
 \end{lstlisting}
 \texttt{forEach} llama a la función una vez por cada elemento del arreglo.
 
-Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of} da los \emph{valores}, y \texttt{for\ldots in} da los
+Dos ciclos (\emph{loops}) para recorrer un arreglo se parecen y no son iguales: \texttt{for\ldots of}\index{for...of@\texttt{for...of}} da los \emph{valores}, y \texttt{for\ldots in}\index{for...in@\texttt{for...in}} da los
 nombres de las propiedades (\emph{properties}), que en un arreglo son los índices, y como texto:
 \begin{lstlisting}[language=JavaScript, caption={\texttt{for...of} da los valores; \texttt{for...in} da los índices como texto}]
 for (const nombre of ["Ana", "Beto"]) console.log(nombre); // Ana, Beto
@@ -162,7 +162,7 @@ JavaScript, pero en un arreglo pregunta por el \emph{índice}.
 Otras se parecen tanto que uno las da por sabidas, y no fallan: dan otra cosa que la esperada.
 \begin{itemize}
   \item \textbf{Lo vacío.} En una condición cuentan como falsos \texttt{false}, el cero, el texto vacío,
-        \texttt{null}, \texttt{undefined} y \texttt{NaN} (el resultado de una cuenta que no da un número, como
+        \texttt{null}, \texttt{undefined} y \texttt{NaN}\index{nan@\texttt{NaN}} (el resultado de una cuenta que no da un número, como
         \texttt{0 / 0}). Un arreglo o un objeto vacíos, en cambio, cuentan como \emph{verdaderos}. El
         \texttt{if lista:} de Python se escribe \texttt{if (lista.length \textgreater{} 0)}.
   \item \textbf{El resto.} \texttt{-7 \symbol{37} 3} da \texttt{-1}, y en Python, \texttt{2}. En JavaScript el resto lleva el signo del primer
@@ -170,10 +170,10 @@ Otras se parecen tanto que uno las da por sabidas, y no fallan: dan otra cosa qu
   \item \textbf{Comparar en cadena.} \texttt{3 \textgreater{} 2 \textgreater{} 1} da \texttt{false}, y en Python, \texttt{True}. Primero calcula \texttt{3 \textgreater{} 2}, y después compara
         ese \texttt{true}, convertido en 1, con el otro 1. Hay que escribir las dos: \texttt{3 \textgreater{} 2 \&\& 2 \textgreater{} 1}.
   \item \textbf{Un valor por si falta.} \texttt{a \textbar{}\textbar{} b} da \texttt{b} si \texttt{a} cuenta como falso, como el
-        \texttt{or} de Python pero con los falsos de JavaScript, y así un 0 válido se pierde. \texttt{a ?? b} da \texttt{b} solo si \texttt{a}
+        \texttt{or} de Python pero con los falsos de JavaScript, y así un 0 válido se pierde. \texttt{a ?? b}\index{??@\texttt{??}} da \texttt{b} solo si \texttt{a}
         es \texttt{null} o \texttt{undefined}.
 \end{itemize}
-\texttt{undefined} lo pone el lenguaje; \texttt{null} se escribe a propósito para decir «nada», como el \texttt{None}
+\texttt{undefined} lo pone el lenguaje; \texttt{null}\index{null@\texttt{null}} se escribe a propósito para decir «nada», como el \texttt{None}
 de Python.
 \begin{lstlisting}[language=JavaScript, caption={No falla ninguna, pero hay que saber qué dan}]
 const lista = [];
@@ -193,7 +193,7 @@ texto. Se escribe entre llaves, y cada \emph{propiedad}\index{propiedad}\index{p
 el nombre puede estar en una variable. \texttt{Object.keys} da un arreglo con los nombres, y \texttt{join} pega los elementos de un arreglo en
 un texto, con lo que se le dé entre uno y otro. Pedir una propiedad que no existe no es un error, a diferencia de lo que pasa
 en un \texttt{dict}: da \texttt{undefined}. Lo que sí falla es seguir de largo, porque \texttt{undefined} no tiene propiedades; con
-\texttt{?.} la cuenta se detiene ahí y da \texttt{undefined} también.
+\texttt{?.}\index{?.@\texttt{?.}} la cuenta se detiene ahí y da \texttt{undefined} también.
 \begin{lstlisting}[language=JavaScript, caption={Un objeto: leer, cambiar y lo que no está}]
 const ana = { nombre: "Ana", nota: 5.5 };
 ana.nota = 6;
@@ -206,7 +206,7 @@ console.log(Object.keys(ana).join(" ")); // nombre nota curso
 \end{lstlisting}
 
 Asignar un objeto no lo copia, igual que en Python: los dos nombres llevan al mismo. Para copiarlo
-se \emph{esparcen}\index{esparcir}\index{spread|see{esparcir}} (\emph{spread}) sus propiedades en uno nuevo con \texttt{...}, y las que se escriben
+se \emph{esparcen}\index{esparcir}\index{spread|see{esparcir}} (\emph{spread}) sus propiedades en uno nuevo con \texttt{...}\index{...@\texttt{...}}, y las que se escriben
 después reemplazan a las copiadas. La copia es de un solo nivel: si una propiedad es un arreglo, el original y
 la copia comparten el mismo. Y \texttt{===} entre dos objetos pregunta si son el \emph{mismo}, como
 \texttt{is} en Python, no si tienen lo mismo.
@@ -226,9 +226,9 @@ copia esparciéndolo, entre corchetes: \texttt{[...ana.notas]}.
 Para transformar un arreglo hay métodos que reciben una función y no tocan el original. Los dos
 primeros hacen lo que en Python una comprensión de lista (sección~\ref{sec:funciones}):
 \begin{itemize}
-    \item \texttt{map} la aplica a cada elemento y devuelve un arreglo con los resultados.
-    \item \texttt{filter} devuelve otro con los elementos para los que da verdadero.
-    \item \texttt{reduce} los junta en un solo valor: recibe lo acumulado y el siguiente, y su
+    \item \texttt{map}\index{map@\texttt{map}} la aplica a cada elemento y devuelve un arreglo con los resultados.
+    \item \texttt{filter}\index{filter@\texttt{filter}} devuelve otro con los elementos para los que da verdadero.
+    \item \texttt{reduce}\index{reduce@\texttt{reduce}} los junta en un solo valor: recibe lo acumulado y el siguiente, y su
     segundo argumento es con qué se parte. Sin él, un arreglo vacío da \texttt{TypeError}.
 \end{itemize}
 \begin{lstlisting}[language=JavaScript, caption={\texttt{map}, \texttt{filter} y \texttt{reduce}}]
@@ -243,7 +243,7 @@ const suma = alumnos.reduce((total, a) => total + a.nota, 0);
 console.log(suma / alumnos.length); // 5
 \end{lstlisting}
 
-\texttt{sort} tiene dos trampas. Sin argumentos compara los elementos \emph{como texto}, y el 10 queda
+\texttt{sort}\index{sort@\texttt{sort}} tiene dos trampas. Sin argumentos compara los elementos \emph{como texto}, y el 10 queda
 antes que el 9. Para ordenar números se le da una función que reciba dos y devuelva un número negativo si
 el primero va antes, positivo si va después y 0 si da lo mismo. Y ordena el arreglo ahí mismo, como el \texttt{sort} de
 Python, pero además lo devuelve: \texttt{const b = a.sort()} parece una copia, y \texttt{a} también quedó
@@ -260,7 +260,7 @@ console.log(numeros.join(" ")); // 10 9 1
 Un objeto suelto basta para una cuenta. Para muchas del mismo tipo hay clases, con la misma idea de Python
 (sección~\ref{sec:clases}). Se escriben así:
 \begin{itemize}
-  \item \texttt{constructor} hace de \texttt{\_\_init\_\_}, y un objeto se crea con \texttt{new}:
+  \item \texttt{constructor}\index{constructor@\texttt{constructor}} hace de \texttt{\_\_init\_\_}, y un objeto se crea con \texttt{new}\index{new@\texttt{new}}:
         \texttt{new Cuenta(\textquotedbl{}Ana\textquotedbl{}, 1000)}. Olvidar el \texttt{new} da \texttt{TypeError}.
   \item Los métodos van sin \texttt{function} y sin recibir el objeto: adentro es \texttt{this}. Y hay que escribirlo siempre:
         \texttt{saldo} a secas sería otra variable, no la propiedad.
@@ -268,7 +268,7 @@ Un objeto suelto basta para una cuenta. Para muchas del mismo tipo hay clases, c
         siquiera empieza. El guion bajo de Python es un acuerdo; esto lo hace cumplir el lenguaje.
   \item Un método con \texttt{get} se lee como una propiedad, sin paréntesis. Así el saldo se puede mirar y no cambiar.
 \end{itemize}
-\texttt{throw} lanza un error, y \texttt{try} con \texttt{catch} lo atrapan: son el \texttt{raise}, el \texttt{try} y el
+\texttt{throw}\index{throw@\texttt{throw}} lanza un error, y \texttt{try} con \texttt{catch}\index{catch@\texttt{catch}} lo atrapan: son el \texttt{raise}, el \texttt{try} y el
 \texttt{except} de Python (sección~\ref{sec:excepciones}).
 \begin{lstlisting}[language=JavaScript, caption={Una clase con una propiedad privada}]
 class Cuenta {
@@ -292,9 +292,9 @@ console.log(ana.saldo); // 700
 Asignar a una propiedad que solo tiene \texttt{get} no hace nada y no avisa. En un módulo (sección~\ref{sec:jsmodulos}), o dentro de una clase, sí lanza
 \texttt{TypeError}: ahí rige el \emph{modo estricto}\index{modo estricto}\index{strict mode|see{modo estricto}} (\emph{strict mode}), que convierte en errores varios descuidos callados.
 
-\textbf{Herencia.}\index{herencia} \texttt{extends} parte de otra clase, y con \texttt{super} se llama a la versión de ella. En el
+\textbf{Herencia.}\index{herencia} \texttt{extends}\index{extends@\texttt{extends}} parte de otra clase, y con \texttt{super}\index{super@\texttt{super}} se llama a la versión de ella. En el
 \texttt{constructor} de la que hereda, \texttt{super(\ldots)} va antes de tocar \texttt{this}; en Python se puede
-olvidar, y aquí es un error. Un método que no está en la clase se busca en la de arriba. \texttt{instanceof} es el
+olvidar, y aquí es un error. Un método que no está en la clase se busca en la de arriba. \texttt{instanceof}\index{instanceof@\texttt{instanceof}} es el
 \texttt{isinstance}.
 \begin{lstlisting}[language=JavaScript, caption={Heredar, y un método separado de su objeto}]
 class Cuenta {
@@ -337,12 +337,12 @@ revisar los errores en cada nivel. Una \textbf{promesa}\index{promesa}\index{pro
 que representa un resultado que va a llegar después. Está \emph{pendiente} hasta que pasa una de
 dos cosas: se \emph{cumple}, y entonces tiene un valor, o se \emph{rechaza}, y tiene un error.
 Lo que pasó no cambia más. Muchas funciones del navegador que tardan devuelven una,
-como \texttt{fetch}, que pide datos por la red.
+como \texttt{fetch}\index{fetch@\texttt{fetch}}, que pide datos por la red.
 
 \subsection{Esperar con \texttt{await}}
-La forma más clara de usarla es \texttt{await}\index{await}: detiene \emph{esa función} hasta que la promesa
+La forma más clara de usarla es \texttt{await}\index{await@\texttt{await}}: detiene \emph{esa función} hasta que la promesa
 se cumpla, y entrega el valor. Solo se puede escribir dentro de una función marcada con
-\texttt{async} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
+\texttt{async}\index{async@\texttt{async}} (y en el nivel de más afuera de un módulo). En el ejemplo, \texttt{esperar}
 construye una promesa que se cumple con \texttt{valor} pasados \texttt{ms} milisegundos.
 \texttt{new Promise} recibe una función y la llama enseguida,
 entregándole otra, aquí \texttt{cumplir}: el día que alguien la llame con un valor, la promesa
@@ -396,7 +396,7 @@ principal();
 \subsection{Esperar varias a la vez}
 Si dos esperas no dependen una de la otra, conviene empezarlas juntas. Con
 \texttt{await a()} y luego \texttt{await b()}, la segunda parte cuando termina la primera, y los
-tiempos se suman. \texttt{await Promise.all([a(), b()])} las parte a la vez, tarda lo que la más
+tiempos se suman. \texttt{await Promise.all([a(), b()])}\index{promise.all@\texttt{Promise.all}} las parte a la vez, tarda lo que la más
 lenta y entrega los dos valores en un arreglo, en el orden en que se pidieron. Si una falla,
 falla entera.
 \begin{lstlisting}[language=JavaScript, caption={Dos esperas: una tras otra o juntas}]
@@ -433,11 +433,11 @@ estilo (CSS). El botón \mbox{\texttt{<button id=\textquotedbl{}sumar\textquoted
 \texttt{\textquotedbl{}.aviso\textquotedbl{}} busca los que tienen
 \mbox{\texttt{class=\textquotedbl{}aviso\textquotedbl{}}} (una clase de HTML es un nombre para agrupar
 elementos, no las clases de la sección~\ref{sec:jsclases}), y \texttt{\textquotedbl{}button\textquotedbl{}}, los botones.
-\texttt{querySelector} devuelve el primero que calce, o \texttt{null} si no hay ninguno.
+\texttt{querySelector}\index{queryselector@\texttt{querySelector}} devuelve el primero que calce, o \texttt{null} si no hay ninguno.
 El siguiente código escucha clics si están los dos elementos y actualiza el texto
 sin interpretarlo como HTML. Se puede probar en una página que tenga un botón
 con \texttt{id} \texttt{sumar} y un elemento con \texttt{id} \texttt{total} donde se muestre la cuenta,
-cargando el código desde un archivo externo con \texttt{defer}
+cargando el código desde un archivo externo con \texttt{defer}\index{defer@\texttt{defer}}
 (\texttt{<script src=\textquotedbl{}contador.js\textquotedbl{} defer>}) o poniendo el \texttt{<script>} después de
 ambos elementos: \texttt{defer} no tiene efecto en un script escrito dentro de la página.
 
@@ -458,7 +458,7 @@ if (boton && total) {
 \label{sec:jsmodulos}
 Como en Python (sección~\ref{sec:modulos}), un programa largo se reparte en archivos, y cada uno es un
 \textbf{módulo}\index{modulo@módulo}. La diferencia está en qué se puede usar desde afuera. En Python, todo lo que el
-módulo define. En JavaScript, solo lo que lleva \texttt{export}\index{export};
+módulo define. En JavaScript, solo lo que lleva \texttt{export}\index{export@\texttt{export}};
 el resto queda adentro, y nadie más lo ve.
 
 El primer archivo, \texttt{notas.js}, entrega una función y una variable, y se guarda una constante:

@@ -496,7 +496,8 @@ def _entradas_del_indice():
     """Las entradas ``\\index`` de los capítulos: (clave, texto, a qué remite o None)."""
     todas = []
     for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
-        for clave, texto, remite in re.findall(r"\\index\{([^{}|@]*)@?([^{}|]*)(?:\|see\{([^{}]*)\})?\}", ruta.read_text("utf-8")):
+        for clave, texto, remite in re.findall(
+                r"\\index\{([^{}|@]*)@?((?:[^{}|]|\{[^{}]*\})*)(?:\|see\{([^{}]*)\})?\}", ruta.read_text("utf-8")):
             todas.append((clave, texto or clave, remite or None))
     return todas
 
@@ -510,7 +511,8 @@ def test_el_libro_trae_un_indice_alfabetico():
     assert len(entradas) == crudas > 200
     # makeindex ordena por byte: con una tilde en la clave, «árbol» quedaría después de la z.
     for clave, texto, _ in entradas:
-        letras = unicodedata.normalize("NFD", texto.replace("$", "")).lower()
+        sin_ordenes = re.sub(r"\\texttt\{([^{}]*)\}", r"\1", texto).replace("$", "").replace("\\_", "_")
+        letras = unicodedata.normalize("NFD", sin_ordenes).lower()
         debe = "".join(l for l in letras if not unicodedata.combining(l))
         assert clave == debe, f"\\index{{{clave}}}: la clave de «{texto}» es {debe}@"
 
@@ -535,6 +537,16 @@ def test_un_termino_en_ingles_se_encuentra_en_el_indice():
             if not {termino, termino.removesuffix("s")} & entradas:
                 faltan.append(f"{ruta.name}: {ingles}")
     assert faltan == []
+
+
+def test_las_palabras_de_python_que_explica_el_texto_estan_en_el_indice():
+    # Quien topa con un «nonlocal» no sabe que eso se llama «dónde vive cada nombre»: busca la palabra.
+    textos = {t for _, t, _ in _entradas_del_indice()}
+    python = (LIBRO / "chapters" / "python.tex").read_text("utf-8")
+    presentadas = {p for p in keyword.kwlist if re.search(rf"\\texttt\{{{p}\}}", python)}
+    assert len(presentadas) > 25
+    en_otra = {"True", "False", "not", "from", "as"}  # se ven en la entrada de otra: bool, in, import y with
+    assert {p for p in presentadas - en_otra if f"\\texttt{{{p}}}" not in textos} == set()
 
 
 # ------------------------------------------------------- índice de listados
@@ -691,7 +703,7 @@ def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
     tabla = re.search(r"\\label\{tab:atajos\}.*?\\end\{table\}", (LIBRO / "chapters" / "python.tex").read_text("utf-8"), re.S)[0]
 
     def codigo(celda):
-        texto = re.fullmatch(r"\\texttt\{(.*)\}", celda.strip())[1]
+        texto = re.fullmatch(r"\\texttt\{(.*?)\}(?:\\index\{.*\})?", celda.strip())[1]
         for orden, signo in ((r"\textquotedbl{}", '"'), (r"\textless{}", "<"), (r"\symbol{37}", "%"), (r"\textgreater{}", ">")):
             texto = texto.replace(orden, signo)
         return re.sub(r"\\([{}%_])", r"\1", texto)

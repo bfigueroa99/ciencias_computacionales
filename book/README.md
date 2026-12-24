@@ -63,7 +63,8 @@ tiene que nombrar cada figura y cada tabla con `\ref`.
 
 Al presentar un término se marca para el índice alfabético, justo después:
 `\textbf{árbol}\index{arbol@árbol}\index{tree|see{árbol}} (\emph{tree})`. La clave de antes de la `@` va sin tildes, y el
-término en inglés remite al español. `latexmk` corre `makeindex` solo.
+término en inglés remite al español. Una palabra del lenguaje va como código, con la clave en minúsculas:
+`\texttt{lambda}\index{lambda@\texttt{lambda}}`. `latexmk` corre `makeindex` solo.
 
 ## Agregar un ejemplo de código
 

@@ -87,7 +87,7 @@ contarlas. Si el buscado no está, la frontera igual existe: es el lugar donde h
 insertarlo para que la lista siga ordenada, y las dos fronteras coinciden, así que está 0
 veces. Tampoco hace falta una lista: \texttt{raiz\_entera} busca, entre los números, el
 primero cuyo cuadrado se pasa de $n$, y responde el anterior. Para $n = 10^{12}$ le bastan
-40 preguntas. Python trae las dos fronteras en el módulo \texttt{bisect}:
+40 preguntas. Python trae las dos fronteras en el módulo \texttt{bisect}\index{bisect@\texttt{bisect}}:
 \texttt{bisect\_left(datos, x)} da la posición donde empieza \texttt{x}, y
 \texttt{bisect\_right(datos, x)}, la \emph{siguiente} a la última; su resta es cuántas
 veces está.
@@ -262,7 +262,7 @@ también falla con algunas monedas (sección~\ref{sec:monedas}). En los grafos h
 demostración: Dijkstra (sección~\ref{sec:dijkstra}) y Kruskal (sección~\ref{sec:kruskal}).
 
 El código ordena por hora de término y pasa una vez por la lista: $O(n \log n)$, casi todo en ordenar.
-\texttt{key} le dice a \texttt{sorted} por qué comparar, aquí el tercer dato de cada charla.
+\texttt{key} le dice a \texttt{sorted}\index{sorted@\texttt{sorted}} por qué comparar, aquí el tercer dato de cada charla.
 
 \lstinputlisting[language=Python, caption={Elegir charlas por la que termina antes}]{code/python/charlas.py}
 
@@ -765,7 +765,7 @@ orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
 Una cola usa solo dos operaciones, una en cada extremo: encola al final
 (\texttt{append}) y desencola del principio (\texttt{popleft}), las dos en $O(1)$;
 mirar el frente sin sacarlo (\texttt{d[0]}, lo que hace \texttt{frente()}) también
-cuesta $O(1)$. El \texttt{deque}\index{deque} (\emph{double-ended
+cuesta $O(1)$. El \texttt{deque}\index{deque@\texttt{deque}} (\emph{double-ended
 queue}) puede más: también agrega al principio (\texttt{appendleft}) y saca del final
 (\texttt{pop()}, sin argumento) en $O(1)$, pero al usarlas ya no se comporta como
 cola. Por eso la columna «Cola» de la tabla~\ref{tab:lineales} marca con una raya lo
@@ -1050,7 +1050,7 @@ ordenarlo todo. Basta guardar $k$ en un montículo: cada dato nuevo entra, y si 
 Cuesta $O(n \log k)$ y nunca guarda más de $k + 1$, así que sirve aunque los datos no quepan en
 memoria.
 
-En Python no hay que escribirlo: el módulo \texttt{heapq} hace lo mismo sobre una lista
+En Python no hay que escribirlo: el módulo \texttt{heapq}\index{heapq@\texttt{heapq}} hace lo mismo sobre una lista
 común, con \texttt{heapify}, \texttt{heappush} y \texttt{heappop}, y trae \texttt{nlargest} para los
 $k$ mayores (los da de mayor a menor).
 
@@ -1209,7 +1209,7 @@ El costo es $O(V + E)$: cada curso entra una vez a la cola, y cada flecha se mir
 al descontarla. Tener el orden
 facilita otras cuentas. \texttt{semestres} calcula el primer semestre en que se puede tomar cada curso, que es uno
 más que el mayor de sus requisitos, y al recorrerlos en orden esos ya están calculados. Python trae el
-orden en el módulo \texttt{graphlib}: \texttt{TopologicalSorter} recibe un \texttt{dict} como este, su
+orden en el módulo \texttt{graphlib}\index{graphlib@\texttt{graphlib}}: \texttt{TopologicalSorter} recibe un \texttt{dict} como este, su
 método \texttt{static\_order()} da el orden, y si hay un ciclo lanza \texttt{CycleError} al empezar a
 recorrerlo.
 
@@ -1327,7 +1327,7 @@ $n = 30$, 2\,692\,537.
 El arreglo es una libreta. \texttt{fibonacci\_memo} mira primero si ya anotó la respuesta, y
 solo la calcula si no está. Con $n = 30$ quedan 59 llamadas: $O(n)$. Eso se llama
 \textbf{memoización}\index{memoizacion@memoización}\index{memoization|see{memoización}} (\emph{memoization}, sin erre). Python la trae hecha: basta poner
-\texttt{@functools.cache} en la línea de arriba del \texttt{def}, si todos los argumentos son
+\texttt{@functools.cache}\index{functools.cache@\texttt{functools.cache}} en la línea de arriba del \texttt{def}, si todos los argumentos son
 \emph{hashables}, porque los usa como clave. En el listado,
 \texttt{llamadas} es una lista que solo sirve para contarlas: con \texttt{cache} hay que
 sacarla.

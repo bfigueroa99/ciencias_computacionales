@@ -25,9 +25,9 @@ de esta sección.
   \item \textbf{Se asigna sin declarar.} \texttt{total = 0} crea el nombre
         \texttt{total} y lo hace apuntar al valor \texttt{0}; no se dice el tipo
         (sección~\ref{sec:tipos}). Lo que va después de un \texttt{\#} es un comentario.
-  \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):} y
-        devuelven con \texttt{return}; sin \texttt{return}, devuelven \texttt{None}.
-  \item \textbf{\texttt{\_\_name\_\_}}: cada módulo (archivo \texttt{.py}) tiene esa
+  \item \textbf{Las funciones} se definen con \texttt{def nombre(parámetros):}\index{def@\texttt{def}} y
+        devuelven con \texttt{return}\index{return@\texttt{return}}; sin \texttt{return}, devuelven \texttt{None}.
+  \item \textbf{\texttt{\_\_name\_\_}}\index{__name__@\texttt{\_\_name\_\_}}: cada módulo (archivo \texttt{.py}) tiene esa
         variable. Al importarlo vale el nombre del módulo, y al correrlo como programa
         vale \texttt{\textquotedbl{}\_\_main\_\_\textquotedbl{}}.
         Por eso lo que va dentro de \texttt{if \_\_name\_\_ == \textquotedbl{}\_\_main\_\_\textquotedbl{}:}
@@ -37,15 +37,15 @@ de esta sección.
 \subsection{Control de flujo}
 Tres instrucciones deciden qué se ejecuta y cuántas veces:
 \begin{itemize}
-  \item \texttt{if} / \texttt{elif} / \texttt{else}: prueba las condiciones en orden
+  \item \texttt{if}\index{if@\texttt{if}} / \texttt{elif}\index{elif@\texttt{elif}} / \texttt{else}\index{else@\texttt{else}}: prueba las condiciones en orden
         y ejecuta solo el primer bloque cuya condición sea verdadera; \texttt{elif}
         (\emph{else if}) puede repetirse, y \texttt{else} es opcional.
-  \item \texttt{for x in secuencia:} recorre los elementos de cualquier secuencia
+  \item \texttt{for x in secuencia:}\index{for@\texttt{for}} recorre los elementos de cualquier secuencia
         (una lista, un texto, un \texttt{range}) en su orden y, en general, de
         cualquier colección que se pueda recorrer (\emph{iterable}\index{iterable}), como un
         \texttt{set} o un \texttt{dict}. Para repetir $n$ veces se
-        usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
-  \item \texttt{while condición:} repite mientras la condición sea verdadera. Si nada
+        usa \texttt{for i in range(n):}\index{range@\texttt{range}}, que da $0, 1, \dots, n-1$.
+  \item \texttt{while condición:}\index{while@\texttt{while}} repite mientras la condición sea verdadera. Si nada
         dentro del bloque la vuelve falsa en algún momento (ni lo corta un
         \texttt{break} o un \texttt{return}), el ciclo (\emph{loop})\index{ciclo}\index{loop|see{ciclo}} no termina.
 \end{itemize}
@@ -76,7 +76,7 @@ al leerlas.
     \texttt{[5, 6, 7, 8][::-1]} & \texttt{[8, 7, 6, 5]} & en orden inverso \\
     \texttt{[0] * 3} & \texttt{[0, 0, 0]} & el contenido repetido \\
     \texttt{[1, *[2, 3], 4]} & \texttt{[1, 2, 3, 4]} & los de adentro, uno por uno \\
-    \texttt{6 in [5, 6, 7]} & \texttt{True} & si está adentro; al revés, \texttt{not in} \\
+    \texttt{6 in [5, 6, 7]}\index{in@\texttt{in}} & \texttt{True} & si está adentro; al revés, \texttt{not in} \\
     \texttt{\{x * x for x in [2, -2, 3]\}} & \texttt{\{4, 9\}} & un \texttt{set}, que no repite, con \texttt{for} \\
     \texttt{\{x: x * x for x in [2, 3]\}} & \texttt{\{2: 4, 3: 9\}} & un \texttt{dict} hecho con un \texttt{for} \\
     \texttt{\textquotedbl{}sí\textquotedbl{} if 3 \textgreater{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} & un \texttt{if} que da un valor \\
@@ -101,14 +101,14 @@ Otras son órdenes completas:
   \item \texttt{return izq, der} devuelve los dos juntos, en una \emph{tupla}\index{tupla}\index{tuple|see{tupla}}: varios valores en orden, que no se cambian. Quien llama los separa igual que arriba,
         \texttt{i, miradas = busqueda\_binaria(datos, 7)}, o los toma como uno solo.
         Una tupla de un solo elemento lleva una coma: \texttt{(7,)}. Sin ella, \texttt{(7)} es el 7 entre paréntesis.
-  \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
+  \item \texttt{for i, x in enumerate(datos):}\index{enumerate@\texttt{enumerate}} recorre dando la posición y el valor de cada uno. La misma idea,
         con dos nombres, sirve para los pares de un \texttt{dict}: \texttt{for clave, valor in d.items():}.
-  \item \texttt{while lote := siguiente():} asigna y además usa el valor como condición.
+  \item \texttt{while lote := siguiente():}\index{:=@\texttt{:=}} asigna y además usa el valor como condición.
   \item \texttt{while cola:} sigue mientras la cola tenga algo. En una condición cuentan como falsos lo vacío,
-        el cero y \texttt{None}. Para preguntar solo por \texttt{None} se escribe \texttt{x is None}, o
+        el cero y \texttt{None}. Para preguntar solo por \texttt{None} se escribe \texttt{x is None}\index{is@\texttt{is}}, o
         \texttt{x is not None}.
-  \item \texttt{break} termina el ciclo en que está, y \texttt{continue} pasa a su vuelta siguiente.
-  \item \texttt{del datos[i]} saca de la lista el de la posición \texttt{i}, y los de más allá se corren un lugar.
+  \item \texttt{break}\index{break@\texttt{break}} termina el ciclo en que está, y \texttt{continue}\index{continue@\texttt{continue}} pasa a su vuelta siguiente.
+  \item \texttt{del datos[i]}\index{del@\texttt{del}} saca de la lista el de la posición \texttt{i}, y los de más allá se corren un lugar.
 \end{itemize}
 
 \section{Tipos de Datos}
@@ -116,25 +116,25 @@ Otras son órdenes completas:
 En Python el tipo es del \emph{valor}, no de la variable: un nombre puede apuntar
 primero a un número y después a un texto (\emph{tipado dinámico}\index{tipado dinamico@tipado dinámico}\index{dynamic typing|see{tipado dinámico}}). Pero no mezcla tipos
 sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt{TypeError} en vez de adivinar
-(\emph{tipado fuerte}\index{tipado fuerte}\index{strong typing|see{tipado fuerte}}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)} e
-\texttt{isinstance(x, int)}; la segunda también acepta subclases.
+(\emph{tipado fuerte}\index{tipado fuerte}\index{strong typing|see{tipado fuerte}}); entre números sí convierte: \texttt{1 + 0.5} da \texttt{1.5}. Para preguntar por el tipo están \texttt{type(x)}\index{type@\texttt{type}} e
+\texttt{isinstance(x, int)}\index{isinstance@\texttt{isinstance}}; la segunda también acepta subclases.
 
 \subsection{Tipos simples}
 \label{sec:tipossimples}
 \begin{itemize}
-  \item \texttt{int}: enteros de \emph{precisión arbitraria}\index{precision arbitraria@precisión arbitraria}. No se desbordan:
+  \item \texttt{int}\index{int@\texttt{int}}: enteros de \emph{precisión arbitraria}\index{precision arbitraria@precisión arbitraria}. No se desbordan:
         \texttt{2**100} da el número exacto, con sus 31 cifras.
-  \item \texttt{float}: números en coma flotante de doble precisión (IEEE~754, 64
+  \item \texttt{float}\index{float@\texttt{float}}: números en coma flotante de doble precisión (IEEE~754, 64
         bits). Guardan una aproximación en binario, así que \texttt{0.1 + 0.2 == 0.3}
         es \texttt{False}. Para compararlos se usa una tolerancia, como
-        \texttt{math.isclose}. Su tolerancia es relativa al tamaño de los números (por
+        \texttt{math.isclose}\index{math.isclose@\texttt{math.isclose}}. Su tolerancia es relativa al tamaño de los números (por
         omisión, \texttt{rel\_tol=1e-9}), así que contra 0 solo acepta un 0 exacto: \texttt{0.1 + 0.2 - 0.3} da unos $5{,}6 \times 10^{-17}$, y aun así
         \texttt{math.isclose(0.1 + 0.2 - 0.3, 0)} es \texttt{False}. Para eso hay que
         darle también una tolerancia absoluta, \texttt{abs\_tol}.
-  \item \texttt{bool}: \texttt{True} y \texttt{False}. Es una subclase de \texttt{int}:
+  \item \texttt{bool}\index{bool@\texttt{bool}}: \texttt{True} y \texttt{False}. Es una subclase de \texttt{int}:
         \texttt{True + True} vale 2.
-  \item \texttt{str}: texto, una secuencia inmutable de caracteres Unicode.
-  \item \texttt{None}: el valor que significa «nada», único de su tipo
+  \item \texttt{str}\index{str@\texttt{str}}: texto, una secuencia inmutable de caracteres Unicode.
+  \item \texttt{None}\index{none@\texttt{None}}: el valor que significa «nada», único de su tipo
         (\texttt{NoneType}). Es lo que devuelve una función sin \texttt{return}.
 \end{itemize}
 
@@ -156,7 +156,7 @@ sin relación: \mbox{\texttt{\textquotedbl{}3\textquotedbl{} + 4}} lanza \texttt
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:colecciones} resume las cuatro que más se usan. Las claves de un \texttt{dict} y los elementos de un \texttt{set} tienen que ser
+La tabla~\ref{tab:colecciones} resume las cuatro que más se usan. Las claves de un \texttt{dict}\index{dict@\texttt{dict}} y los elementos de un \texttt{set}\index{set@\texttt{set}} tienen que ser
 \emph{hashables}\index{hashable}. De los tipos que trae Python, en la práctica son los inmutables (números,
 textos, tuplas de inmutables).
 Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
@@ -223,15 +223,15 @@ después en el módulo y al final entre los nombres del lenguaje, como \texttt{l
 
 Como basta una asignación para que sea local en toda la función, \texttt{cuenta += 1} sobre
 un nombre de afuera lanza \texttt{UnboundLocalError}: intenta leer una variable local que
-todavía no tiene valor. Con \texttt{nonlocal} se avisa que el nombre es el de la función que
-la contiene, y con \texttt{global}, que es el del módulo. En general es mejor devolver un
+todavía no tiene valor. Con \texttt{nonlocal}\index{nonlocal@\texttt{nonlocal}} se avisa que el nombre es el de la función que
+la contiene, y con \texttt{global}\index{global@\texttt{global}}, que es el del módulo. En general es mejor devolver un
 valor que cambiar algo de afuera: la función se entiende y se prueba sola.
 
 \subsection{Las funciones son valores}
 \label{sec:valores}
 Una función se puede guardar en una variable, pasar como argumento y devolver. Ya se usó en
 este libro: los ordenamientos reciben una función \texttt{clave}. Para una función de una
-sola expresión existe \texttt{lambda}, sin nombre: \texttt{lambda x: x * 2}.
+sola expresión existe \texttt{lambda}\index{lambda@\texttt{lambda}}, sin nombre: \texttt{lambda x: x * 2}.
 
 Lo normal es que las variables locales desaparezcan cuando la llamada termina. Pero si una
 función devuelve otra que las usa, siguen vivas mientras exista esa otra. Eso se llama \textbf{clausura}\index{clausura}\index{closure|see{clausura}} (\emph{closure}). En el ejemplo,
@@ -260,13 +260,13 @@ tipo nuevo, como \texttt{list} o \texttt{str}, pero hecho por uno.
 La clase es el molde; un \textbf{objeto}\index{objeto}\index{object|see{objeto}} (o \emph{instancia}\index{instancia}\index{instance|see{instancia}}, \emph{instance}) es cada cosa
 hecha con él. Se crea llamando a la clase:
 \mbox{\texttt{ana = Cuenta(\textquotedbl{}Ana\textquotedbl{}, 1000)}}. Python hace un objeto
-vacío y llama a \texttt{\_\_init\_\_}, que le pone sus \textbf{atributos}\index{atributo}\index{attribute|see{atributo}}
+vacío y llama a \texttt{\_\_init\_\_}\index{__init__@\texttt{\_\_init\_\_}}, que le pone sus \textbf{atributos}\index{atributo}\index{attribute|see{atributo}}
 (\emph{attributes}): \texttt{ana.titular} y \texttt{ana.saldo}. Cada objeto tiene los suyos,
 así que girar de la cuenta de Ana no toca la de Beto.
 
 Las funciones definidas dentro de la clase se llaman \textbf{métodos}\index{metodo@método}\index{method|see{método}} (\emph{methods}).
 Reciben primero el objeto sobre el que se las llama, y por costumbre ese parámetro se llama
-\texttt{self}. Escribir \texttt{ana.depositar(500)} es lo mismo que
+\texttt{self}\index{self@\texttt{self}}. Escribir \texttt{ana.depositar(500)} es lo mismo que
 \texttt{Cuenta.depositar(ana, 500)}: por eso el \texttt{def} tiene un parámetro más que la
 llamada. El \texttt{self} no se puede omitir adentro. Un \texttt{saldo = 0} suelto crea una
 variable local que se pierde al terminar; el atributo es \texttt{self.saldo}. Lo mismo para
@@ -286,11 +286,11 @@ propio responde a la sintaxis de siempre: \texttt{len(x)} llama a
 \mbox{\texttt{x[i] = v}}, a \texttt{x.\_\_setitem\_\_(i, v)}. Además de
 \texttt{\_\_init\_\_}, la cuenta define dos:
 \begin{itemize}
-  \item \texttt{\_\_repr\_\_}: el texto que muestra el objeto. Sin él, \texttt{print(ana)}
+  \item \texttt{\_\_repr\_\_}\index{__repr__@\texttt{\_\_repr\_\_}}: el texto que muestra el objeto. Sin él, \texttt{print(ana)}
         escribe algo como \mbox{\texttt{<cuenta.Cuenta object at 0x7f3a\ldots>}}. (En el texto
         con \texttt{f}, el \texttt{!r} pide el valor como se escribe en el código, con sus
         comillas.)
-  \item \texttt{\_\_eq\_\_}: qué significa \texttt{==}. Si no se define, un objeto solo es
+  \item \texttt{\_\_eq\_\_}\index{__eq__@\texttt{\_\_eq\_\_}}: qué significa \texttt{==}. Si no se define, un objeto solo es
         igual a sí mismo, aunque otro tenga los mismos datos. Aquí son iguales dos cuentas de
         la misma clase con los mismos atributos, que \texttt{vars} entrega en un
         \texttt{dict}. Con algo de otro tipo devuelve \texttt{NotImplemented}, que
@@ -302,7 +302,7 @@ clave de un \texttt{dict} mientras solo sean iguales a sí mismos; al definirlo 
 \emph{hashables}. Tiene sentido: ahora la igualdad depende del saldo, que cambia, y una clave
 no debe cambiar (sección~\ref{sec:hash}).
 
-Otro especial, \texttt{\_\_iter\_\_}, permite recorrer el objeto con \texttt{for}. Lo usan la
+Otro especial, \texttt{\_\_iter\_\_}\index{__iter__@\texttt{\_\_iter\_\_}}, permite recorrer el objeto con \texttt{for}. Lo usan la
 lista enlazada (sección~\ref{sec:enlazadas}) y el árbol de búsqueda
 (sección~\ref{sec:arboles}), escrito con \texttt{yield}: esa palabra
 entrega un valor y deja la función en pausa hasta que el \texttt{for} pide el siguiente
@@ -314,7 +314,7 @@ Una clase puede partir de otra: \texttt{class CuentaConCredito(Cuenta)} \textbf{
 a un método, Python lo busca primero en la clase del objeto y después en aquella de la que
 hereda. Por eso \texttt{girar}, que está escrito una sola vez, usa el \texttt{disponible} de cada una: con
 1000 de saldo y 500 de crédito, una \texttt{CuentaConCredito} deja girar 1500. Con
-\texttt{super()} se llama a la versión de la clase original, aquí para no repetir lo que ya
+\texttt{super()}\index{super@\texttt{super}} se llama a la versión de la clase original, aquí para no repetir lo que ya
 hace su \texttt{\_\_init\_\_}. Al agregar un atributo hay que revisar lo heredado:
 \texttt{\_\_eq\_\_} mira todos los atributos y sirve igual, pero \texttt{\_\_repr\_\_} no
 mostraría el crédito, así que la subclase escribe el suyo.
@@ -349,7 +349,7 @@ parámetro va después de dos puntos, y el de lo que devuelve, después de una f
 \subsection{Quién las revisa}
 Python no. Al correr no compara nada: si \texttt{doble} es \mbox{\texttt{def doble(n: int) -\textgreater{} int:}} y devuelve
 \texttt{n * 2}, \texttt{doble(\textquotedbl{}ab\textquotedbl{})} da \texttt{\textquotedbl{}abab\textquotedbl{}} sin
-reclamar. Las lee un programa aparte, como \texttt{mypy}, que se instala con \texttt{pip} (sección~\ref{sec:modulos}) y
+reclamar. Las lee un programa aparte, como \texttt{mypy}\index{mypy@\texttt{mypy}}, que se instala con \texttt{pip} (sección~\ref{sec:modulos}) y
 revisa el código sin ejecutarlo; muchos editores hacen lo mismo mientras uno escribe. En el listado del final de esta sección, \texttt{mejor}
 devuelve \mbox{\texttt{Evaluacion | None}}. Quien escriba \texttt{curso.mejor().nota} recibe este aviso: \texttt{None} no tiene
 \texttt{nota}. Hay que guardarlo en una variable y preguntar por ella con \texttt{is None} antes de usarlo. Sin la anotación, eso se descubría el día
@@ -361,7 +361,7 @@ demás de este libro no las llevan.
 
 \subsection{Una clase que solo guarda datos}
 Hay clases que son poco más que sus atributos, y su \texttt{\_\_init\_\_} solo copia parámetros a \texttt{self}.
-\texttt{@dataclass}, que va en la línea de arriba (es un decorador: le agrega cosas a lo que está debajo), lee las
+\texttt{@dataclass}\index{dataclass@\texttt{dataclass}}, que va en la línea de arriba (es un decorador: le agrega cosas a lo que está debajo), lee las
 anotaciones de la clase (aquí son obligatorias: lo que no lleva una no es un dato del objeto) y escribe ese \texttt{\_\_init\_\_}. También un \texttt{\_\_repr\_\_} que muestra los datos y un
 \texttt{\_\_eq\_\_} que los compara, los que se hicieron a mano en la sección~\ref{sec:clases}.
 Tampoco revisa los tipos: \mbox{\texttt{Evaluacion(\textquotedbl{}Ana\textquotedbl{}, \textquotedbl{}seis\textquotedbl{})}} se crea igual.
@@ -393,14 +393,14 @@ reciente al final. Conviene leerlo de abajo hacia arriba: la última línea dice
 qué falló, la llamada de más abajo, dónde, y las de más arriba, cómo se llegó ahí.
 
 \subsection{Atrapar solo lo que se sabe arreglar}
-El código que puede fallar va en \texttt{try}, y qué hacer si falla, en \texttt{except}, con el
+El código que puede fallar va en \texttt{try}\index{try@\texttt{try}}, y qué hacer si falla, en \texttt{except}\index{except@\texttt{except}}, con el
 tipo de error que se espera:
 \begin{itemize}
   \item \texttt{except FileNotFoundError:} corre si el error es de ese tipo o de una subclase
         suya. Los demás siguen su camino.
         Con \texttt{except ValueError as error:} queda además en la variable \texttt{error}.
   \item \texttt{else:} corre si no hubo error.
-  \item \texttt{finally:} corre siempre, con error o sin él. Es para dejar las cosas en orden.
+  \item \texttt{finally:}\index{finally@\texttt{finally}} corre siempre, con error o sin él. Es para dejar las cosas en orden.
 \end{itemize}
 
 En el ejemplo, \texttt{promedio\_del\_archivo} responde \texttt{None} si el archivo no existe o está vacío,
@@ -410,7 +410,7 @@ sabe cuál era, y un promedio calculado sin ella sería falso. Por eso es mala i
 esconde los errores propios, como un nombre mal escrito.
 
 \subsection{Lanzar los propios}
-Con \texttt{raise} una función avisa que no puede cumplir. La otra opción es devolver un valor
+Con \texttt{raise}\index{raise@\texttt{raise}} una función avisa que no puede cumplir. La otra opción es devolver un valor
 especial, como el $-1$ de las búsquedas del capítulo~\ref{chap:algoritmos}. Sirve cuando no
 encontrar es una respuesta normal, y su riesgo es que alguien lo use sin mirar:
 \texttt{datos[-1]} existe, y es el último. Un error no se puede pasar por alto así. A veces basta un error de Python con un
@@ -421,10 +421,10 @@ también quien solo espera ese. Con \texttt{from error} queda dicho que ese
 otro error fue la causa, y el \emph{traceback} muestra los dos.
 
 \subsection{\texttt{with}: cerrar lo que se abrió}
-Un archivo abierto hay que cerrarlo, también si algo falla entremedio. \texttt{with} se encarga:
+Un archivo abierto hay que cerrarlo, también si algo falla entremedio. \texttt{with}\index{with@\texttt{with}} se encarga:
 al salir del bloque lo cierra, haya terminado bien, con un \texttt{return} o con un error. Sirve
-con cualquier objeto que tenga dos métodos especiales: \texttt{\_\_enter\_\_}, que corre al
-entrar y entrega lo que recibe el \texttt{as}, y \texttt{\_\_exit\_\_}, que corre al salir y
+con cualquier objeto que tenga dos métodos especiales: \texttt{\_\_enter\_\_}\index{__enter__@\texttt{\_\_enter\_\_}}, que corre al
+entrar y entrega lo que recibe el \texttt{as}, y \texttt{\_\_exit\_\_}\index{__exit__@\texttt{\_\_exit\_\_}}, que corre al salir y
 recibe el error, si hubo. Si \texttt{\_\_exit\_\_} devuelve algo verdadero, el error se da por
 resuelto y no sigue; lo normal es dejarlo pasar, como hace \texttt{Seguimiento}.
 
@@ -439,8 +439,8 @@ lista ocupa cientos de megas. Un \textbf{generador}\index{generador}\index{gener
 a medida que se los piden.
 
 \subsection{\texttt{yield}: entregar y quedar en pausa}
-Una función que tiene un \texttt{yield} en su cuerpo es un generador, y llamarla no corre nada:
-devuelve un objeto que está al principio, en pausa. Cada \texttt{next} lo hace avanzar hasta el
+Una función que tiene un \texttt{yield}\index{yield@\texttt{yield}} en su cuerpo es un generador, y llamarla no corre nada:
+devuelve un objeto que está al principio, en pausa. Cada \texttt{next}\index{next@\texttt{next}} lo hace avanzar hasta el
 \texttt{yield} que sigue, que entrega su valor y lo deja en pausa otra vez, con todas sus variables
 como estaban. Cuando la función termina, \texttt{next} lanza \texttt{StopIteration}.
 
@@ -452,7 +452,7 @@ mismo. Por eso una lista se puede recorrer muchas veces y un generador, una.
 
 Como cada valor se calcula cuando se pide, la secuencia puede no tener fin. \texttt{contar} es un
 \texttt{while True} y no cuelga el programa: quien lo recorre decide cuándo parar, con un
-\texttt{break} o con \texttt{islice}, que toma los primeros que se le pidan. Convertirlo en lista,
+\texttt{break} o con \texttt{islice}\index{islice@\texttt{islice}}, que toma los primeros que se le pidan. Convertirlo en lista,
 en cambio, sigue hasta que se acaba la memoria.
 
 \subsection{Encadenar pasos}
@@ -467,7 +467,7 @@ Para un paso corto no hace falta una función. Una \textbf{expresión generadora
 paréntesis, y \texttt{sum(x * x for x in valores)} suma sin armar la lista. Con \texttt{any} y
 \texttt{all} además se ahorra trabajo, porque dejan de pedir apenas saben la respuesta.
 
-Y para entregar todo lo que entrega otro generador está \texttt{yield from}. En \texttt{hojas}, que es
+Y para entregar todo lo que entrega otro generador está \texttt{yield from}\index{yield from@\texttt{yield from}}. En \texttt{hojas}, que es
 recursiva, un \texttt{yield hojas(rama)} entregaría el generador mismo, sin recorrer, en vez de sus
 hojas. Hace lo mismo que \texttt{aplanar\_recursivo} (sección~\ref{sec:pilas}), con el mismo límite de
 profundidad, pero sin esperar a tener la lista completa.
@@ -496,7 +496,7 @@ muchos y basta con verlos pasar.
 \section{Módulos y Paquetes}
 \label{sec:modulos}
 Un programa de más de unas pantallas se reparte en varios archivos. En Python cada archivo \texttt{.py} es un
-\textbf{módulo}\index{modulo@módulo}\index{module|see{módulo}} (\emph{module}), y lo que define se usa desde otro con \texttt{import}. En la sección~\ref{sec:pilas} ya
+\textbf{módulo}\index{modulo@módulo}\index{module|see{módulo}} (\emph{module}), y lo que define se usa desde otro con \texttt{import}\index{import@\texttt{import}}. En la sección~\ref{sec:pilas} ya
 pasó: \texttt{aplanar.py} usa la clase \texttt{Pila}, y su primera línea de código es
 \mbox{\texttt{from pila import Pila}}.
 
@@ -519,7 +519,7 @@ además \mbox{\texttt{from math import *}}, que trae casi todos (no los que part
 de dónde salió ninguno.
 
 \subsection{Dónde lo busca}
-Python revisa una lista de carpetas, \texttt{sys.path}, y se queda con el primero que calza. La primera es la
+Python revisa una lista de carpetas, \texttt{sys.path}\index{sys.path@\texttt{sys.path}}, y se queda con el primero que calza. La primera es la
 del archivo que se ejecutó, así que ese archivo encuentra a sus vecinos. Después vienen la
 biblioteca estándar y lo que se haya instalado. De ahí sale un error clásico: con un archivo propio que se
 llame \texttt{random.py}, \mbox{\texttt{import random}} trae ese y no el de Python, y
@@ -546,7 +546,7 @@ paquete. Por eso falla al correrlo suelto, con \texttt{python3 tienda/boleta.py}
 desde la carpeta en que uno está, que aquí es la de \texttt{main.py}.
 
 \subsection{Los de otros y los entornos virtuales}
-Los paquetes de otras personas se instalan con \texttt{pip}, desde el índice \emph{PyPI}\index{pypi@PyPI}. Conviene hacerlo en
+Los paquetes de otras personas se instalan con \texttt{pip}\index{pip@\texttt{pip}}, desde el índice \emph{PyPI}\index{pypi@PyPI}. Conviene hacerlo en
 un \textbf{entorno virtual}\index{entorno virtual}\index{virtual environment|see{entorno virtual}} (\emph{virtual environment}): una carpeta con su propio Python y sus propios
 paquetes, una por proyecto. Así, dos proyectos pueden usar versiones distintas de lo mismo, y borrar la carpeta
 deja todo como estaba.
@@ -568,8 +568,8 @@ programa cambia se corren todas y avisan si se echó a perder algo que funcionab
 este libro tiene las suyas.
 
 \subsection{Escribir y correr una}
-Una prueba es una función con un \texttt{assert}, que no hace nada si lo que sigue es verdadero y lanza
-\texttt{AssertionError} si no. Para correrlas se usa \texttt{pytest}, que no viene con Python: se instala con
+Una prueba es una función con un \texttt{assert}\index{assert@\texttt{assert}}, que no hace nada si lo que sigue es verdadero y lanza
+\texttt{AssertionError} si no. Para correrlas se usa \texttt{pytest}\index{pytest@\texttt{pytest}}, que no viene con Python: se instala con
 \texttt{pip install pytest} (sección~\ref{sec:modulos}). La orden \texttt{python3 -m pytest} busca, en la carpeta en que uno
 está y las de adentro, los archivos cuyo
 nombre calce con \texttt{test\_*.py}, donde el \texttt{*} es cualquier texto, corre en cada uno las funciones cuyo nombre empiece con \texttt{test} y dice cuáles fallaron.
