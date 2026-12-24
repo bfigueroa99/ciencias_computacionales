@@ -986,3 +986,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #103
 - Siguiente: CORRECCION, releer Python contra lo que hace CPython hoy.
+
+## Loop 89 · CORRECCION · 2026-12-24
+
+- Qué: «Mutables e inmutables» explica que `[[0] * 3] * 2` es la misma fila dos veces y cómo se hacen filas distintas; `subconjuntos.py` ya no repite la expresión que lee una máscara.
+- Por qué: la tabla de escrituras cortas decía «el contenido repetido» sin avisar la trampa; y la expresión repetida obligaba a leer dos veces lo más difícil del ejemplo.
+- Verificación: una prueba de las filas; las de `subconjuntos.py` no cambian, y la revisión comparó lo que devuelve con lo de antes en 24 000 casos; `python3 loop/loop.py puerta` → VERDE con 659 pruebas (base 659) y `pdf: el PDF compila (96 páginas, 0 cajas desbordadas, base 0)` (base anterior, 658).
+- Rinde: producto
+- Skills: revision-adversaria; de turno code-simplification (encontró la expresión duplicada y le puso nombre)
+- Revisión: subagente (sin hallazgos que bloqueen; tres precisiones de texto, tomadas)
+- Issues: sin pedidos
+- PR: #104
+- Siguiente: CONTENIDO, anotaciones de tipos y `dataclass` en Python.
