@@ -172,6 +172,10 @@ otro, y lo mismo pasa con la lista que una función recibe como argumento. Para 
 sorprender a quien llama, una función puede devolver una colección nueva en vez de
 modificar la que recibe.
 
+Repetir tampoco copia. \mbox{\texttt{filas = [[0] * 3] * 2}} parece una tabla de dos filas, pero es la misma fila dos
+veces: después de \mbox{\texttt{filas[0][0] = 7}}, las dos parten con 7. Para tener filas distintas se hace una en cada vuelta, con la
+comprensión de la sección~\ref{sec:valores}: \mbox{\texttt{[[0] * 3 for \_ in range(2)]}}.
+
 \lstinputlisting[language=Python, caption={Tipos de datos: comparar \texttt{float}, copiar o modificar listas, quitar repetidos}]{code/python/tipos.py}
 
 \section{Funciones}
@@ -222,6 +226,7 @@ la contiene, y con \texttt{global}, que es el del módulo. En general es mejor d
 valor que cambiar algo de afuera: la función se entiende y se prueba sola.
 
 \subsection{Las funciones son valores}
+\label{sec:valores}
 Una función se puede guardar en una variable, pasar como argumento y devolver. Ya se usó en
 este libro: los ordenamientos reciben una función \texttt{clave}. Para una función de una
 sola expresión existe \texttt{lambda}, sin nombre: \texttt{lambda x: x * 2}.
@@ -238,7 +243,7 @@ el resultado para cada elemento. Si termina con un \texttt{if}, entran solo los 
 \mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
 por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
 variable no se usa, por costumbre se llama \texttt{\_}: \mbox{\texttt{[[] for \_ in range(3)]}} da
-tres listas vacías distintas.
+tres listas vacías distintas, y no tres veces la misma.
 
 \lstinputlisting[language=Python, caption={Funciones: argumentos, valores por omisión y clausuras}]{code/python/funciones.py}
 
