@@ -208,7 +208,7 @@ con_tex = pytest.mark.skipif(not shutil.which("pdflatex"), reason="sin TeX Live 
 def _log_de_compilar(carpeta, cuerpo):
     """Lo que TeX escribe en el .log al compilar `cuerpo` con el preámbulo del libro."""
     (carpeta / "prueba.tex").write_text(
-        r"\documentclass[12pt,a4paper]{book}\input{structure/preamble}\begin{document}" + cuerpo + r"\end{document}",
+        r"\documentclass[12pt,a4paper,openany]{book}\input{structure/preamble}\begin{document}" + cuerpo + r"\end{document}",
         encoding="utf-8")
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "prueba.tex"], cwd=carpeta, capture_output=True, timeout=120,
                    env={**os.environ, "TEXINPUTS": f"{LIBRO}:"})
@@ -245,7 +245,7 @@ def test_los_marcadores_llevan_a_cada_indice_y_dicen_lo_que_dice_el_titulo(tmp_p
                if re.match(r"\\(tableofcontents|(lst)?listof\w+)", l)]
     titulos = [l for r in TEX for _, l in lineas_de_codigo_tex(r) if re.match(r"\\(chapter|(sub)*section)\{", l)]
     assert len(pedidos) == 4 and len(titulos) > 100
-    log = _log_de_compilar(tmp_path, "\n".join(pedidos + titulos))
+    log = _log_de_compilar(tmp_path, "\\pdfcompresslevel=0 \\pdfobjcompresslevel=0 Portada.\n" + "\n".join(pedidos + titulos))
     assert "Token not allowed in a PDF string" not in log, "usa \\texorpdfstring{fórmula}{texto}"
     marcadores = [
         re.sub(rb"\\(\d{3}|.)", lambda m: bytes([int(m[1], 8)]) if len(m[1]) == 3 else m[1], bytes.fromhex(crudo)).decode("utf-16")
@@ -253,6 +253,14 @@ def test_los_marcadores_llevan_a_cada_indice_y_dicen_lo_que_dice_el_titulo(tmp_p
     assert marcadores[:4] == ["Índice general", "Índice de figuras", "Índice de tablas", "Índice de listados"]
     assert len(marcadores) == 4 + len(titulos)
     assert any(m.endswith("¿Se puede más rápido que n log n?") for m in marcadores)
+    # A qué página lleva cada uno: tras la portada, un índice por página
+    pdf = (tmp_path / "prueba.pdf").read_bytes().decode("latin-1")
+    partes = re.split(r"^(?:% )?(\d+) 0 obj$", pdf, flags=re.M)  # con «% », los que van dentro de otro
+    objetos = dict(zip(partes[1::2], partes[2::2]))
+    paginas = [n for n, o in objetos.items() if o.startswith("\n<<\n/Type /Page\n")]
+    destinos = dict(re.findall(r"\((indice-[^)]*)\) (\d+) 0 R", pdf))
+    en = {nombre: paginas.index(re.search(r"/D \[(\d+) 0 R", objetos[n])[1]) for nombre, n in destinos.items()}
+    assert [en[nombre] for nombre in sorted(en)] == [1, 2, 3, 4]
 
 
 @con_tex
