@@ -1022,3 +1022,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #106
 - Siguiente: EJEMPLOS, un laberinto: un grafo que no se escribe, se calcula.
+
+## Loop 92 · EJEMPLOS · 2026-12-24
+
+- Qué: salir de un laberinto (`laberinto.py`): el grafo no se escribe, sus vecinos se calculan; con su sección y una figura de los pasos a cada lugar.
+- Por qué: todos los grafos del libro estaban en un `dict`, y muchos de los que uno encuentra son un mapa o un tablero.
+- Verificación: contra seguir todos los caminos en 150 laberintos al azar y contra `grafos.py` con el mismo grafo escrito; `mutar.py`: 40 cambios, 2 sin notar y equivalentes; `python3 loop/loop.py puerta` → VERDE con 688 pruebas (base 688) y `pdf: el PDF compila (100 páginas, 0 cajas desbordadas, base 0)` (base anterior, 669).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz (el dato va en cada casilla y se resalta solo el camino)
+- Revisión: subagente (listo con reservas: el texto prometía mirar solo una parte del grafo y el código lo recorre entero; aclarado)
+- Issues: sin pedidos
+- PR: #107
+- Siguiente: CORRECCION, o FORMATO con el marcador «n logn».
