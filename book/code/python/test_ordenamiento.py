@@ -102,6 +102,13 @@ def test_la_mezcla_no_pasa_de_n_log_n(numeros):
     assert 256 * 8 // 2 <= _comparaciones(ordenar_mezcla, numeros) <= 256 * 8
 
 
+def test_el_rapido_compara_cerca_del_doble_que_la_mezcla():
+    rng = random.Random(75)
+    listas = [rng.sample(range(1000), 1000) for _ in range(20)]
+    rapido, mezcla = (sum(_comparaciones(f, datos) for datos in listas) for f in (ordenar_rapido, ordenar_mezcla))
+    assert 1.8 < rapido / mezcla < 2.2
+
+
 def test_las_cuentas_de_comparaciones_del_libro():
     casi = [2, 3, 4, 5, 1]
     assert (_comparaciones(ordenar_insercion, casi), _comparaciones(ordenar_burbuja, casi)) == (7, 10)

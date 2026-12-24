@@ -408,15 +408,16 @@ con el 2 de pivote, el 1 pasa adelante. El otro lado es solo el 5, y la lista qu
 
 Todo pasa dentro de la misma lista. \texttt{\_partir} la recorre una vez y la mantiene en cuatro tramos: los
 menores, los iguales al pivote, los que no ha mirado y los mayores. Cada elemento que mira va a uno de los otros
-tres, con un intercambio a lo más. Los iguales al pivote no se vuelven a tocar, y por eso una lista con muchos
-repetidos es de las fáciles.
+tres, con un intercambio a lo más. Al terminar, los iguales al pivote ya están en su lugar y no entran a ninguno de
+los lados, y por eso una lista con muchos repetidos es de las fáciles.
 
 \textbf{Costo.} Partir $n$ elementos cuesta $O(n)$. Si el pivote deja lados parecidos, hay unos $\log_2 n$ niveles,
 como en la mezcla, y el total es $O(n \log n)$. Si el pivote es siempre el menor o el mayor, cada vuelta saca uno
 solo: $n + (n-1) + \dots + 2$, que es $O(n^2)$. Les pasa a las versiones que eligen siempre el
 primero, justo cuando la lista ya venía ordenada. Eligiendo \textbf{al azar} ninguna lista es mala de por sí: haría falta mala suerte muchas veces seguidas.
-En promedio, con elementos distintos, mira un elemento menos de $1{,}39\, n \log_2 n$ veces: algo más que las
-comparaciones de la mezcla, pero del mismo orden. No hacen falta pivotes perfectos. Si cada uno dejara un décimo de
+En promedio, con más de dos elementos y todos distintos, mira un elemento menos de $1{,}39\, n \log_2 n$ veces. Como en
+cada mirada compara una o dos veces, con mil elementos hace cerca del doble de comparaciones que la mezcla: más, pero
+del mismo orden. No hacen falta pivotes perfectos. Si cada uno dejara un décimo de
 la lista a un lado y el resto al otro, los niveles serían más, pero seguirían creciendo como $\log n$.
 
 \textbf{Memoria.} No necesita otra lista para juntar (la copia del código es solo para no tocar la original).
@@ -424,13 +425,13 @@ Lo que ocupa son las llamadas pendientes. El código llama a la función para el
 mismo ciclo con el largo. Como el corto mide a lo más la mitad, nunca hay más de $\log_2 n$ llamadas
 una dentro de otra, además de la primera, ni con la peor suerte: $O(\log n)$.
 
-\textbf{No es estable}: los intercambios pasan un elemento por encima de otros sin mirarlos. Con
+\textbf{No es estable}: los intercambios pasan un elemento por encima de otros con su misma clave. Con
 \mbox{\texttt{[(2, \textquotedbl{}a\textquotedbl{}), (2, \textquotedbl{}b\textquotedbl{}), (1, \textquotedbl{}c\textquotedbl{})]}} y el número como clave, el 1 se cambia con el primer 2, y
 la \texttt{b} queda antes que la \texttt{a}.
 
 ¿Por qué se usa, si la mezcla no tiene caso malo? Porque no necesita una segunda lista, y mover los
 datos dentro de la misma suele ser más rápido. La versión que trae el compilador GCC
-para \texttt{std::sort}, de C++, parte así, y si la recursión se hace muy honda cambia al montículo de la
+para \texttt{std::sort}, de C++, empieza con un ordenamiento rápido (elige el pivote de otra manera), y si la recursión se hace muy honda cambia al montículo de la
 sección~\ref{sec:monticulos}, que no tiene caso malo.
 
 \lstinputlisting[language=Python, caption={Ordenamiento rápido, con pivote al azar}]{code/python/rapido.py}
