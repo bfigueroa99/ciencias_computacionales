@@ -174,8 +174,9 @@ modificar la que recibe.
 
 Repetir tampoco copia lo de adentro. \mbox{\texttt{filas = [[0] * 3] * 2}} parece una tabla de dos filas, pero es la misma fila dos
 veces: después de \mbox{\texttt{filas[0][0] = 7}}, las dos parten con 7. (Repetir el 0 no trae problemas, porque es
-inmutable.) Para tener filas distintas se hace una en cada vuelta, con la
-comprensión de la sección~\ref{sec:valores}: \mbox{\texttt{[[0] * 3 for \_ in range(2)]}}.
+inmutable.) Para tener filas distintas se hace una en cada vuelta,
+con una comprensión (sección~\ref{sec:valores}):
+\begin{center}\texttt{filas = [[0] * 3 for \_ in range(2)]}\end{center}
 
 \lstinputlisting[language=Python, caption={Tipos de datos: comparar \texttt{float}, copiar o modificar listas, quitar repetidos}]{code/python/tipos.py}
 
