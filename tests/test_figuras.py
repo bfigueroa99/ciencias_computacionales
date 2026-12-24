@@ -47,6 +47,7 @@ _NOTA = re.compile(rf"\\node\[nota(?:, anchor=\w+)?\] at {_LUGAR} \{{(?P<rotulo>
 _LINEA = re.compile(r"\\draw\[(?P<estilo>[^\]]*)\] \((?P<de>\w+)\) -- (?:node\[largo\] \{(?P<rotulo>[^{}]*)\} )?\((?P<a>\w+)\);")
 _BARRA = re.compile(rf"\\draw\[barra(?P<elegida>, elegida)?\] \((?P<desde>{_NUMERO}), (?P<y>{_NUMERO})\) rectangle "
                     rf"node \{{(?P<rotulo>[^{{}}]*)\}} \((?P<hasta>{_NUMERO}), (?P<y2>{_NUMERO})\);")
+ORDENES = (_NODO, _NOTA, _LINEA, _BARRA)
 _CICLO = re.compile(r"\\foreach (?P<variables>[\\\w/]+) in \{(?P<valores>[^{}]*)\}\s*(?P<cuerpo>\\(?:node|draw)[^;]*;)")
 
 
@@ -100,7 +101,7 @@ def interpretar(texto):
         barras[m["rotulo"]] = Barra(float(m["desde"]), float(m["hasta"]), float(m["y"]), bool(m["elegida"]))
     lineas = [Linea(nombres[m["de"]], nombres[m["a"]], m["rotulo"] or "", m["estilo"]) for m in _LINEA.finditer(dibujo)]
     # Lo que quede sin leer es algo que nadie estaría revisando.
-    for orden in (_NODO, _NOTA, _LINEA, _BARRA):
+    for orden in ORDENES:
         dibujo = orden.sub("", dibujo)
     assert not dibujo.strip(), f"la prueba no sabe leer: {dibujo.strip()}"
     leyenda = re.search(r"\\caption\[[^\]]*\]\{(.*)\}\s*\\label", texto, re.S).group(1)
@@ -387,8 +388,9 @@ def test_el_readme_nombra_las_ordenes_que_se_saben_leer():
     ordenes = re.findall(r"`(\\(?:node|draw)[^`]*;)`", texto)
     for letra, numero in (("(x, y)", "(0, 0)"), ("(x2, y2)", "(1, 0.6)")):
         ordenes = [o.replace(letra, numero) for o in ordenes]
-    leidas = [[patron for patron in (_NODO, _NOTA, _LINEA, _BARRA) if patron.fullmatch(o)] for o in ordenes]
-    assert leidas == [[_NODO], [_NOTA], [_LINEA], [_BARRA]]
+    assert [[patron for patron in ORDENES if patron.fullmatch(o)] for o in ordenes] == [[patron] for patron in ORDENES]
+    cuantas = {4: "cuatro", 5: "cinco", 6: "seis"}[len(ORDENES)]
+    assert f"sabe leer {cuantas} órdenes" in " ".join(texto.split())
 
 
 def test_toda_figura_y_tabla_se_nombra_en_el_texto():
