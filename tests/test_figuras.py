@@ -345,6 +345,9 @@ def _laberinto(figura):
         (c, round(-0.6 * f, 6)): Casilla(r"\#" if letra == "#" else str(pasos[f, c]), (f, c) in camino)
         for f, fila in enumerate(MAPA) for c, letra in enumerate(fila)}
     assert not figura.nodos and not figura.lineas and not figura.notas
+    alto, ancho = len(MAPA) - 1, len(MAPA[0]) - 1
+    assert camino[-1] == (alto, ancho)
+    assert f"La salida, abajo a la derecha, está a {len(camino) - 1}." in " ".join(map(_sin_comentarios, CAPITULOS))
     assert figura.leyenda == (r"El laberinto del ejemplo. Cada número dice a cuántos pasos está de la entrada, que es el 0, y "
                               r"\texttt{\#} es muro. En gris, un camino más corto hasta la salida.")
 

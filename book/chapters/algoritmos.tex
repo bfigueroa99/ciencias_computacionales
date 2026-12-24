@@ -216,7 +216,7 @@ Con ocho reinas, para la primera respuesta basta preguntar 876 veces si una casi
 que hay, 15\,720. Igual sigue siendo exponencial: con 10 reinas ya son 348\,150 para pedirlas todas, y
 cada reina más multiplica el trabajo. Lo que se gana depende de cuánto se \emph{poda}\index{poda}: mientras antes se
 note que un camino no sirve, más se ahorra. Así se resuelven
-también un sudoku o un laberinto. Y la suma exacta, cuando los números son positivos: se corta apenas lo que
+también un sudoku o un laberinto (cualquier salida; para la más corta, la sección~\ref{sec:laberinto}). Y la suma exacta, cuando los números son positivos: se corta apenas lo que
 va sumado se pasa del objetivo.
 
 \lstinputlisting[language=Python, caption={Las $n$ reinas, probando y volviendo atrás}]{code/python/reinas.py}
@@ -1130,12 +1130,12 @@ menor cantidad de aristas ya no es el camino más barato, y BFS no alcanza: para
 \subsection{Un grafo que no está escrito: salir de un laberinto}
 \label{sec:laberinto}
 A veces nadie anotó el grafo, y tampoco hace falta. En un laberinto dibujado en una cuadrícula los nodos son los lugares por donde
-se puede pasar, y dos están unidos si uno está justo arriba, abajo o al lado del otro. En vez de guardar esa lista, una
-función la calcula cuando se la piden: \texttt{vecinos} recibe un lugar, prueba los cuatro que lo rodean y descarta los que
+se puede pasar, y dos están unidos si uno está justo arriba, abajo o al lado del otro. En vez de guardar los vecinos de cada uno, una
+función los calcula cuando se los piden: \texttt{vecinos} recibe un lugar, prueba los cuatro que lo rodean y descarta los que
 son muro o se salen del mapa. Lo demás es el recorrido en anchura de siempre.
 
 La figura~\ref{fig:laberinto} muestra a cuántos pasos de la entrada queda cada lugar. Los números crecen como una mancha de agua: primero
-todos los 1, después todos los 2. La salida está a 10. Para saber por dónde se va no hace falta anotar desde dónde se llegó a
+todos los 1, después todos los 2. La salida, abajo a la derecha, está a 10. Para saber por dónde se va no hace falta anotar desde dónde se llegó a
 cada uno, basta volver desde la salida: al lado de un 10 siempre hay un 9, al lado de ese un 8, y así hasta el 0. Si hay dos,
 cualquiera sirve.
 
@@ -1159,8 +1159,9 @@ cualquiera sirve.
 \end{figure}
 
 La misma idea sirve cuando el grafo es demasiado grande para escribirlo. En un juego como el puzle de quince fichas, cada nodo es una
-posición del tablero y sus vecinos, las que quedan tras una jugada. Desde una se puede llegar a más de diez billones, pero solo se calculan las
-que el recorrido alcanza a mirar.
+posición del tablero y sus vecinos, las que quedan tras una jugada. Desde una se puede llegar a más de diez billones. Ahí hay
+que parar apenas aparece la que se busca, como hace \texttt{camino\_con\_menos\_aristas}: así solo se calculan las que se
+alcanzan a mirar. \texttt{pasos\_desde} no para, porque aquí se quería el número de todos los lugares.
 
 \lstinputlisting[language=Python, caption={Salir de un laberinto con la menor cantidad de pasos}]{code/python/laberinto.py}
 
