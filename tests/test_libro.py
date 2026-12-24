@@ -713,3 +713,45 @@ def test_lo_que_el_texto_dice_de_las_escrituras_cortas():
     a, b = 1, 2
     a, b = b, a
     assert (a, b) == (2, 1)
+
+
+def test_los_readme_nombran_los_paquetes_que_el_libro_usa():
+    # makeidx y bookmark entraron al preámbulo y la lista del README siguió igual: nadie la comparaba
+    preambulo = "".join(sin_comentarios(linea) + "\n" for archivo in (LIBRO / "main.tex", LIBRO / "structure/preamble.tex")
+                        for linea in archivo.read_text("utf-8").splitlines())
+    usa = {p.strip() for lista in re.findall(r"\\usepackage(?:\[[^]]*\])?\{([^}]*)\}", preambulo) for p in lista.split(",")}
+    leeme = (LIBRO / "README.md").read_text("utf-8")
+    parrafo = leeme[leeme.index("usa estos paquetes de LaTeX"):leeme.index("Desde esta carpeta")]
+    assert set(re.findall(r"`([^`]+)`", parrafo)) == usa
+
+    # y los de apt son los que instala `entorno --instalar`
+    raiz = LIBRO.parent
+    del_loop = re.search(r"PAQUETES_TEX = \(([^)]*)\)", (raiz / "loop/loop.py").read_text("utf-8"))[1]
+    de_apt = set(re.findall(r'"([^"]+)"', del_loop))
+    raices = re.search(r"apt-get install (.*?)\ncd ", (raiz / "README.md").read_text("utf-8"), re.S)[1]
+    assert set(raices.replace("\\", " ").split()) == de_apt
+    assert set(re.search(r"bastan los paquetes\s+`([^`]+)`", leeme)[1].split()) == de_apt
+
+
+@con_tex
+@pytest.mark.skipif(not shutil.which("latexmk"), reason="sin latexmk (la puerta lo exige)")
+def test_latexmk_c_borra_lo_que_genero_y_deja_el_pdf(tmp_path):
+    # Los README lo prometen, y quedaban main.lol y el .aux de cada capítulo
+    (tmp_path / "chapters").mkdir()
+    (tmp_path / "anexos").mkdir()
+    (tmp_path / "anexos/dos.tex").write_text("\\chapter{Dos}\n")
+    (tmp_path / "chapters/uno.tex").write_text("\\chapter{Uno}\n\\begin{lstlisting}[caption=T]\nx\n\\end{lstlisting}\n")
+    (tmp_path / "main.tex").write_text(
+        "\\documentclass{report}\n\\usepackage{listings}\n\\begin{document}\n"
+        "\\tableofcontents\n\\lstlistoflistings\n\\include{chapters/uno}\n\\include{anexos/dos}\n\\end{document}\n")
+    shutil.copy(LIBRO / ".latexmkrc", tmp_path)
+    escritos = {".latexmkrc", "main.tex", "chapters/uno.tex", "anexos/dos.tex"}
+
+    def archivos():
+        return {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_file()}
+
+    subprocess.run(["latexmk", "-pdf", "-interaction=batchmode", "main.tex"], cwd=tmp_path, capture_output=True,
+                   timeout=120, check=True)
+    assert {"main.lol", "chapters/uno.aux"} <= archivos()
+    subprocess.run(["latexmk", "-c"], cwd=tmp_path, capture_output=True, timeout=60, check=True)
+    assert archivos() == escritos | {"main.pdf"}

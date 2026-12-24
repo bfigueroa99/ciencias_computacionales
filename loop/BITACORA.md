@@ -1034,3 +1034,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #107
 - Siguiente: CORRECCION, o FORMATO con el marcador «n logn».
+
+## Loop 93 · CORRECCION · 2026-12-24
+
+- Qué: `book/README.md` nombra todos los paquetes del preámbulo (faltaban `bookmark` y `makeidx`) y qué pruebas necesitan TeX; y `latexmk -c` borra lo que los README prometen, con `book/.latexmkrc`.
+- Por qué: comparar los README con lo que describen; corriendo la orden quedaban `main.lol` y los `.aux` de los capítulos.
+- Verificación: `latexmk -c` corrido sobre una copia del libro deja las fuentes y el PDF; dos pruebas nuevas; `python3 loop/loop.py puerta` → VERDE con 690 pruebas (base 690) y `pdf: el PDF compila (100 páginas, 0 cajas desbordadas, base 0)` (base anterior, 688).
+- Rinde: producto
+- Skills: revision-adversaria; de turno living-docs-governance (cada lista del README quedó comparada con su fuente en vez de solo corregida)
+- Revisión: subagente (listo con reservas: solo limpiaba `chapters/`; ahora cualquier carpeta)
+- Issues: sin pedidos
+- PR: #108
+- Siguiente: CONTENIDO, archivos y JSON en Python.
