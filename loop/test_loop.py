@@ -729,13 +729,15 @@ class PuertaALaVez(unittest.TestCase):
             self.assertEqual((codigo, sello), (loop.OK, hay), lineas)
 
     def test_ctrl_c_corta_lo_que_esta_corriendo(self):
-        guion = ("import argparse, importlib.util, sys\n"
+        guion = ("import argparse, importlib.util, signal\n"
+                 "signal.signal(signal.SIGINT, signal.default_int_handler)\n"  # `puerta &` desde un guion la hereda ignorada
                  f"e = importlib.util.spec_from_file_location('l', {str(AQUI / 'loop.py')!r})\n"
                  "l = importlib.util.module_from_spec(e); e.loader.exec_module(l)\n"
                  "nada = lambda *a, **k: ('verde', 'ok')\n"
                  f"for p in {self.PASOS!r}: setattr(l, 'paso_' + p, nada)\n"
                  "def largo(*a, **k):\n"
-                 "    print('ya', flush=True); l.sh('sleep', '30'); l.sh('sleep', '30'); return 'verde', 'ok'\n"
+                 "    l.sh('true'); assert not l.HIJOS; print('ya', flush=True)\n"
+                 "    l.sh('sleep', '30'); l.sh('sleep', '30'); return 'verde', 'ok'\n"
                  "l.paso_pdf = largo\n"
                  "l.cmd_puerta(argparse.Namespace())\n")
         p = subprocess.Popen([sys.executable, "-c", guion], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
