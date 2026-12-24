@@ -3,8 +3,8 @@ CIFRAS = "0123456789abcdef"
 
 def en_base(n, base=2):
     """Escribe un entero desde 0 en otra base, de 2 a 16."""
-    if n < 0:
-        raise ValueError("solo desde 0")
+    if n < 0 or not 2 <= base <= 16:
+        raise ValueError("solo desde 0, y en base 2 a 16")
     if n == 0:
         return "0"
     cifras = []
@@ -16,6 +16,8 @@ def en_base(n, base=2):
 
 def desde_base(texto, base=2):
     """Lo contrario: el número que está escrito en esa base."""
+    if not texto:
+        raise ValueError("no hay cifras")
     n = 0
     for cifra in texto:
         n = n * base + CIFRAS[:base].index(cifra)

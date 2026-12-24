@@ -280,7 +280,7 @@ Para pasar un número a binario se divide por 2 una y otra vez, anotando los res
 1; queda 3 y sobra 0; queda 1 y sobra 1; queda 0 y sobra 1. Leídos del último al primero, 1101. Sirve igual con otra base. Para
 volver se parte de 0 y, por cada cifra, se multiplica por la base y se le suma: $0 \to 1 \to 3 \to 6 \to 13$.
 
-Con $n$ bits se escriben $2^n$ números distintos, del 0 al $2^n - 1$. Al revés, un número $n$ mayor que cero ocupa $\lfloor \log_2 n \rfloor + 1$ bits: es
+Con $k$ bits se escriben $2^k$ números distintos, del 0 al $2^k - 1$. Al revés, un número $n$ mayor que cero ocupa $\lfloor \log_2 n \rfloor + 1$ bits: es
 cuántas veces se puede dividir por 2 antes de llegar a cero. Es la misma cuenta de la búsqueda binaria, que también va botando mitades.
 
 Ocho bits son un \textbf{byte}\index{byte}, con valores de 0 a 255. Como en binario salen largos, se suelen escribir en \textbf{hexadecimal}\index{hexadecimal}
@@ -289,8 +289,8 @@ un byte son dos: 1111 1111 es \texttt{ff}. En Python se escriben \texttt{0b1101}
 \texttt{hex(255)} dan el texto, y \mbox{\texttt{int(\textquotedbl{}1101\textquotedbl{}, 2)}} lo lee.
 
 \subsection{Operar bit a bit}
-Hay operaciones que miran cada bit por separado (tabla~\ref{tab:bits}). Cada una es una sola instrucción del procesador si el número cabe en una de
-sus casillas, hoy casi siempre de 64 bits.
+Hay operaciones que miran cada bit por separado (tabla~\ref{tab:bits}). Para el procesador cada una es una sola instrucción, si el número cabe en los
+64 bits con que suele trabajar.
 \begin{table}[htbp]
   \centering
   \caption{Operaciones bit a bit, con 12 (1100) y 10 (1010)}
@@ -321,18 +321,20 @@ tenga a su derecha pasan a 1, y lo demás no cambia; el \texttt{\&} deja solo lo
 
 \subsection{Los negativos y el entero máximo}
 Con 8 bits hay 256 combinaciones, y para tener negativos se reparten: del $-128$ al 127. En el \textbf{complemento a dos}\index{complemento a dos}\index{two's complement|see{complemento a dos}}
-(\emph{two's complement}), el que usan casi todas las máquinas, $-5$ se guarda como $256 - 5 = 251$, que es 11111011. Es la gracia del sistema: el
+(\emph{two's complement}), el que usan casi todas las máquinas, $-5$ se guarda como $256 - 5 = 251$, que es 11111011. Al leerlo, los que
+parten con un 1 (del 128 al 255) son los negativos, y se les resta 256. Es la gracia del sistema: el
 procesador suma sin preguntar por el signo. $5 + 251$ da 256, que necesita un bit más; ese no cabe, se pierde, y queda 0.
 
-Por lo mismo, si una suma se pasa del máximo cae del otro lado: con 8 bits, $127 + 1$ da $-128$. Es un \textbf{desborde}\index{desborde}\index{overflow|see{desborde}}
+Por lo mismo, si una suma se pasa del máximo cae del otro lado: con 8 bits, $127 + 1$ da 10000000, que se lee $-128$. Es un \textbf{desborde}\index{desborde}\index{overflow|see{desborde}}
 (\emph{overflow}), y en lenguajes de enteros de tamaño fijo, como Java con los suyos de 32 bits, no avisa. En Python no pasa, porque sus enteros crecen lo que haga falta
 (sección~\ref{sec:tipossimples}). En JavaScript los números son todos de coma flotante, exactos solo hasta $2^{53}$: ahí
-\texttt{9007199254740993} se guarda como \texttt{9007199254740992}. (Para enteros más grandes tiene otro tipo, \texttt{BigInt}.)
+\texttt{9007199254740993} se guarda como \texttt{9007199254740992}. (Para enteros más grandes tiene otro tipo, \texttt{BigInt}.) Y
+sus operaciones bit a bit usan solo 32 bits: \mbox{\texttt{5000000000 \textgreater{}\textgreater{} 1}} da 352516352, y no la mitad.
 
-\subsection{Por qué 0,1 no es exacto}
+\subsection{Por qué un décimo no es exacto}
 Después de la coma cada lugar vale la mitad del anterior: $\frac{1}{2}$, $\frac{1}{4}$, $\frac{1}{8}$\ldots{} En binario, medio se escribe 0,1 y tres cuartos, 0,11: exactos. Un décimo, en cambio, no termina nunca:
-$0{,}00011001100\ldots$, con el 0011 repetido, igual que $\frac{1}{3}$ en base 10 es $0{,}333\ldots$ La máquina corta donde
-se le acaban los bits y guarda el más cercano:
+$0{,}00011001100\ldots$, con el 0011 repetido, igual que $\frac{1}{3}$ en base 10 es $0{,}333\ldots$ La máquina guarda
+el número más cercano que quepa en sus bits:
 \begin{center}\texttt{0.1 + 0.2 == 0.3} es \texttt{False}, y \texttt{0.5 + 0.25 == 0.75}, \texttt{True}.\end{center}
 Para plata se
 cuenta en enteros (pesos o centavos) o con el módulo \texttt{decimal}\index{decimal@\texttt{decimal}}, que calcula en base 10.

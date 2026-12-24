@@ -18,9 +18,12 @@ def test_en_base_como_las_de_python_y_de_vuelta(base, formato):
 def test_lo_que_no_se_puede_escribir_o_leer():
     with pytest.raises(ValueError):
         en_base(-1)
+    for base in (-2, 0, 1, 17):
+        with pytest.raises(ValueError):
+            en_base(5, base)
     with pytest.raises(ValueError):
         cuantos_unos(-1)
-    for texto, base in (("102", 2), ("1g", 16), ("-1", 2), ("8", 8)):
+    for texto, base in (("", 2), ("102", 2), ("1g", 16), ("-1", 2), ("8", 8)):
         with pytest.raises(ValueError):
             desde_base(texto, base)
 
@@ -44,10 +47,15 @@ def test_cuantos_unos_da_una_vuelta_por_cada_uno():
 def test_complemento_a_dos_es_lo_que_guarda_la_maquina():
     for n in range(-128, 128):
         assert complemento_a_dos(n) == f"{struct.pack('b', n)[0]:08b}"
-    assert complemento_a_dos(-5, 32) == f"{int.from_bytes(struct.pack('>i', -5), 'big'):032b}"
-    for n in (-129, 128):
-        with pytest.raises(OverflowError):
-            complemento_a_dos(n)
+    for bits, codigo in ((8, ">b"), (16, ">h"), (32, ">i"), (64, ">q")):
+        tope = 2 ** (bits - 1)
+        for n in (-tope, -1000 % tope - tope, -5, -1, 0, 5, tope - 1):
+            guardado = int.from_bytes(struct.pack(codigo, n), "big")
+            assert complemento_a_dos(n, bits) == format(guardado, f"0{bits}b")
+            assert (guardado - 2**bits if guardado >= tope else guardado) == n  # cómo se lee
+        for n in (-tope - 1, tope):
+            with pytest.raises(OverflowError):
+                complemento_a_dos(n, bits)
 
 
 def test_las_cuentas_del_texto():
