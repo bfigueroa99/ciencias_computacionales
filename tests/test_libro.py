@@ -631,7 +631,7 @@ def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
         return re.sub(r"\\([{}%_])", r"\1", texto)
 
     filas = [fila.split(" & ") for fila in tabla.splitlines() if r"\texttt" in fila]
-    assert len(filas) == 17
+    assert len(filas) == 16
     for expresion, valor, _ in filas:
         assert repr(eval(codigo(expresion))) == repr(eval(codigo(valor))), expresion
 
@@ -649,91 +649,135 @@ def test_lo_que_el_texto_dice_de_las_escrituras_cortas():
     assert (a, b) == (2, 1)
 
 
-# Cada escritura que usa algún listado, y cómo aparece donde el libro la explica. Si un ejemplo nuevo usa otra, la
-# prueba falla: se explica en el texto y se anota aquí.
+# Cada escritura que usa algún listado, y cómo aparece donde el capítulo de Python la explica. Si un ejemplo nuevo usa
+# otra, la prueba falla: se explica en el texto y se anota aquí.
 EXPLICADAS = {
-    "a // b": "17 // 5", "a % b": "17 % 5", "a ** b": "2 ** 10", "a >> b": "mascara >> i & 1", "a & b": "mascara >> i & 1",
-    "a < b < c": "1 <= 5 < 5", "a[i:j]": "[1:3]", "a[::-1]": "[::-1]", "[*a]": "*[2, 3]",
-    "a in b": "6 in [5, 6, 7]", "a is b": "x is None", "x if c else y": "if 3 > 2 else",
-    'f"…"': "van {2 + 1}", "!r": "!r", "{… for …}": "{x * x for x in", "{k: v for …}": "{x: x * x for x in",
-    "[… for …]": "[funcion(x) for x in valores]", "f(… for …)": "comprensión entre paréntesis", "a += b": "suma += x",
-    "a |= b": "|=", "a, b = …": "a, b = b, a", "a = b = …": "i = j = 0", "return a, b": "return izq, der",
-    "for a, b in …": "for i, x in enumerate(datos):", ":=": "while lote := siguiente():", "del": "del datos[i]",
-    "break": "break termina", "continue": "continue pasa", "lambda": "lambda x: x * 2", "nonlocal": "Con nonlocal",
-    "yield": "yield entrega", "yield from": "yield from", "try": "try, y qué hacer si falla", "finally": "finally: corre",
-    "raise … from": "from error", "with": "with se encarga", "@": "empieza con @", "assert": "con un assert",
-    "f(a, *, b)": "después de un *", "f(*a) en el def": "* pegado a un parámetro",
+    "a // b": "17 // 5", "a % b": "17 % 5", "a ** b": "2 ** 10", "a < b < c": "1 <= 5 < 5", "a[i:j]": "[5, 6, 7, 8][1:3]",
+    "a[::-1]": "[5, 6, 7, 8][::-1]", "[*a]": "[1, *[2, 3], 4]", "a in b": "6 in [5, 6, 7]", "a is b": "se escribe x is None",
+    "x if c else y": '"sí" if 3 > 2 else "no"', 'f"…"': 'f"van {2 + 1}"', "!r": "el !r pide el valor",
+    "{… for …}": "{x * x for x in", "{k: v for …}": "{x: x * x for x in", "[… for …]": "[funcion(x) for x in valores] arma",
+    "f(… for …)": "es una comprensión entre paréntesis", "a += b": "suma += x", "a |= b": "y |= para agregarle a un set",
+    "a, b = …": "a, b = b, a calcula", "a = b = …": "con i = j = 0", "return a, b": "return izq, der devuelve",
+    "for a, b in …": "for i, x in enumerate(datos): recorre", ":=": "while lote := siguiente(): asigna",
+    "del": "del datos[i] saca", "break": "break termina", "continue": "continue pasa", "lambda": "existe lambda, sin nombre",
+    "nonlocal": "Con nonlocal se avisa", "yield": "Una función que tiene un yield en su cuerpo es un generador", "yield from": "entrega otro generador está yield from",
+    "try": "va en try, y qué hacer si falla", "finally": "finally: corre siempre", "raise … from": "Con from error queda dicho",
+    "with": "with se encarga", "@": "La línea que empieza con @ es un decorador", "assert": "una función con un assert",
+    "f(a, *, b)": "Los que van después de un * solo", "f(*a) en el def": "Un * pegado a un parámetro",
+}
+# Estas dos se explican donde se usan, en el capítulo de algoritmos.
+EXPLICADAS_ALGORITMOS = {"a >> b": "mascara >> i & 1", "a & b": "mascara >> i & 1"}
+
+_SIGNOS = {ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**", ast.RShift: ">>", ast.LShift: "<<", ast.BitAnd: "&",
+           ast.BitOr: "|", ast.BitXor: "^", ast.MatMult: "@", ast.Div: "/"}
+# Las que se reconocen por su nodo, sin mirar más.
+_SIMPLES = {
+    ast.IfExp: "x if c else y", ast.JoinedStr: 'f"…"', ast.SetComp: "{… for …}", ast.DictComp: "{k: v for …}",
+    ast.ListComp: "[… for …]", ast.GeneratorExp: "f(… for …)", ast.NamedExpr: ":=", ast.Delete: "del", ast.Break: "break",
+    ast.Continue: "continue", ast.Lambda: "lambda", ast.Nonlocal: "nonlocal", ast.Global: "global", ast.Yield: "yield",
+    ast.YieldFrom: "yield from", ast.Try: "try", ast.With: "with", ast.Assert: "assert", ast.Match: "match",
+    ast.AsyncFunctionDef: "async", ast.Await: "await", ast.TryStar: "except*", ast.AnnAssign: "x: tipo", ast.Invert: "~a",
+    ast.TypeAlias: "type", ast.AsyncFor: "async for", ast.AsyncWith: "async with",
 }
 
 
 def _escrituras(arbol):
-    signos = {ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**", ast.RShift: ">>", ast.BitAnd: "&", ast.BitOr: "|",
-              ast.LShift: "<<", ast.BitXor: "^", ast.MatMult: "@"}
-    simples = {ast.IfExp: "x if c else y", ast.JoinedStr: 'f"…"', ast.SetComp: "{… for …}", ast.DictComp: "{k: v for …}",
-               ast.ListComp: "[… for …]", ast.GeneratorExp: "f(… for …)", ast.NamedExpr: ":=", ast.Delete: "del",
-               ast.Break: "break", ast.Continue: "continue", ast.Lambda: "lambda", ast.Nonlocal: "nonlocal", ast.Global: "global",
-               ast.Yield: "yield", ast.YieldFrom: "yield from", ast.Try: "try", ast.With: "with", ast.Assert: "assert",
-               ast.Match: "match", ast.AsyncFunctionDef: "async", ast.Await: "await", ast.TryStar: "except*",
-               ast.AnnAssign: "x: tipo"}
+    def hay(nodos, tipo):
+        return any(isinstance(x, tipo) for x in nodos)
+
     for n in ast.walk(arbol):
-        if type(n) in simples:
-            yield simples[type(n)]
-        if isinstance(n, ast.BinOp) and type(n.op) in signos:
-            yield f"a {signos[type(n.op)]} b"
-        elif isinstance(n, ast.AugAssign):
-            yield "a |= b" if isinstance(n.op, ast.BitOr) else "a += b"
-        elif isinstance(n, ast.Compare):
-            if len(n.ops) > 1:
-                yield "a < b < c"
-            for op in n.ops:
-                if isinstance(op, (ast.In, ast.NotIn)):
+        if type(n) in _SIMPLES:
+            yield _SIMPLES[type(n)]
+        match n:
+            case ast.BinOp(op=op) if type(op) in _SIGNOS and not isinstance(op, ast.Div):
+                yield f"a {_SIGNOS[type(op)]} b"
+            case ast.AugAssign(op=op):  # el texto nombra juntas +=, -=, *= y //=
+                yield "a += b" if isinstance(op, (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv)) else f"a {_SIGNOS[type(op)]}= b"
+            case ast.Compare(ops=ops):
+                if len(ops) > 1:
+                    yield "a < b < c"
+                if hay(ops, (ast.In, ast.NotIn)):
                     yield "a in b"
-                elif isinstance(op, (ast.Is, ast.IsNot)):
+                if hay(ops, (ast.Is, ast.IsNot)):
                     yield "a is b"
-        elif isinstance(n, ast.Slice):
-            yield "a[::-1]" if n.step else "a[i:j]"
-        elif isinstance(n, (ast.List, ast.Tuple, ast.Set)) and any(isinstance(x, ast.Starred) for x in n.elts):
-            yield "[*a]"
-        elif isinstance(n, ast.Call) and any(isinstance(x, ast.Starred) for x in n.args):
-            yield "f(*a)"
-        elif isinstance(n, ast.FormattedValue) and n.conversion != -1:
-            yield "!r"
-        elif isinstance(n, ast.Assign):
-            if len(n.targets) > 1:
-                yield "a = b = …"
-            if isinstance(n.targets[0], ast.Tuple):
-                yield "a, b = …"
-        elif isinstance(n, ast.Return) and isinstance(n.value, ast.Tuple):
-            yield "return a, b"
-        elif isinstance(n, (ast.For, ast.comprehension)) and isinstance(n.target, ast.Tuple):
-            yield "for a, b in …"
-        elif isinstance(n, ast.Raise) and n.cause:
-            yield "raise … from"
-        elif isinstance(n, ast.arguments):
-            if n.kwonlyargs:
-                yield "f(a, *, b)"
-            if n.vararg:
-                yield "f(*a) en el def"
+            case ast.Subscript(slice=ast.Slice(lower=desde, upper=hasta, step=paso), ctx=uso):
+                if isinstance(uso, ast.Store):
+                    yield "a[i:j] = …"
+                elif paso is None:
+                    yield "a[i:j]"
+                else:
+                    yield "a[::-1]" if (desde, hasta, ast.unparse(paso)) == (None, None, "-1") else "a[i:j:k]"
+            case ast.List(elts=elts, ctx=uso) | ast.Tuple(elts=elts, ctx=uso) if hay(elts, ast.Starred):
+                yield "a, *b = …" if isinstance(uso, ast.Store) else "[*a]"
+            case ast.Set(elts=elts) if hay(elts, ast.Starred):
+                yield "[*a]"
+            case ast.Dict(keys=claves) if None in claves:
+                yield "{**a}"
+            case ast.Call(args=args, keywords=con_nombre):
+                if hay(args, ast.Starred):
+                    yield "f(*a)"
+                if any(k.arg is None for k in con_nombre):
+                    yield "f(**a)"
+            case ast.FormattedValue(conversion=conversion, format_spec=formato):
+                if conversion != -1:
+                    yield "!r"
+                if formato:
+                    yield 'f"{a:.2f}"'
+            case ast.Assign(targets=destinos):
+                if len(destinos) > 1:
+                    yield "a = b = …"
+                if hay(destinos, ast.Tuple):
+                    yield "a, b = …"
+            case ast.Return(value=ast.Tuple()):
+                yield "return a, b"
+            case ast.For(target=ast.Tuple()) | ast.comprehension(target=ast.Tuple()):
+                yield "for a, b in …"
+            case ast.Raise(cause=causa) if causa:
+                yield "raise … from"
+            case ast.Try(finalbody=final) if final:
+                yield "finally"
+            case ast.arguments():
+                for hay_uno, nombre in ((n.kwonlyargs, "f(a, *, b)"), (n.vararg, "f(*a) en el def"), (n.posonlyargs, "f(a, /)"),
+                                        (n.kwarg, "f(**a) en el def")):
+                    if hay_uno:
+                        yield nombre
+        if isinstance(n, (ast.For, ast.While)) and n.orelse:
+            yield "for … else"
         if getattr(n, "decorator_list", None):
             yield "@"
-        if isinstance(n, ast.Try) and n.finalbody:
-            yield "finally"
+        if getattr(n, "annotation", None) or getattr(n, "returns", None):
+            yield "x: tipo"
+
+
+@pytest.mark.parametrize("codigo, escritura", [
+    ("a[::2]", "a[i:j:k]"), ("a[1:3] = []", "a[i:j] = …"), ("a, *b = c", "a, *b = …"), ("f(**a)", "f(**a)"), ("{**a}", "{**a}"),
+    ("a %= 2", "a %= b"), ("a /= 2", "a /= b"), ('f"{a:.2f}"', 'f"{a:.2f}"'), ("~a", "~a"), ("def f(a, /): 0", "f(a, /)"),
+    ("def f(**k): 0", "f(**a) en el def"), ("def f(a: int): 0", "x: tipo"), ("def f() -> int: 0", "x: tipo"),
+    ("for x in a: 0\nelse: 1", "for … else"), ("a << 1", "a << b"), ("a | b", "a | b"), ("a[::-1]", "a[::-1]"),
+])
+def test_reconoce_una_escritura_nueva(codigo, escritura):
+    assert escritura in set(_escrituras(ast.parse(codigo)))
+
+
+def _solo_el_texto(ruta):
+    """El .tex como se lee: sin los listados ni sus títulos, y sin las órdenes que solo cambian la letra."""
+    texto = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}|^\\lstinputlisting.*?$", "", ruta.read_text("utf-8"), flags=re.S | re.M)
+    texto = texto.replace(r"\{", "\0").replace(r"\}", "\1")
+    for orden, signo in (("textquotedbl", '"'), ("textless", "<"), ("textgreater", ">"), ("textbar", "|"), ("symbol{37}", "%")):
+        texto = texto.replace(f"\\{orden}{{}}", signo).replace(f"\\{orden}", signo)
+    texto = re.sub(r"\\(?:texttt|textbf|emph|mbox)(?=\{)|[{}]", "", texto)
+    return " ".join(re.sub(r"\\([%_&#$])", r"\1", texto).replace("\0", "{").replace("\1", "}").split())
 
 
 def test_toda_escritura_de_los_listados_esta_explicada():
-    capitulos = "\n".join(p.read_text("utf-8") for p in sorted((LIBRO / "chapters").glob("*.tex")))
-    usadas = {}
-    for ruta in re.findall(r"\\lstinputlisting\[language=Python[^\n]*\{(code/python/\w+\.py)\}", capitulos):
-        for escritura in _escrituras(ast.parse((LIBRO / ruta).read_text("utf-8"))):
-            usadas.setdefault(escritura, ruta)
-    assert {e: r for e, r in usadas.items() if e not in EXPLICADAS} == {}, "explícala en el libro y anótala en EXPLICADAS"
-    assert set(EXPLICADAS) == set(usadas), "EXPLICADAS tiene una que ya no usa ningún listado"
-
-    texto = capitulos
-    for orden, signo in (("textquotedbl", '"'), ("textless", "<"), ("textgreater", ">"), ("textbar", "|"), ("symbol{37}", "%")):
-        texto = texto.replace(f"\\{orden}{{}}", signo).replace(f"\\{orden}", signo)
-    texto = re.sub(r"\\(?:texttt|textbf|emph|mbox)\{", "", texto)
-    texto = " ".join(re.sub(r"\\([{}%_&#$])", r"\1", texto).split())
-    sin_llaves = lambda t: re.sub(r"[{}]", "", t)
-    faltan = {e: marca for e, marca in EXPLICADAS.items() if sin_llaves(marca) not in sin_llaves(texto)}
-    assert faltan == {}
+    capitulos = {p.stem: p for p in sorted((LIBRO / "chapters").glob("*.tex"))}
+    fuente = "\n".join(p.read_text("utf-8") for p in capitulos.values())
+    listados = {r: (LIBRO / r).read_text("utf-8") for r in re.findall(r"^\\lstinputlisting.*\{(\S+\.py)\}", fuente, re.M)}
+    listados |= dict(re.findall(r"\\begin\{lstlisting\}\[language=Python, caption=([^\n]*)\]\n(.*?)\\end", fuente, re.S))
+    usadas = {e: donde for donde, codigo in listados.items() for e in _escrituras(ast.parse(codigo))}
+    todas = EXPLICADAS | EXPLICADAS_ALGORITMOS
+    assert {e: r for e, r in usadas.items() if e not in todas} == {}, "explícala en el libro y anótala en EXPLICADAS"
+    assert set(todas) - set(usadas) == set(), "ya no la usa ningún listado: sácala de EXPLICADAS"
+    for marcas, capitulo in ((EXPLICADAS, "python"), (EXPLICADAS_ALGORITMOS, "algoritmos")):
+        texto = _solo_el_texto(capitulos[capitulo])
+        assert {e: marca for e, marca in marcas.items() if marca not in texto} == {}, f"falta en {capitulo}.tex"
