@@ -973,6 +973,54 @@ Recorrer en orden & $O(n)$ & $O(n \log n)$ & $O(n)$ \\
 
 \lstinputlisting[language=Python, caption={Árbol binario de búsqueda}]{code/python/arbol.py}
 
+\subsection{Un árbol de letras: completar palabras}
+\label{sec:prefijos}
+Uno escribe \emph{sa} y el teléfono propone \emph{sal} y \emph{sala}. Mirar todo el diccionario por cada letra que se teclea sería lento, y una
+tabla de dispersión no ayuda: encuentra la palabra completa, no las que empiezan de una manera.
+
+Un \textbf{árbol de prefijos}\index{arbol de prefijos@árbol de prefijos}\index{trie|see{árbol de prefijos}} (\emph{trie}) guarda las palabras letra por letra. Cada paso hacia abajo agrega una, y así las
+que empiezan igual comparten el comienzo del camino (figura~\ref{fig:prefijos}). A diferencia del árbol binario, un nodo puede tener tantos hijos como letras
+haya; en el ejemplo están en un \texttt{dict}. Y falta un dato: \emph{sal} es una palabra y \emph{sa} no, aunque el camino pasa por
+las dos. Por eso cada nodo anota si ahí termina una.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[nodo/.append style={minimum width=2.6em}]
+    \node[nodo] (nada) at (0, 0) {nada};
+    \node[nodo] (m) at (-2.4, -1.4) {m};
+    \node[nodo] (s) at (2.4, -1.4) {s};
+    \node[nodo] (me) at (-2.4, -2.8) {me};
+    \node[nodo] (sa) at (1, -2.8) {sa};
+    \node[nodo] (so) at (3.8, -2.8) {so};
+    \node[nodo] (mes) at (-2.4, -4.2) {mes};
+    \node[nodo] (sal) at (1, -4.2) {sal};
+    \node[nodo] (sol) at (3.8, -4.2) {sol};
+    \node[nodo] (sala) at (1, -5.6) {sala};
+    \foreach \de/\a in {nada/m, nada/s, m/me, me/mes, s/sa, s/so, sa/sal, so/sol, sal/sala}
+      \draw[arista] (\de) -- (\a);
+    \foreach \x/\y in {-1.8/-4.2, 1.6/-4.2, 4.4/-4.2, 1.6/-5.6}
+      \node[nota, anchor=west] at (\x, \y) {palabra};
+  \end{tikzpicture}
+  \caption[Un árbol de prefijos]{El árbol con \emph{sol}, \emph{sal}, \emph{sala} y \emph{mes}. En cada nodo, lo que se lleva escrito al llegar
+    a él (en la raíz, nada); el árbol guarda solo la última letra.}
+  \label{fig:prefijos}
+\end{figure}
+
+Buscar es bajar una letra a la vez. Si falta un paso, no está; si se llega al final, está solo cuando el nodo dice que ahí termina una palabra. Agregar baja igual y crea los
+nodos que falten. Las dos cuestan $O(L)$, con $L$ el largo de la palabra, sin importar cuántas haya guardadas. La tabla de dispersión
+tampoco es mejor en eso: para calcular el lugar de un texto tiene que leerlo entero.
+
+\textbf{Completar} baja por lo escrito y recorre lo que cuelga de ahí, agotando una rama antes de pasar a la siguiente. Tomando los hijos en orden alfabético (el de Python, donde la \emph{ñ} y las
+vocales con tilde van después de la \emph{z}), las palabras salen ordenadas, porque la que termina en un nodo va antes que las que siguen más abajo: \emph{sal} antes que \emph{sala}. El ejemplo lo hace
+con un generador (sección~\ref{sec:generadores}): para mostrar tres sugerencias se piden tres, y el resto no se recorre.
+Cuesta lo que mide lo escrito más los nodos por los que pasa.
+
+Se paga en memoria: un nodo con su \texttt{dict} por cada comienzo distinto ocupa mucho más que las letras. Si las palabras no
+cambian, sirve una lista ordenada, donde las que empiezan igual quedan juntas: la búsqueda de una frontera
+(sección~\ref{sec:frontera}) da la primera, y de ahí se avanza.
+
+\lstinputlisting[language=Python, caption={Árbol de prefijos: agregar, buscar y completar}]{code/python/prefijos.py}
+
 \section{Montículos}
 \label{sec:monticulos}
 Muchas veces no hace falta tener todo ordenado, sino saber cuál es \emph{el menor}: el
