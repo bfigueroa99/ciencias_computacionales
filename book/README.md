@@ -56,9 +56,12 @@ sabe leer cuatro órdenes, sueltas o en un `\foreach`: `\node[nodo] (nombre) at 
 `-- node[largo] {4} (b)`, y `\draw[barra] (x, y) rectangle node {rótulo} (x2, y2);`, de 0,6 de alto (`[barra, elegida]`,
 en gris). Si la figura necesita otra, se le enseña ahí. El texto
 tiene que nombrar cada figura y cada tabla con `\ref`.
-- **Términos**: al presentar uno se marca para el índice alfabético, justo después:
-  `\textbf{árbol}\index{arbol@árbol}\index{tree|see{árbol}} (\emph{tree})`. La clave de antes de la `@` va sin tildes, y el
-  término en inglés remite al español. `latexmk` corre `makeindex` solo.
+
+## Agregar un término al índice alfabético
+
+Al presentar un término se marca para el índice alfabético, justo después:
+`\textbf{árbol}\index{arbol@árbol}\index{tree|see{árbol}} (\emph{tree})`. La clave de antes de la `@` va sin tildes, y el
+término en inglés remite al español. `latexmk` corre `makeindex` solo.
 
 ## Agregar un ejemplo de código
 

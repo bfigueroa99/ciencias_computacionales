@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -489,13 +490,17 @@ def _entradas_del_indice():
 
 
 def test_el_libro_trae_un_indice_alfabetico():
-    assert "\\indicealfabetico" in MAIN.read_text("utf-8")
+    assert "\\indicealfabetico" in [l.strip() for _, l in lineas_de_codigo_tex(MAIN)]
+    preambulo = [l.strip() for _, l in lineas_de_codigo_tex(PREAMBULO)]
+    assert "\\makeindex" in preambulo and any("\\printindex" in l for l in preambulo)
     entradas = _entradas_del_indice()
     crudas = sum(r.read_text("utf-8").count("\\index{") for r in (LIBRO / "chapters").glob("*.tex"))
     assert len(entradas) == crudas > 200
     # makeindex ordena por byte: con una tilde en la clave, «árbol» quedaría después de la z.
     for clave, texto, _ in entradas:
-        assert clave.isascii(), f"\\index{{{clave}}}: falta la clave sin tildes (arbol@árbol)"
+        letras = unicodedata.normalize("NFD", texto.replace("$", "")).lower()
+        debe = "".join(l for l in letras if not unicodedata.combining(l))
+        assert clave == debe, f"\\index{{{clave}}}: la clave de «{texto}» es {debe}@"
 
 
 def test_cada_vease_del_indice_lleva_a_una_entrada_con_pagina():
@@ -513,7 +518,7 @@ def test_un_termino_en_ingles_se_encuentra_en_el_indice():
     faltan = []
     for ruta in sorted((LIBRO / "chapters").glob("*.tex")):
         texto = re.sub(r"\\index\{(?:[^{}]|\{[^{}]*\})*\}", "", ruta.read_text("utf-8"))
-        for ingles in re.findall(r"\\textbf\{[^{}]*\}\s+\(\\emph\{([^{}]*)\}", texto):
+        for ingles in re.findall(r"(?:\\textbf\{[^{}]*\}\s+|section\{[^{}]*)\(\\emph\{([^{}]*)\}", texto):
             termino = " ".join(ingles.split()).lower()
             if not {termino, termino.removesuffix("s")} & entradas:
                 faltan.append(f"{ruta.name}: {ingles}")

@@ -47,7 +47,7 @@ Tres instrucciones deciden qué se ejecuta y cuántas veces:
         usa \texttt{for i in range(n):}, que da $0, 1, \dots, n-1$.
   \item \texttt{while condición:} repite mientras la condición sea verdadera. Si nada
         dentro del bloque la vuelve falsa en algún momento (ni lo corta un
-        \texttt{break} o un \texttt{return}), el ciclo (\emph{loop}) no termina.
+        \texttt{break} o un \texttt{return}), el ciclo (\emph{loop})\index{ciclo}\index{loop|see{ciclo}} no termina.
 \end{itemize}
 
 \lstinputlisting[language=Python, caption={Sintaxis básica: \texttt{if}, \texttt{for}, \texttt{while} y \texttt{\_\_main\_\_}}]{code/python/sintaxis.py}
@@ -164,7 +164,7 @@ Una lista no puede ser clave; el motivo está en la sección~\ref{sec:hash}.
 \subsection{Mutables e inmutables}
 \label{sec:mutables}
 Una asignación como \texttt{b = a} no copia nada: \texttt{b} pasa a ser otro nombre
-para el \emph{mismo} objeto. Con un inmutable (\texttt{int}, \texttt{str},
+para el \emph{mismo}\index{mutable e inmutable}\index{inmutable|see{mutable e inmutable}}\index{immutable|see{mutable e inmutable}} objeto. Con un inmutable (\texttt{int}, \texttt{str},
 \texttt{tuple}) da igual, porque nadie lo puede cambiar (ojo: una tupla no cambia,
 pero si guarda una lista, esa lista sí puede cambiar). Con un mutable
 (\texttt{list}, \texttt{dict}, \texttt{set}), un cambio hecho por un nombre se ve por el
@@ -551,7 +551,7 @@ cuáles números.
 \subsection{Cuánto creerles}
 Una prueba que siempre pasa puede no estar probando nada. Para saberlo hay que verla \emph{fallar}: se echa a perder a propósito
 la función, se corre y se arregla. Otra manera es escribir la prueba primero, verla fallar, y recién entonces el código que
-la hace pasar. Trabajar así, de a un caso, se llama desarrollo guiado por pruebas (\emph{test-driven development}\index{desarrollo guiado por pruebas}\index{test-driven development|see{desarrollo guiado por pruebas}}, TDD).
+la hace pasar. Trabajar así, de a un caso, se llama desarrollo guiado por pruebas (\emph{test-driven development}\index{desarrollo guiado por pruebas}\index{test-driven development|see{desarrollo guiado por pruebas}}\index{tdd@TDD|see{desarrollo guiado por pruebas}}, TDD).
 
 Y aunque pasen todas, solo dicen que con esas entradas anda. Una prueba puede mostrar que hay un error, nunca que no queda ninguno. Que un algoritmo
 sirve para toda entrada se demuestra, como se hizo al buscar una frontera (sección~\ref{sec:frontera}).

@@ -358,7 +358,7 @@ $m$ elementos se hacen a lo más $m - 1$, porque cada comparación saca uno y el
 sale gratis.
 
 \textbf{Ordenar} es usar esa pieza muchas veces. La función se llama a sí misma con cada
-mitad (es \emph{recursiva}) hasta llegar a listas de cero o un elemento, que ya están
+mitad (es \emph{recursiva}\index{recursion@recursión}) hasta llegar a listas de cero o un elemento, que ya están
 ordenadas: ese es el \emph{caso base}\index{caso base}, donde deja de llamarse. Con
 \mbox{\texttt{[5, 1, 4, 2]}}, la figura~\ref{fig:mezcla} muestra cómo se parte y cómo se
 vuelve a juntar, nivel por nivel.
@@ -698,7 +698,7 @@ dato y espera a que pidan el siguiente (sección~\ref{sec:generadores}).
 
 \subsection{Pilas}
 \label{sec:pilas}
-Una \textbf{pila}\index{pila}\index{stack|see{pila}} (\emph{stack}) saca primero lo último que entró (LIFO,
+Una \textbf{pila}\index{pila}\index{stack|see{pila}}\index{lifo@LIFO|see{pila}} (\emph{stack}) saca primero lo último que entró (LIFO,
 \emph{last in, first out}), como una pila de platos. Se usa para deshacer acciones,
 para la pila de llamadas de un programa y para revisar paréntesis.
 
@@ -738,7 +738,7 @@ otra pila: cada acción se apila y deshacer saca la última.
 
 \lstinputlisting[language=Python, caption={Pila y verificación de paréntesis}]{code/python/pila.py}
 
-\textbf{Recursión o pila explícita.} Una función recursiva usa la pila de llamadas sin
+\textbf{Recursión o pila explícita.}\index{recursion@recursión} Una función recursiva usa la pila de llamadas sin
 nombrarla: cada llamada pendiente es un marco apilado. Para aplanar una lista anidada,
 como \mbox{\texttt{[1, [2, [3]], 4]}} en \mbox{\texttt{[1, 2, 3, 4]}}, la versión
 recursiva se llama a sí misma con cada sublista (el caso recursivo) y agrega los
@@ -758,7 +758,7 @@ antes llevaba Python.
 \lstinputlisting[language=Python, caption={Aplanar una lista: con recursión y con una pila explícita}]{code/python/aplanar.py}
 
 \subsection{Colas}
-Una \textbf{cola}\index{cola}\index{queue|see{cola}} (\emph{queue}) saca primero lo primero que entró (FIFO,
+Una \textbf{cola}\index{cola}\index{queue|see{cola}}\index{fifo@FIFO|see{cola}} (\emph{queue}) saca primero lo primero que entró (FIFO,
 \emph{first in, first out}), como la fila de un banco. Se usa para atender tareas en
 orden de llegada y en el recorrido en anchura de un grafo. En Python conviene
 \texttt{collections.deque} y no una lista, por el costo de \texttt{pop(0)}.
@@ -875,7 +875,7 @@ nodo sin hijos es una \textbf{hoja}\index{hoja}\index{leaf|see{hoja}} (\emph{lea
 él, es a su vez un árbol: un \emph{subárbol}\index{subarbol@subárbol}. En un árbol \textbf{binario} cada nodo tiene a lo
 más dos hijos, uno izquierdo y uno derecho.
 
-Un \textbf{árbol binario de búsqueda}\index{arbol binario de busqueda@árbol binario de búsqueda}\index{binary search tree|see{árbol binario de búsqueda}} (\emph{binary search tree}, BST) cumple además una
+Un \textbf{árbol binario de búsqueda}\index{arbol binario de busqueda@árbol binario de búsqueda}\index{binary search tree|see{árbol binario de búsqueda}}\index{bst@BST|see{árbol binario de búsqueda}} (\emph{binary search tree}, BST) cumple además una
 regla: todo lo que cuelga a la izquierda de un nodo es menor que él, y todo lo que cuelga a
 la derecha, mayor. La regla vale en cada nodo, no solo en la raíz.
 
@@ -1059,11 +1059,11 @@ $k$ mayores (los da de mayor a menor).
 \section{Grafos}
 \label{sec:grafos}
 Un \textbf{grafo}\index{grafo}\index{graph|see{grafo}} (\emph{graph}) son cosas y conexiones entre ellas. Las cosas se llaman
-\textbf{nodos}\index{nodo} (\emph{nodes}, o vértices) y las conexiones, \textbf{aristas}\index{arista}\index{edge|see{arista}} (\emph{edges}).
+\textbf{nodos}\index{nodo}\index{vertice@vértice|see{nodo}}\index{vertex|see{nodo}} (\emph{nodes}, o vértices) y las conexiones, \textbf{aristas}\index{arista}\index{edge|see{arista}} (\emph{edges}).
 Las estaciones de un metro y sus tramos, las páginas web y sus enlaces o las materias de una
 carrera y sus requisitos son grafos. Si la conexión vale en los dos sentidos, como un tramo
 de metro, el grafo es \emph{no dirigido}; si tiene sentido, como un enlace, es
-\emph{dirigido}.
+\emph{dirigido}\index{grafo dirigido}\index{directed graph|see{grafo dirigido}}.
 
 La forma más usada de guardarlo es la \textbf{lista de adyacencia}\index{lista de adyacencia}\index{adjacency list|see{lista de adyacencia}} (\emph{adjacency list}):
 para cada nodo, la lista de sus \emph{vecinos}, los nodos a los que llega con una arista. En
@@ -1071,7 +1071,7 @@ Python es un \texttt{dict} de listas. Ocupa $O(V + E)$, donde $V$ es la cantidad
 $E$ la de aristas. En uno no dirigido cada arista se anota dos veces, una en cada extremo.
 
 \subsection{Recorrido en anchura: el camino con menos aristas}
-El \textbf{recorrido en anchura}\index{recorrido en anchura}\index{breadth-first search|see{recorrido en anchura}} (\emph{breadth-first search}, BFS) avanza por capas: primero
+El \textbf{recorrido en anchura}\index{recorrido en anchura}\index{breadth-first search|see{recorrido en anchura}}\index{bfs@BFS|see{recorrido en anchura}} (\emph{breadth-first search}, BFS) avanza por capas: primero
 el origen, después los que están a una arista, después los que están a dos. Usa una cola: se
 saca un nodo, y sus vecinos nuevos entran al final. Como los de una capa entraron antes que
 los de la siguiente, también salen antes.
@@ -1109,7 +1109,7 @@ Plaza, Museo, Parque, Puerto y otra vez Plaza, y sin la marca el recorrido no te
 Se marcan al \emph{entrar} a la cola, para que ninguno entre dos veces.
 
 \subsection{Recorrido en profundidad}
-El \textbf{recorrido en profundidad}\index{recorrido en profundidad}\index{depth-first search|see{recorrido en profundidad}} (\emph{depth-first search}, DFS) hace lo contrario:
+El \textbf{recorrido en profundidad}\index{recorrido en profundidad}\index{depth-first search|see{recorrido en profundidad}}\index{dfs@DFS|see{recorrido en profundidad}} (\emph{depth-first search}, DFS) hace lo contrario:
 sigue por el primer vecino mientras pueda y vuelve atrás recién cuando no le queda uno sin
 visitar. Usa una pila en vez de una cola, y cambia cuándo se marca un nodo: al \emph{salir}
 de la pila. Marcarlo al entrar le quitaría el turno: Puerto entra a la pila apenas se mira

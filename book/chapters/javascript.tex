@@ -34,7 +34,7 @@ conversiones se usa \texttt{===}, no \texttt{==}.
 Cada programa de JavaScript (una página, o cada \emph{web worker}\index{web worker}) ejecuta su código
 en un solo hilo (\emph{thread})\index{hilo}\index{thread|see{hilo}}, una cosa a la vez. Lo que tiene que esperar (un
 clic, un temporizador (\emph{timer}), una respuesta de la red) no detiene el
-programa: se deja registrada una función de retorno (\emph{callback}); cuando llega
+programa: se deja registrada una función de retorno (\emph{callback})\index{funcion de retorno@función de retorno}\index{callback|see{función de retorno}}; cuando llega
 el clic, vence el temporizador o llega la respuesta, el entorno pone esa función en
 una cola, y corre cuando el hilo queda libre y le toca su turno. Ese ciclo de sacar el siguiente trabajo de la cola es el
 \textbf{bucle de eventos}\index{bucle de eventos}\index{event loop|see{bucle de eventos}} (\emph{event loop}), y cada trabajo corre hasta el final
@@ -56,7 +56,7 @@ console.log("¡Hola, Mundo!");
 
 La sintaxis viene de la familia de C: los bloques van entre llaves \texttt{\{ \}} y
 la sangría es solo para leer mejor; los comentarios son \texttt{//} hasta el final
-de la línea o \texttt{/* \ldots{} */}. Las instrucciones simples (\emph{statements}) terminan
+de la línea o \texttt{/* \ldots{} */}. Las instrucciones simples (\emph{statements})\index{instruccion@instrucción}\index{statement|see{instrucción}} terminan
 en punto y coma. Si falta, el lenguaje lo inserta en muchos casos al final de la
 línea (\emph{automatic semicolon insertion}\index{asi@ASI}\index{automatic semicolon insertion|see{ASI}}, ASI), pero no siempre. Si la línea
 siguiente puede ser la continuación de esta, lee las dos como una sola. Pasa, por
@@ -82,7 +82,7 @@ Conviene declararlas antes de usarlas, con una de tres palabras:
 \begin{itemize}
   \item \texttt{const}: no se puede reasignar, y hay que darle valor al declararla.
         Lo que queda fijo es a qué valor apunta el nombre, no el contenido de ese
-        valor: a un arreglo (\emph{array}) declarado con \texttt{const} se le pueden agregar elementos, pero reasignarlo lanza
+        valor: a un arreglo (\emph{array})\index{arreglo} declarado con \texttt{const} se le pueden agregar elementos, pero reasignarlo lanza
         \texttt{TypeError}.
   \item \texttt{let}: se puede reasignar.
   \item \texttt{var}: la forma antigua. No respeta el bloque: vale en toda la
