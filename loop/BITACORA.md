@@ -830,3 +830,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #90
 - Siguiente: EJEMPLOS, unir una red con lo más barato (Kruskal y conjuntos que se unen), en «Grafos».
+
+## Loop 76 · EJEMPLOS · 2026-12-24
+
+- Qué: subsección «Conectar todo por lo menos posible: Kruskal» en «Grafos», con el mapa de Dijkstra: el recorrido, por qué no falla, en qué se diferencia del camino más corto y los grupos que se unen (*union-find*). Ejemplo `red.py` con 6 pruebas.
+- Por qué: el capítulo tenía recorridos y caminos, y no la otra pregunta clásica sobre un grafo con costos.
+- Verificación: se compara con todos los árboles posibles en 120 grafos chicos; el revisor probó 3000 secuencias de uniones contra la cota de log2 V; `loop/mutar.py red`: 12 cambios, 3 sin notar (ninguno altera el resultado: un empate, contar de a dos y tramos de un nodo a sí mismo); páginas miradas con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 565 pruebas (base 565) y `pdf: el PDF compila (80 páginas, 0 cajas desbordadas, base 0)` (base anterior, 559).
+- Rinde: producto
+- Skills: revision-adversaria; de turno writing-shape (parte de una pregunta sobre un mapa que ya se conoce, y el porqué va antes que la estructura que lo hace rápido)
+- Revisión: subagente (listo con reservas: decía «es un árbol» sin decir qué es un árbol en grafos, faltaba cerrar la demostración y al costo le faltaba V; corregido)
+- Issues: sin pedidos
+- PR: #91
+- Siguiente: CORRECCION, JavaScript dice que `if` y `while` son como en Python, y un arreglo vacío ahí cuenta como verdadero; faltan `&&`, `||`, `!` y `?:`.
