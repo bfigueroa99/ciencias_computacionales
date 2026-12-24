@@ -890,3 +890,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #95
 - Siguiente: CORRECCION, `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino; releer las estructuras de datos.
+
+## Loop 81 · CORRECCION · 2026-12-24
+
+- Qué: «Escrituras cortas que usan los ejemplos» explica las que faltaban: `return a, b`, la tupla de un elemento, el `set` y el `dict` hechos con un `for`, `[::-1]`, `[*lista, x]`, `|=`, `del`, `break` y `continue`. En «todos los subconjuntos», qué hacen `>>` y `&`.
+- Por qué: los listados las usaban y el texto no las explicaba.
+- Verificación: la prueba de la tabla evalúa las 16 filas; `cajas` sin desbordes y páginas miradas; `python3 loop/loop.py puerta` → VERDE con 591 pruebas (base 591) y `pdf: el PDF compila (85 páginas, 0 cajas desbordadas, base 0)` (base anterior, 591).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-patterns (recorrer el código por sus formas mostró qué escrituras no se explicaban)
+- Revisión: subagente (cinco veces: las cuatro primeras vetaron una prueba que exigía explicar cada escritura, porque se saltaba casos sin avisar; el dueño eligió dejarla fuera y publicar el texto, y la quinta no encontró cómo romperlo)
+- Issues: sin pedidos
+- PR: #96
+- Siguiente: CONTENIDO, clases en JavaScript. Trampa: una prueba que reconozca toda escritura de Python en los listados se intentó aquí y no cerró; no repetirla sin acotarla mucho.
