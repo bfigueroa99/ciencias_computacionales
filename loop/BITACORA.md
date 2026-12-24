@@ -1106,3 +1106,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #113
 - Siguiente: CONTENIDO, los números en binario.
+
+## Loop 99 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Los Números en Binario»: otras bases, operaciones bit a bit, complemento a dos y desborde, y por qué un décimo no es exacto (`bits.py`).
+- Por qué: el libro usaba bits en tres lugares y no explicaba cómo se escribe un número en binario.
+- Verificación: contra `format`, `int` y los bytes de `struct` en 8, 16, 32 y 64 bits; lo de JavaScript, en Node; `mutar.py`: 44 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 744 pruebas (base 744) y `pdf: el PDF compila (108 páginas, 0 cajas desbordadas, base 0)` (base anterior, 735).
+- Rinde: producto
+- Skills: revision-adversaria; de turno cazar-bugs (los bordes que fallan callando: el cero, el -128 que cabe y el 128 que no, una cifra que no es de la base)
+- Revisión: subagente (listo con reservas: no se decía cómo se lee un negativo y las pruebas solo miraban 8 bits; corregidas)
+- Issues: sin pedidos
+- PR: #114
+- Siguiente: EJEMPLOS, una calculadora con dos pilas.
