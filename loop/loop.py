@@ -748,12 +748,18 @@ def cmd_puerta(a) -> int:
         return ROJO
     pasos = [("loop", paso_loop), ("check", paso_check), ("pruebas", lambda: paso_pruebas(base)),
              ("libro", paso_libro), ("pdf", lambda: paso_pdf(base=base)), ("secretos", paso_secretos), ("frontera", paso_frontera)]
-    peor = OK
-    for nombre, fn in pasos:
+
+    def evaluar(fn) -> tuple[str, str]:
         try:
-            estado, detalle = fn()
+            return fn()
         except Exception as e:  # una puerta que no se pudo evaluar no está aprobada
-            estado, detalle = "rojo", f"el paso reventó: {e!r}"
+            return "rojo", f"el paso reventó: {e!r}"
+
+    from concurrent.futures import ThreadPoolExecutor
+    peor = OK
+    with ThreadPoolExecutor(max_workers=len(pasos)) as grupo:
+        resultados = list(grupo.map(evaluar, [fn for _, fn in pasos]))  # corren a la vez; `map` los devuelve en su orden
+    for (nombre, _), (estado, detalle) in zip(pasos, resultados):
         print(f"{nombre}: {estado}: {detalle.splitlines()[0] if detalle else ''}")
         if estado != "verde":
             for l in detalle.splitlines()[1:40]:

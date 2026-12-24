@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from contextlib import redirect_stdout
@@ -682,6 +683,51 @@ class Pdf(unittest.TestCase):
 
     def test_la_puerta_lo_corre(self):
         self.assertIn("paso_pdf", Path(loop.__file__).read_text(encoding="utf-8").split("def cmd_puerta", 1)[1].split("def ", 1)[0])
+
+
+class PuertaALaVez(unittest.TestCase):
+    """Los pasos de la puerta corren a la vez, y lo que se imprime y el código son los de correrlos en fila."""
+
+    PASOS = ("loop", "check", "pruebas", "libro", "pdf", "secretos", "frontera")
+
+    def puerta(self, **cambios):
+        pasos = {p: lambda *a, **k: ("verde", "ok") for p in self.PASOS} | cambios
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(io.StringIO()) as out, \
+                mock.patch.multiple(loop, ruta_sello=lambda: Path(d, "sello"), **{f"paso_{p}": fn for p, fn in pasos.items()}):
+            codigo = loop.cmd_puerta(argparse.Namespace())
+            return codigo, out.getvalue().splitlines(), Path(d, "sello").exists()
+
+    def test_un_paso_no_espera_al_anterior(self):
+        juntos = threading.Barrier(len(self.PASOS), timeout=10)  # si corrieran en fila, el primero se quedaría esperando
+
+        def paso(*a, **k):
+            juntos.wait()
+            return "verde", "ok"
+        codigo, lineas, _ = self.puerta(**{p: paso for p in self.PASOS})
+        self.assertEqual(codigo, loop.OK, lineas)
+
+    def test_se_imprime_en_orden_aunque_el_primero_termine_al_final(self):
+        otros = threading.Barrier(2, timeout=10)
+
+        def primero(*a, **k):
+            otros.wait()
+            return "verde", "primero"
+
+        def ultimo(*a, **k):
+            otros.wait()
+            return "verde", "último"
+        _, lineas, _ = self.puerta(loop=primero, frontera=ultimo)
+        self.assertEqual([l.split(":")[0] for l in lineas[:-1]], list(self.PASOS))
+
+    def test_un_rojo_manda_sobre_lo_que_falta_y_ninguno_deja_sello(self):
+        def revienta(*a, **k):
+            raise ValueError("adrede")
+        falta = lambda *a, **k: ("entorno", "no hay node")  # noqa: E731
+        for cambios, esperado in (({"pruebas": falta}, loop.ENTORNO), ({"pruebas": falta, "pdf": revienta}, loop.ROJO),
+                                  ({"loop": revienta, "frontera": falta}, loop.ROJO)):
+            codigo, lineas, sello = self.puerta(**cambios)
+            self.assertEqual((codigo, sello), (esperado, False), lineas)
+        self.assertIn("loop: rojo: el paso reventó: ValueError('adrede')", lineas)
 
 
 class InstalarTex(unittest.TestCase):
