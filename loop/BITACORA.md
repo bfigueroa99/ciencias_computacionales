@@ -1010,3 +1010,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #105
 - Siguiente: CONTENIDO, anotaciones de tipos y `dataclass` en Python.
+
+## Loop 91 · CONTENIDO · 2026-12-24
+
+- Qué: sección «Anotaciones de Tipos» en Python: cómo se escriben, quién las revisa y quién no, y `@dataclass` (`curso.py`); y `x > 0`, que salía «x >0» fuera de los listados, corregido y con su prueba.
+- Por qué: casi todo el código Python de hoy las lleva, y el libro no las nombraba.
+- Verificación: lo que se dice de Python tiene prueba, y lo de `mypy` se comprobó corriéndolo; `mutar.py`: 8 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 669 pruebas (base 669) y `pdf: el PDF compila (98 páginas, 0 cajas desbordadas, base 0)` (base anterior, 659).
+- Rinde: producto
+- Skills: revision-adversaria; de turno python-patterns (las anotaciones de hoy, `list[str]` e `int | None`, y `dataclass` para las clases que solo guardan datos)
+- Revisión: subagente (listo con reservas: sin anotación, `@dataclass` sí comparte la lista callado, y preguntar `is None` sobre otra llamada no le basta a `mypy`; corregidas)
+- Issues: sin pedidos
+- PR: #106
+- Siguiente: EJEMPLOS, un laberinto: un grafo que no se escribe, se calcula.

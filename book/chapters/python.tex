@@ -242,7 +242,7 @@ El listado usa dos abreviaturas de Python. Una es el texto con una \texttt{f} de
 (\emph{f-string}\index{f-string}) de la tabla~\ref{tab:atajos}: lo que va entre llaves se reemplaza por su valor. La otra es
 la \emph{comprensión de lista}\index{comprension de lista@comprensión de lista}\index{list comprehension|see{comprensión de lista}}: \texttt{[funcion(x) for x in valores]} arma una lista con
 el resultado para cada elemento. Si termina con un \texttt{if}, entran solo los elementos que lo cumplen:
-\mbox{\texttt{[x for x in valores if x > 0]}}. Con dos \texttt{for}, el segundo se recorre entero
+\mbox{\texttt{[x for x in valores if x \textgreater{} 0]}}. Con dos \texttt{for}, el segundo se recorre entero
 por cada vuelta del primero, igual que dos ciclos anidados escritos en ese orden. Y si la
 variable no se usa, por costumbre se llama \texttt{\_}: \mbox{\texttt{[[] for \_ in range(3)]}} da
 tres listas vacías distintas, y no tres veces la misma.
@@ -326,6 +326,56 @@ una lista. Si heredara de \texttt{list}, tendría también un \texttt{insert}, q
 elementos por cualquier parte.
 
 \lstinputlisting[language=Python, caption={Una clase, sus métodos especiales y una subclase}]{code/python/cuenta.py}
+
+\section{Anotaciones de Tipos}
+\label{sec:anotaciones}
+Al leer \mbox{\texttt{def mejor(evaluaciones):}} no se sabe qué hay que entregarle ni qué devuelve. Python deja
+escribirlo ahí mismo, con una \textbf{anotación de tipo}\index{anotacion de tipo@anotación de tipo}\index{type hint|see{anotación de tipo}} (\emph{type hint}): el tipo de cada
+parámetro va después de dos puntos, y el de lo que devuelve, después de una flecha.
+\begin{center}\texttt{def repetir(texto: str, veces: int) -\textgreater{} str:}\end{center}
+
+\subsection{Cómo se escriben}
+\begin{itemize}
+  \item Los tipos simples van con su nombre: \texttt{int}, \texttt{float}, \texttt{str}, \texttt{bool}. También sirve
+        cualquier clase propia.
+  \item De una colección se dice además qué guarda: \texttt{list[str]} es una lista de textos, y
+        \texttt{dict[str, float]}, un \texttt{dict} con claves de texto y valores \texttt{float}.
+  \item Una barra es «o»: \texttt{int | None} es un entero o \texttt{None}. Es la que más avisa, porque dice que
+        puede no haber respuesta. En código más viejo se ve \texttt{Optional[int]}, que es lo mismo.
+  \item Una variable también se puede anotar, y casi nunca hace falta: con \texttt{total = 0} ya se sabe.
+        Sirve cuando el valor no alcanza a decirlo, como un \texttt{\{\}} vacío, que no dice qué va a guardar.
+\end{itemize}
+
+\subsection{Quién las revisa}
+Python no. Al correr no compara nada: si \texttt{doble} es \mbox{\texttt{def doble(n: int) -\textgreater{} int:}} y devuelve
+\texttt{n * 2}, \texttt{doble(\textquotedbl{}ab\textquotedbl{})} da \texttt{\textquotedbl{}abab\textquotedbl{}} sin
+reclamar. Las lee un programa aparte, como \texttt{mypy}, que se instala con \texttt{pip} (sección~\ref{sec:modulos}) y
+revisa el código sin ejecutarlo; muchos editores hacen lo mismo mientras uno escribe. En el listado del final de esta sección, \texttt{mejor}
+devuelve \mbox{\texttt{Evaluacion | None}}. Quien escriba \texttt{curso.mejor().nota} recibe este aviso: \texttt{None} no tiene
+\texttt{nota}. Hay que guardarlo en una variable y preguntar por ella con \texttt{is None} antes de usarlo. Sin la anotación, eso se descubría el día
+que un curso no tuviera notas.
+
+No reemplaza a las pruebas (sección~\ref{sec:pruebas}): sabe que \texttt{promedios} devuelve un número por alumno, no que sea el correcto.
+Donde más sirve es en lo que usan otros y en un programa largo. En un ejemplo corto distraen de la idea, y por eso los
+demás de este libro no las llevan.
+
+\subsection{Una clase que solo guarda datos}
+Hay clases que son poco más que sus atributos, y su \texttt{\_\_init\_\_} solo copia parámetros a \texttt{self}.
+\texttt{@dataclass}, que va en la línea de arriba (es un decorador: le agrega cosas a lo que está debajo), lee las
+anotaciones de la clase (aquí son obligatorias: lo que no lleva una no es un dato del objeto) y escribe ese \texttt{\_\_init\_\_}. También un \texttt{\_\_repr\_\_} que muestra los datos y un
+\texttt{\_\_eq\_\_} que los compara, los que se hicieron a mano en la sección~\ref{sec:clases}.
+Tampoco revisa los tipos: \mbox{\texttt{Evaluacion(\textquotedbl{}Ana\textquotedbl{}, \textquotedbl{}seis\textquotedbl{})}} se crea igual.
+
+Dos detalles vienen de cosas ya vistas:
+\begin{itemize}
+  \item El valor por omisión mutable (sección~\ref{sec:funciones}) no es una trampa callada aquí.
+        Un atributo anotado que parte en una lista vacía da \texttt{ValueError} al definir la clase. Por eso en el listado va
+        \texttt{field} con \texttt{default\_factory=list}: se llama a \texttt{list} en cada objeto nuevo, y cada uno tiene la suya.
+  \item Como define \texttt{\_\_eq\_\_}, sus objetos no son \emph{hashables}. Con \texttt{frozen=True} no se les puede
+        cambiar un atributo después de creados, y entonces sí lo son, si lo que guardan lo es.
+\end{itemize}
+
+\lstinputlisting[language=Python, caption={Anotaciones y \texttt{@dataclass}: las notas de un curso}]{code/python/curso.py}
 
 \section{Errores y Excepciones}
 \label{sec:excepciones}
