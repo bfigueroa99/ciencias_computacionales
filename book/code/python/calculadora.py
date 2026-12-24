@@ -19,7 +19,7 @@ def separar(texto):
 
 
 def calcular(texto):
-    """El valor de una cuenta con + - * / y paréntesis, en una pasada: O(n)."""
+    """El valor de una cuenta con + - * / y paréntesis: O(n)."""
     numeros, pendientes = [], []
 
     def resolver():
