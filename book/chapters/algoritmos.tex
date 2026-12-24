@@ -439,7 +439,7 @@ sección~\ref{sec:monticulos}, que no tiene caso malo.
 \subsection{El del medio, sin ordenar todo (\emph{quickselect})}
 \label{sec:kesimo}
 A veces no hace falta la lista entera en orden, sino un solo puesto: el del medio, que se llama \emph{mediana} (si la
-cantidad es par, son dos y se promedian), o el décimo más barato. Ordenar para eso es trabajo de más, y partir como en el ordenamiento rápido ya casi lo responde. Después de
+cantidad es par, son dos y se promedian), o el décimo más barato (el de la posición 9, contando desde 0). Ordenar para eso es trabajo de más, y partir como en el ordenamiento rápido ya casi lo responde. Después de
 partir se sabe cuántos son menores que el pivote, y con eso en qué lado está el puesto que se busca. El otro lado se
 descarta sin ordenarlo.
 
@@ -447,15 +447,17 @@ Por ejemplo, el que quedaría en la posición 2 de \mbox{\texttt{[5, 1, 4, 2]}}.
 \mbox{\texttt{[1, 2, 4, 5]}}: el pivote está en la posición 1, así que el buscado es uno de los mayores,
 \mbox{\texttt{[4, 5]}}. Con el 4 de pivote, el 4 cae justo en la posición 2. Si el pivote cae en el puesto buscado, es la respuesta.
 
-\textbf{Costo.} El rápido sigue por los dos lados y este por uno solo, y eso le quita el logaritmo. Al azar, la mitad de las
-veces al menos un cuarto de los elementos es menor que el pivote y al menos un cuarto es mayor, y entonces se descarta un
-cuarto o más. En
-promedio eso pasa cada dos intentos, así que se miran a lo más unos
-$2n\,(1 + \frac{3}{4} + \frac{9}{16} + \dots) = 8n$ elementos. La cuenta exagera para ser simple: con la mediana de una
+\textbf{Costo.} El rápido sigue por los dos lados y este por uno solo, y eso le quita el logaritmo. Con muchos elementos, todos distintos,
+cerca de la mitad de los pivotes dejan al menos un cuarto a cada lado, y con esos se descarta un cuarto o más. Al azar,
+sale uno así cada dos intentos en promedio. Son entonces unas dos vueltas mirando $n$, dos mirando a lo más $\frac{3}{4}n$,
+dos con $\frac{9}{16}n$ y así: $2n\,(1 + \frac{3}{4} + \frac{9}{16} + \dots)$. Esa suma no pasa de 4, porque cada
+término es tres cuartos del anterior, así que el total no pasa de unos $8n$. Con repetidos es menos, porque los iguales al
+pivote también se descartan. La cuenta exagera para ser simple: con la mediana de una
 lista grande son cerca de $3{,}4\,n$. Es $O(n)$ en promedio. El peor caso sigue siendo $O(n^2)$, con la misma mala
 suerte del rápido.
 
-Para los $k$ mayores de una lista también sirve un montículo (sección~\ref{sec:monticulos}), que cuesta
+Si el buscado es el primero de los $k$ mayores, los otros quedan a su derecha en la lista que se fue partiendo. Para sacarlos
+también sirve un montículo (sección~\ref{sec:monticulos}), que cuesta
 $O(n \log k)$ y no necesita tener todos los datos a la vez.
 
 \lstinputlisting[language=Python, caption={El que queda en la posición k, sin ordenar todo}]{code/python/kesimo.py}
