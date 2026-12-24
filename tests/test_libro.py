@@ -630,7 +630,7 @@ def test_la_tabla_de_expresiones_cortas_dice_lo_que_dan():
         return re.sub(r"\\([{}%_])", r"\1", texto)
 
     filas = [fila.split(" & ") for fila in tabla.splitlines() if r"\texttt" in fila]
-    assert len(filas) == 12
+    assert len(filas) == 16
     for expresion, valor, _ in filas:
         assert repr(eval(codigo(expresion))) == repr(eval(codigo(valor))), expresion
 

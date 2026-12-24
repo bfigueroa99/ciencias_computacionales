@@ -154,8 +154,9 @@ subconjuntos de una lista. Cada elemento entra o no entra: son dos opciones por
 elemento, y con $n$ elementos, $2 \cdot 2 \cdots 2 = 2^n$ subconjuntos. Para
 recorrerlos basta contar: el número \texttt{mascara}, de $0$ a $2^n - 1$, escrito en
 binario con $n$ bits, dice con su bit $i$ (contando desde 0 por la derecha) si el
-elemento $i$ entra (\texttt{mascara \textgreater{}\textgreater{} i \& 1}; el
-desplazamiento se evalúa antes que el \texttt{\&}). Con \texttt{[1, 2, 3]} salen, en
+elemento $i$ entra. Para leerlo, \texttt{mascara \textgreater{}\textgreater{} i} corre
+los bits $i$ lugares a la derecha, y \texttt{\& 1} deja solo el último, que es 0 o 1
+(no hacen falta paréntesis: el desplazamiento se evalúa primero). Con \texttt{[1, 2, 3]} salen, en
 orden, \texttt{[]}, \texttt{[1]}, \texttt{[2]}, \texttt{[1, 2]}, \texttt{[3]}\dots{}
 La tabla cuenta los $2^n$ subconjuntos; como armar cada uno toma hasta $n$ pasos,
 listarlos todos cuesta $O(n \cdot 2^n)$.

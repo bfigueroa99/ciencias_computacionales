@@ -72,8 +72,12 @@ al leerlas.
     \texttt{[5, 6, 7, 8][:2]} & \texttt{[5, 6]} & desde el principio \\
     \texttt{[5, 6, 7, 8][2:]} & \texttt{[7, 8]} & hasta el final \\
     \texttt{[5, 6, 7, 8][-1]} & \texttt{8} & contando desde el final \\
+    \texttt{[5, 6, 7, 8][::-1]} & \texttt{[8, 7, 6, 5]} & en orden inverso \\
     \texttt{[0] * 3} & \texttt{[0, 0, 0]} & el contenido repetido \\
+    \texttt{[1, *[2, 3], 4]} & \texttt{[1, 2, 3, 4]} & los de adentro, uno por uno \\
     \texttt{6 in [5, 6, 7]} & \texttt{True} & si está adentro; al revés, \texttt{not in} \\
+    \texttt{\{x * x for x in [2, -2, 3]\}} & \texttt{\{4, 9\}} & un \texttt{set}, que no repite, con \texttt{for} \\
+    \texttt{\{x: x * x for x in [2, 3]\}} & \texttt{\{2: 4, 3: 9\}} & un \texttt{dict} hecho con un \texttt{for} \\
     \texttt{\textquotedbl{}sí\textquotedbl{} if 3 \textgreater{} 2 else \textquotedbl{}no\textquotedbl{}} & \texttt{\textquotedbl{}sí\textquotedbl{}} & un \texttt{if} que da un valor \\
     \texttt{f\textquotedbl{}van \{2 + 1\}\textquotedbl{}} & \texttt{\textquotedbl{}van 3\textquotedbl{}} & un texto con valores adentro \\
     \hline
@@ -88,17 +92,22 @@ cuesta lo que mide. La división entera redondea hacia abajo, también con negat
 Otras son órdenes completas:
 \begin{itemize}
   \item \texttt{suma += x}, con números y textos, es lo mismo que \texttt{suma = suma + x}. También hay
-        \texttt{-=}, \texttt{*=} y \texttt{//=}. Con una lista, \texttt{+=} agrega a esa \emph{misma} lista, y
+        \texttt{-=}, \texttt{*=} y \texttt{//=}, y \texttt{\textbar{}=} para agregarle a un \texttt{set} los de otro. Con una lista, \texttt{+=} agrega a esa \emph{misma} lista, y
         lo ven todos los que la usan (sección~\ref{sec:mutables}).
   \item \texttt{a, b = b, a} calcula primero todo lo de la derecha y después asigna, y por eso los
         intercambia sin una variable de paso. Con \texttt{izq, der = 0, 5} se les da valor a dos juntos,
         y con \texttt{i = j = 0}, el mismo a los dos.
+  \item \texttt{return izq, der} devuelve los dos juntos, en una \emph{tupla}: varios valores en orden, que no se cambian. Quien llama los separa igual que arriba,
+        \texttt{i, miradas = busqueda\_binaria(datos, 7)}, o los toma como uno solo.
+        Una tupla de un solo elemento lleva una coma: \texttt{(7,)}. Sin ella, \texttt{(7)} es el 7 entre paréntesis.
   \item \texttt{for i, x in enumerate(datos):} recorre dando la posición y el valor de cada uno. La misma idea,
         con dos nombres, sirve para los pares de un \texttt{dict}: \texttt{for clave, valor in d.items():}.
   \item \texttt{while lote := siguiente():} asigna y además usa el valor como condición.
   \item \texttt{while cola:} sigue mientras la cola tenga algo. En una condición cuentan como falsos lo vacío,
         el cero y \texttt{None}. Para preguntar solo por \texttt{None} se escribe \texttt{x is None}, o
         \texttt{x is not None}.
+  \item \texttt{break} termina el ciclo en que está, y \texttt{continue} pasa a su vuelta siguiente.
+  \item \texttt{del datos[i]} saca de la lista el de la posición \texttt{i}, y los de más allá se corren un lugar.
 \end{itemize}
 
 \section{Tipos de Datos}
