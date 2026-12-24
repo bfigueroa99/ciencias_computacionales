@@ -224,7 +224,7 @@ va sumado se pasa del objetivo.
 Ordenar es dejar los elementos de una colección en orden según una \emph{clave} (el
 número mismo, el largo de una palabra, la fecha de un registro\ldots). Los
 algoritmos de esta sección reciben una lista y una función \texttt{clave}, y devuelven
-una lista \emph{nueva}: no modifican la original. Los tres primeros comparan claves entre sí. El último
+una lista \emph{nueva}: no modifican la original. Los cuatro primeros comparan claves entre sí. El último
 las cuenta (sección~\ref{sec:conteo}): sus claves son enteros, y hay que decirle el mayor.
 
 Un algoritmo de ordenamiento es \textbf{estable} si dos elementos con la misma clave
@@ -394,6 +394,48 @@ ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
 
 \lstinputlisting[language=Python, caption={Contar inversiones con la mezcla}]{code/python/inversiones.py}
 
+\subsection{Rápido (\emph{quicksort})}
+\label{sec:rapido}
+La mezcla parte sin mirar y trabaja al juntar. El ordenamiento rápido hace lo contrario: trabaja al partir, y
+después no queda nada que juntar. Elige un elemento cualquiera, el \textbf{pivote} (\emph{pivot}), y deja a su
+izquierda los menores que él y a su derecha los mayores. El pivote ya está en su lugar definitivo. Falta ordenar
+cada lado, de la misma manera.
+
+Con \mbox{\texttt{[5, 1, 4, 2]}} y el 4 de pivote, el 5 es mayor y se cambia con el del final: queda
+\mbox{\texttt{[2, 1, 4, 5]}}. El 2 y el 1 son menores y ya están a la izquierda. En el lado \mbox{\texttt{[2, 1]}},
+con el 2 de pivote, el 1 pasa adelante. El otro lado es solo el 5, y la lista quedó en orden:
+\mbox{\texttt{[1, 2, 4, 5]}}.
+
+Todo pasa dentro de la misma lista. \texttt{\_partir} la recorre una vez y la mantiene en cuatro tramos: los
+menores, los iguales al pivote, los que no ha mirado y los mayores. Cada elemento que mira va a uno de los otros
+tres, con un intercambio a lo más. Al terminar, los iguales al pivote ya están en su lugar y no entran a ninguno de
+los lados, y por eso una lista con muchos repetidos es de las fáciles.
+
+\textbf{Costo.} Partir $n$ elementos cuesta $O(n)$. Si el pivote deja lados parecidos, hay unos $\log_2 n$ niveles,
+como en la mezcla, y el total es $O(n \log n)$. Si el pivote es siempre el menor o el mayor, cada vuelta saca uno
+solo: $n + (n-1) + \dots + 2$, que es $O(n^2)$. Les pasa a las versiones que eligen siempre el
+primero, justo cuando la lista ya venía ordenada. Eligiendo \textbf{al azar} ninguna lista es mala de por sí: haría falta mala suerte muchas veces seguidas.
+En promedio, con más de dos elementos y todos distintos, mira un elemento menos de $1{,}39\, n \log_2 n$ veces. Como en
+cada mirada compara una o dos veces, con mil elementos hace cerca del doble de comparaciones que la mezcla: más, pero
+del mismo orden. No hacen falta pivotes perfectos. Si cada uno dejara un décimo de
+la lista a un lado y el resto al otro, los niveles serían más, pero seguirían creciendo como $\log n$.
+
+\textbf{Memoria.} No necesita otra lista para juntar (la copia del código es solo para no tocar la original).
+Lo que ocupa son las llamadas pendientes. El código llama a la función para el lado corto y sigue en el
+mismo ciclo con el largo. Como el corto mide a lo más la mitad, nunca hay más de $\log_2 n$ llamadas
+una dentro de otra, además de la primera, ni con la peor suerte: $O(\log n)$.
+
+\textbf{No es estable}: los intercambios pasan un elemento por encima de otros con su misma clave. Con
+\mbox{\texttt{[(2, \textquotedbl{}a\textquotedbl{}), (2, \textquotedbl{}b\textquotedbl{}), (1, \textquotedbl{}c\textquotedbl{})]}} y el número como clave, el 1 se cambia con el primer 2, y
+la \texttt{b} queda antes que la \texttt{a}.
+
+¿Por qué se usa, si la mezcla no tiene caso malo? Porque no necesita una segunda lista, y mover los
+datos dentro de la misma suele ser más rápido. La versión que trae el compilador GCC
+para \texttt{std::sort}, de C++, empieza con un ordenamiento rápido (elige el pivote de otra manera), y si la recursión se hace muy honda cambia al montículo de la
+sección~\ref{sec:monticulos}, que no tiene caso malo.
+
+\lstinputlisting[language=Python, caption={Ordenamiento rápido, con pivote al azar}]{code/python/rapido.py}
+
 \subsection{Comparación}
 \label{sec:comparacion}
 \begin{table}[htbp]
@@ -407,11 +449,13 @@ ordenada junto con su cuenta, para sumar las de las dos mitades y las cruzadas.
     Burbuja (con corte) & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
     Inserción & $O(n)$ & $O(n^2)$ & $O(n^2)$ & Sí \\
     Mezcla & $O(n \log n)$ & $O(n \log n)$ & $O(n \log n)$ & Sí \\
+    Rápido (pivote al azar) & $O(n)$ & $O(n \log n)$ & $O(n^2)$ & No \\
     \hline
   \end{tabular}
 \end{table}
 
-La tabla~\ref{tab:ordenamiento} pone juntos los tres, que solo comparan. En la práctica se usa el ordenamiento
+La tabla~\ref{tab:ordenamiento} pone juntos los cuatro, que solo comparan. El mejor caso
+del rápido es una lista con todos iguales; con elementos distintos no baja de $O(n \log n)$. En la práctica se usa el ordenamiento
 del lenguaje: \texttt{sorted()} y
 \texttt{list.sort()} de Python usan \emph{Timsort}, un ordenamiento por mezcla que
 aprovecha el orden que ya trae la lista. La recorre buscando tramos ya ordenados

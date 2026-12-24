@@ -9,8 +9,10 @@ import pytest
 from burbuja import ordenar_burbuja
 from insercion import ordenar_insercion
 from mezcla import ordenar_mezcla
+from rapido import ordenar_rapido
 
-ALGORITMOS = [ordenar_burbuja, ordenar_insercion, ordenar_mezcla]
+ESTABLES = [ordenar_burbuja, ordenar_insercion, ordenar_mezcla]
+ALGORITMOS = [*ESTABLES, ordenar_rapido]
 
 
 @pytest.mark.parametrize("ordenar", ALGORITMOS)
@@ -47,7 +49,7 @@ def test_listas_aleatorias(ordenar):
         assert ordenar(datos) == sorted(datos)
 
 
-@pytest.mark.parametrize("ordenar", ALGORITMOS)
+@pytest.mark.parametrize("ordenar", ESTABLES)
 def test_es_estable(ordenar):
     # Pares (clave, etiqueta): los de igual clave deben conservar su orden relativo.
     datos = [(2, "a"), (1, "b"), (2, "c"), (1, "d"), (0, "e")]
@@ -98,6 +100,13 @@ def test_la_insercion_es_lineal_si_casi_esta_ordenada():
 @pytest.mark.parametrize("numeros", [range(256), range(256, 0, -1), random.Random(65).sample(range(256), 256)])
 def test_la_mezcla_no_pasa_de_n_log_n(numeros):
     assert 256 * 8 // 2 <= _comparaciones(ordenar_mezcla, numeros) <= 256 * 8
+
+
+def test_el_rapido_compara_cerca_del_doble_que_la_mezcla():
+    rng = random.Random(75)
+    listas = [rng.sample(range(1000), 1000) for _ in range(20)]
+    rapido, mezcla = (sum(_comparaciones(f, datos) for datos in listas) for f in (ordenar_rapido, ordenar_mezcla))
+    assert 1.8 < rapido / mezcla < 2.2
 
 
 def test_las_cuentas_de_comparaciones_del_libro():
