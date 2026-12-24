@@ -902,3 +902,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #96
 - Siguiente: CONTENIDO, clases en JavaScript. Trampa: una prueba que reconozca toda escritura de Python en los listados se intentó aquí y no cerró; no repetirla sin acotarla mucho.
+
+## Loop 82 · META · 2026-12-24
+
+- Qué: `puerta` corre sus siete pasos a la vez y los imprime en su orden; Ctrl-C mata lo que esté corriendo. `LOOP.md` §4 lo dice.
+- Por qué: cada iteración la corre varias veces y tardaba unos 37 s, casi todo en tres pasos que no dependen entre sí.
+- Verificación: de 37 s a entre 16 y 19 s (cinco corridas, 4 núcleos); cinco pruebas nuevas, y con el código roto a propósito fallan; `python3 loop/loop.py puerta` → VERDE con 591 pruebas (base 591) y `pdf: el PDF compila (85 páginas, 0 cajas desbordadas, base 0)` (base anterior, 591: las de la herramienta se cuentan aparte).
+- Rinde: loop
+- Skills: revision-adversaria; de turno source-driven-development (la documentación de `Executor.map` dijo en qué orden entrega y cuándo lanza un error)
+- Revisión: subagente (dos veces, listo con reservas: Ctrl-C esperaba a las pruebas y al PDF, la prueba del orden no notaba resultados cruzados, y la del corte dependía de cómo se lanzó la puerta; corregidas)
+- Issues: sin pedidos
+- PR: #97
+- Siguiente: CONTENIDO, clases en JavaScript.
