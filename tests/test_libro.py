@@ -1,4 +1,4 @@
-"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (cuatro compilan un ejemplo mínimo).
+"""Chequeos del libro LaTeX. Casi todos son estáticos y corren sin TeX instalado (algunos compilan un ejemplo mínimo).
 
 No reemplazan compilar el PDF, pero atrapan lo que más se rompe al agregar notas:
 archivos incluidos que no existen, entornos sin cerrar, llaves desbalanceadas,
@@ -567,6 +567,31 @@ def test_los_listados_distinguen_comentarios_docstrings_y_cadenas(tmp_path):
         "codeString": {"cuatro", "cinco", "s", "doce", "trece", "catorce"},
         "secondaryColor": {"Tres", "Once", "f", "With"},
     }
+
+
+@con_tex
+@pytest.mark.parametrize("lenguaje, codigo", [
+    ("Python", "nota = 'sí'  # y no 'no'\ncurso = \"2B\"\n"),
+    ("JavaScript", "const nota = 'sí'; // y no 'no'\nconst curso = `2${letra}`;\n"),
+])
+def test_un_listado_se_copia_como_se_escribio(tmp_path, lenguaje, codigo):
+    (tmp_path / "ejemplo.txt").write_text(codigo, encoding="utf-8")
+    log = _log_de_compilar(tmp_path, rf"\setbox0\vbox{{\lstinputlisting[language={lenguaje}]{{ejemplo.txt}}}}"
+                           r"\showboxbreadth=10000 \showboxdepth=20 \showbox0")
+    se_copia, visto, oculto = "", "", False
+    for renglon in log[log.index("> \\box0="):].splitlines():
+        if "ActualText()" in renglon:
+            oculto = True  # se ve, y al copiar no va: el número de la línea y la flecha de una partida
+        elif "{EMC}" in renglon:
+            oculto = False
+        elif letra := re.search(r"\\(\w+)/\w+/\S+ (\S+)$", renglon):
+            visto += letra[2]
+            if not oculto:
+                # en T1 esas dos son comillas curvas; las rectas están en TS1
+                assert letra[2] not in "'`" or letra[1] == "TS1", renglon
+                se_copia += letra[2]
+    assert "1" in visto and "1" not in se_copia
+    assert se_copia.replace("^^ed", "í") == "".join(codigo.split())
 
 
 def _colores(carpeta, codigo):

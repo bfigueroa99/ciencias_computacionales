@@ -76,11 +76,13 @@
 \DeclareCaptionFormat{listing}{\rule{\dimexpr\textwidth\relax}{0.4pt}\par\vskip1pt#1#2#3}
 \captionsetup[lstlisting]{format=listing, singlelinecheck=false, margin=0pt, font={bf,footnotesize}}
 
+% El número de la línea se ve y no se copia: así un trozo de código pegado del PDF no los trae.
+\newcommand{\numerodelinea}[1]{\BeginAccSupp{ActualText={}}\tiny\color{secondaryColor}#1\EndAccSupp{}}
 \lstdefinestyle{beautifulStyle}{
     backgroundcolor=\color{codeBackground},   
     commentstyle=\color{codeComment}\itshape,
     keywordstyle=\color{codeKeyword}\bfseries,
-    numberstyle=\tiny\color{secondaryColor},
+    numberstyle=\numerodelinea,
     stringstyle=\color{codeString},
     basicstyle=\ttfamily\footnotesize\color{secondaryColor},
     breakatwhitespace=false,         
@@ -90,6 +92,7 @@
     postbreak=\mbox{\BeginAccSupp{ActualText={}}\textcolor{primaryColor}{$\hookrightarrow$}\EndAccSupp{}\space},
     captionpos=t,                    
     keepspaces=true,                 
+    upquote=true, % la comilla simple sale recta, como se escribe: con ’ el código copiado no corre
     numbers=left,                    
     numbersep=10pt,                  
     showspaces=false,                
