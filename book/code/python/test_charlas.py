@@ -49,7 +49,10 @@ def test_lo_que_dice_el_libro():
 def test_con_publico_distinto_la_receta_no_sirve():
     # el ejemplo del libro: 100 personas quieren Arte y 10 cada una de las demás
     publico = {nombre: 100 if nombre == "Arte" else 10 for nombre, _, _ in CHARLAS}
-    assert sum(publico[n] for n in elegir(CHARLAS)) == 30 < publico["Arte"]
+    grupos = [g for n in range(6) for g in itertools.combinations(CHARLAS, n) if _caben(g)]
+    total = {tuple(c[0] for c in g): sum(publico[c[0]] for c in g) for g in grupos}
+    assert max(total, key=total.get) == ("Arte", "Escuela") and total["Arte", "Escuela"] == 110
+    assert total[tuple(elegir(CHARLAS))] == 30
 
 
 @pytest.mark.parametrize("charlas, elegidas", [
