@@ -34,6 +34,15 @@ def test_agregar_en_el_lugar_lo_ve_el_alias():
     assert a is b
 
 
+def test_repetir_una_lista_no_la_copia():
+    filas = [[0] * 3] * 2
+    filas[0][0] = 7
+    assert filas == [[7, 0, 0], [7, 0, 0]]
+    distintas = [[0] * 3 for _ in range(2)]
+    distintas[0][0] = 7
+    assert distintas == [[7, 0, 0], [0, 0, 0]]
+
+
 def test_las_tuplas_y_los_textos_no_cambian():
     t = (1, 2)
     s = "hola"
