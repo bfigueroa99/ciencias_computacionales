@@ -229,6 +229,32 @@ def _arbol(figura):
     assert {round(lugar[a][1] - lugar[b][1], 6) for a, b in aristas(arbol.raiz)} == {1.2}
 
 
+@ilustra("fig:prefijos")
+def _prefijos(figura):
+    from prefijos import Prefijos
+    from test_prefijos import DEL_LIBRO
+
+    def recorrer(escrito, nodo):
+        lugar = figura.nodos[escrito or "nada"]
+        if nodo.termina:
+            palabras[escrito] = (round(lugar[0] + 0.6, 6), lugar[1])
+        for letra, hijo in nodo.hijos.items():
+            assert figura.nodos[escrito + letra][1] == round(lugar[1] - 1.4, 6)  # una letra, un piso
+            pasos.append(Linea(escrito or "nada", escrito + letra, "", "arista"))
+            recorrer(escrito + letra, hijo)
+
+    palabras, pasos = {}, []
+    recorrer("", Prefijos(DEL_LIBRO).raiz)
+    assert sorted(figura.lineas) == sorted(pasos) and len(figura.nodos) == len(pasos) + 1
+    assert figura.notas == {lugar: "palabra" for lugar in palabras.values()}
+    # De izquierda a derecha, en orden alfabético: así sale al completar.
+    por_piso = sorted(figura.nodos.items(), key=lambda n: (-n[1][1], n[1][0]))
+    assert [n for n, _ in por_piso] == sorted(figura.nodos, key=lambda n: (0 if n == "nada" else len(n), n))
+    *primeras, ultima = (rf"\emph{{{p}}}" for p in DEL_LIBRO)
+    assert figura.leyenda == (f"El árbol con {', '.join(primeras)} y {ultima}. En cada nodo, lo que se lleva escrito al llegar "
+                              "a él; el árbol guarda solo la última letra.")
+
+
 @ilustra("fig:minutos")
 def _minutos(figura):
     from dijkstra import MINUTOS, camino, dijkstra
