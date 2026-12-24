@@ -666,14 +666,15 @@ def con_su_archivo(texto: str) -> list[str]:
     """
     desbordes, abiertos, en_caja = [], [], False
     for linea in texto.splitlines():
-        if en_caja and linea.strip():
-            continue
-        en_caja = re.match(r"(Over|Under)full \\[hv]box", linea) is not None
-        if en_caja:
+        if re.match(r"(Over|Under)full \\[hv]box ", linea):
+            en_caja = True
             if linea.startswith("Overfull"):
                 ruta = next((a for a in reversed(abiertos) if a), "main.tex")
-                desbordes.append(f"{ruta.removeprefix('./')}: {linea}")
+                desbordes.append(f"{Path(ruta).name if Path(ruta).is_absolute() else ruta.removeprefix('./')}: {linea}")
             continue
+        if en_caja and linea.strip():
+            continue
+        en_caja = False
         for m in re.finditer(r"\((\S*?\.\w+(?=[\s()]|$))?|\)", linea):
             if m[0] != ")":
                 abiertos.append(m[1])

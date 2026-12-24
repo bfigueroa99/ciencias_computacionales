@@ -609,17 +609,27 @@ class Pdf(unittest.TestCase):
                 self.assertEqual(loop.paso_pdf(Path(d))[0], "rojo")  # sin base, la base es 0
 
     def test_una_caja_desbordada_dice_su_archivo(self):
+        def quien(*lineas):
+            return [(d.split(": ")[0], d.split()[-1]) for d in loop.con_su_archivo("\n".join(lineas))]
+
         caja = "Overfull \\hbox (9.0pt too wide) in paragraph at lines {}"
-        log = "\n".join([
-            "(./main.tex (/usr/share/tex/book.cls (x) ) [1",
-            "]) (./main.toc", caja.format("1--2"), "[]", "", ")",
-            "(./chapters/uno.tex [2] (./code/python/a.py)",
-            caja.format("3--4"), "\\T1/ppl/m/n/12 un texto (con un par\u00e9n-tesis sin cerrar y (./otro.tex", "",
-            "Underfull \\hbox (badness 10000) in paragraph at lines 5--6", "texto ) suelto )", "",
-            "(./code/python/b.py", caja.format("7--8"), "", ") ) (./chapters/dos.tex", caja.format("9--9"), "[] ", ""])
-        quien = [(d.split(": ")[0], d.split()[-1]) for d in loop.con_su_archivo(log)]
-        self.assertEqual(quien, [("main.toc", "1--2"), ("chapters/uno.tex", "3--4"), ("code/python/b.py", "7--8"),
-                                 ("chapters/dos.tex", "9--9")])
+        capitulo = "(./main.tex (/usr/share/tex/book.cls (x) ) [1", "]) (./chapters/uno.tex [2]"
+        self.assertEqual(quien(*capitulo, "(./code/a.py)", caja.format("3--4")), [("chapters/uno.tex", "3--4")])
+        self.assertEqual(quien(*capitulo, "(./code/a.py", caja.format("3--4")), [("code/a.py", "3--4")])
+        self.assertEqual(quien(*capitulo, ") (./chapters/dos.tex", caja.format("5--6")), [("chapters/dos.tex", "5--6")])
+        # El texto del libro que sigue a un aviso no abre ni cierra archivos.
+        for texto in ("a) y b)", "(y (./otro.tex"):
+            for aviso in ("Underfull \\hbox (badness 10000) in paragraph at lines 1--2", caja.format("1--2")):
+                self.assertEqual(quien(*capitulo, aviso, texto, "", caja.format("3--4"))[-1], ("chapters/uno.tex", "3--4"))
+        self.assertEqual(quien("(/tmp/tmpx1/main.toc", caja.format("7--7")), [("main.toc", "7--7")])
+        self.assertEqual(quien(") )", caja.format("7--7")), [("main.tex", "7--7")])  # un registro raro no la revienta
+
+    def test_ninguna_caja_desbordada_se_pierde(self):
+        # La puerta las cuenta: una que no se viera la abriría.
+        log = "\n".join(["Overfull \\hbox (1.0pt too wide) in paragraph at lines 1--2", "(texto",
+                         "Overfull \\vbox (2.0pt too high) has occurred while \\output is active []",
+                         "Overfull \\hbox (3.0pt too wide) detected at line 9", ""])
+        self.assertEqual(len(loop.con_su_archivo(log)), 3)
 
     def test_una_instalacion_en_curso_no_aprueba(self):
         d = Path(self.tmp.name, "loop-tex")
