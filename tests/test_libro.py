@@ -649,14 +649,18 @@ def test_lo_que_el_texto_dice_de_las_escrituras_cortas():
     assert (a, b) == (2, 1)
 
 
-# Cada escritura que usa algún listado, y cómo aparece donde el capítulo de Python la explica. Si un ejemplo nuevo usa
-# otra, la prueba falla: se explica en el texto y se anota aquí.
+# Las escrituras que `_escrituras` reconoce en los listados, y cómo aparece cada una donde el capítulo de Python la
+# explica. Si un ejemplo nuevo usa otra de las que reconoce, la prueba falla: se explica en el texto y se anota aquí. Mira
+# la forma y no los tipos: `del d[k]` de un dict cuenta como el de una lista, y `a & b` de dos set, como el de los bits.
 EXPLICADAS = {
-    "a // b": "17 // 5", "a % b": "17 % 5", "a ** b": "2 ** 10", "a < b < c": "1 <= 5 < 5", "a[i:j]": "[5, 6, 7, 8][1:3]",
-    "a[::-1]": "[5, 6, 7, 8][::-1]", "[*a]": "[1, *[2, 3], 4]", "a in b": "6 in [5, 6, 7]", "a is b": "se escribe x is None",
+    "a // b": "17 // 5", "a % b": "17 % 5", "a ** b": "2 ** 10", "a < b < c": "1 <= 5 < 5",
+    "a[:j]": "[5, 6, 7, 8][:2]", "a[i:]": "[5, 6, 7, 8][2:]", "a[-1]": "[5, 6, 7, 8][-1]", "[a] * n": "[0] * 3",
+    "a[::-1]": "[5, 6, 7, 8][::-1]", "[*a]": "[1, *[2, 3], 4]", "a in b": "6 in [5, 6, 7]", "a not in b": "al revés, not in",
+    "a is b": "se escribe x is None", "a is not b": "o x is not None", "(a,)": "(7,)",
     "x if c else y": '"sí" if 3 > 2 else "no"', 'f"…"': 'f"van {2 + 1}"', "!r": "el !r pide el valor",
     "{… for …}": "{x * x for x in", "{k: v for …}": "{x: x * x for x in", "[… for …]": "[funcion(x) for x in valores] arma",
-    "f(… for …)": "es una comprensión entre paréntesis", "a += b": "suma += x", "a |= b": "y |= para agregarle a un set",
+    "f(… for …)": "es una comprensión entre paréntesis", "a += b": "suma += x", "a -= b": "También hay -=,",
+    "a *= b": "-=, *= y", "a //= b": "y //=, y", "a |= b": "y |= para agregarle a un set",
     "a, b = …": "a, b = b, a calcula", "a = b = …": "con i = j = 0", "return a, b": "return izq, der devuelve",
     "for a, b in …": "for i, x in enumerate(datos): recorre", ":=": "while lote := siguiente(): asigna",
     "del": "del datos[i] saca", "break": "break termina", "continue": "continue pasa", "lambda": "existe lambda, sin nombre",
@@ -669,11 +673,12 @@ EXPLICADAS = {
 EXPLICADAS_ALGORITMOS = {"a >> b": "mascara >> i & 1", "a & b": "mascara >> i & 1"}
 
 _SIGNOS = {ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**", ast.RShift: ">>", ast.LShift: "<<", ast.BitAnd: "&",
-           ast.BitOr: "|", ast.BitXor: "^", ast.MatMult: "@", ast.Div: "/"}
+           ast.BitOr: "|", ast.BitXor: "^", ast.MatMult: "@", ast.Div: "/",
+           ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}
 # Las que se reconocen por su nodo, sin mirar más.
 _SIMPLES = {
     ast.IfExp: "x if c else y", ast.JoinedStr: 'f"…"', ast.SetComp: "{… for …}", ast.DictComp: "{k: v for …}",
-    ast.ListComp: "[… for …]", ast.GeneratorExp: "f(… for …)", ast.NamedExpr: ":=", ast.Delete: "del", ast.Break: "break",
+    ast.ListComp: "[… for …]", ast.GeneratorExp: "f(… for …)", ast.NamedExpr: ":=", ast.Break: "break",
     ast.Continue: "continue", ast.Lambda: "lambda", ast.Nonlocal: "nonlocal", ast.Global: "global", ast.Yield: "yield",
     ast.YieldFrom: "yield from", ast.Try: "try", ast.With: "with", ast.Assert: "assert", ast.Match: "match",
     ast.AsyncFunctionDef: "async", ast.Await: "await", ast.TryStar: "except*", ast.AnnAssign: "x: tipo", ast.Invert: "~a",
@@ -689,28 +694,39 @@ def _escrituras(arbol):
         if type(n) in _SIMPLES:
             yield _SIMPLES[type(n)]
         match n:
-            case ast.BinOp(op=op) if type(op) in _SIGNOS and not isinstance(op, ast.Div):
+            case ast.BinOp(left=ast.Constant(value=str()), op=ast.Mod()):
+                yield "texto % a"
+            case ast.BinOp(op=op) if not isinstance(op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
                 yield f"a {_SIGNOS[type(op)]} b"
-            case ast.AugAssign(op=op):  # el texto nombra juntas +=, -=, *= y //=
-                yield "a += b" if isinstance(op, (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv)) else f"a {_SIGNOS[type(op)]}= b"
+            case ast.AugAssign(op=op):
+                yield f"a {_SIGNOS[type(op)]}= b"
             case ast.Compare(ops=ops):
                 if len(ops) > 1:
                     yield "a < b < c"
-                if hay(ops, (ast.In, ast.NotIn)):
-                    yield "a in b"
-                if hay(ops, (ast.Is, ast.IsNot)):
-                    yield "a is b"
+                for tipo, nombre in ((ast.In, "a in b"), (ast.NotIn, "a not in b"), (ast.Is, "a is b"), (ast.IsNot, "a is not b")):
+                    if hay(ops, tipo):
+                        yield nombre
             case ast.Subscript(slice=ast.Slice(lower=desde, upper=hasta, step=paso), ctx=uso):
                 if isinstance(uso, ast.Store):
                     yield "a[i:j] = …"
                 elif paso is None:
-                    yield "a[i:j]"
+                    yield f"a[{'i' if desde else ''}:{'j' if hasta else ''}]"
                 else:
                     yield "a[::-1]" if (desde, hasta, ast.unparse(paso)) == (None, None, "-1") else "a[i:j:k]"
+            case ast.Subscript(slice=ast.UnaryOp(op=ast.USub())):
+                yield "a[-1]"
+            case ast.BinOp(left=ast.List(), op=ast.Mult()):
+                yield "[a] * n"
             case ast.List(elts=elts, ctx=uso) | ast.Tuple(elts=elts, ctx=uso) if hay(elts, ast.Starred):
                 yield "a, *b = …" if isinstance(uso, ast.Store) else "[*a]"
+            case ast.List(ctx=ast.Store()):
+                yield "[a, b] = …"
+            case ast.Tuple(elts=[_]):
+                yield "(a,)"
             case ast.Set(elts=elts) if hay(elts, ast.Starred):
                 yield "[*a]"
+            case ast.Delete(targets=destinos):
+                yield "del" if hay(destinos, ast.Subscript) else "del a"
             case ast.Dict(keys=claves) if None in claves:
                 yield "{**a}"
             case ast.Call(args=args, keywords=con_nombre):
@@ -754,6 +770,8 @@ def _escrituras(arbol):
     ("a %= 2", "a %= b"), ("a /= 2", "a /= b"), ('f"{a:.2f}"', 'f"{a:.2f}"'), ("~a", "~a"), ("def f(a, /): 0", "f(a, /)"),
     ("def f(**k): 0", "f(**a) en el def"), ("def f(a: int): 0", "x: tipo"), ("def f() -> int: 0", "x: tipo"),
     ("for x in a: 0\nelse: 1", "for … else"), ("a << 1", "a << b"), ("a | b", "a | b"), ("a[::-1]", "a[::-1]"),
+    ("(1,)", "(a,)"), ("[a, b] = c", "[a, b] = …"), ("del a", "del a"), ("'%s' % a", "texto % a"), ("a not in b", "a not in b"),
+    ("a is not b", "a is not b"), ("a -= 1", "a -= b"),
 ])
 def test_reconoce_una_escritura_nueva(codigo, escritura):
     assert escritura in set(_escrituras(ast.parse(codigo)))
@@ -762,6 +780,7 @@ def test_reconoce_una_escritura_nueva(codigo, escritura):
 def _solo_el_texto(ruta):
     """El .tex como se lee: sin los listados ni sus títulos, y sin las órdenes que solo cambian la letra."""
     texto = re.sub(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}|^\\lstinputlisting.*?$", "", ruta.read_text("utf-8"), flags=re.S | re.M)
+    texto = "\n".join(sin_comentarios(linea) for linea in texto.splitlines())  # lo comentado no se lee
     texto = texto.replace(r"\{", "\0").replace(r"\}", "\1")
     for orden, signo in (("textquotedbl", '"'), ("textless", "<"), ("textgreater", ">"), ("textbar", "|"), ("symbol{37}", "%")):
         texto = texto.replace(f"\\{orden}{{}}", signo).replace(f"\\{orden}", signo)
