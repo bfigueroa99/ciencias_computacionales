@@ -487,7 +487,8 @@ cambia el nombre por el bueno. El cambio de nombre es un solo paso: quien abra e
 que queda a medias es el de aparte, y el próximo \texttt{guardar} lo escribe de nuevo.
 
 Al cargar hay que distinguir dos casos que se parecen. Si el archivo no existe, es la primera vez, y se puede partir de un valor vacío. Si existe
-y no se entiende, \texttt{loads} lanza \texttt{JSONDecodeError}, y \texttt{cargar} lo deja pasar. Responder también ahí con un
+y no se entiende, sale un error: \texttt{JSONDecodeError} si el texto no es JSON, \texttt{UnicodeDecodeError} si ni siquiera es UTF-8.
+Los dos son \texttt{ValueError}, y \texttt{cargar} los deja pasar. Responder también ahí con un
 valor vacío sería peor que el error: el próximo \texttt{guardar} escribiría encima de lo que quizás se podía rescatar.
 
 \lstinputlisting[language=Python, caption={Archivos: anotar, buscar, y guardar sin perder lo que había}]{code/python/archivos.py}

@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -43,11 +45,17 @@ def test_cargar_lo_que_no_existe(tmp_path):
     assert cargar(tmp_path / "nada.json", si_no_existe={}) == {}
 
 
-def test_un_archivo_danado_no_pasa_por_vacio(tmp_path):
+@pytest.mark.parametrize("contenido, error", [
+    (b'{"Ana": [6.5,', json.JSONDecodeError),
+    (b"", json.JSONDecodeError),
+    ('{"Muñoz": 6.5}'.encode("cp1252"), UnicodeDecodeError),
+])
+def test_un_archivo_danado_no_pasa_por_uno_que_no_existe(tmp_path, contenido, error):
     ruta = tmp_path / "a.json"
-    ruta.write_text('{"Ana": [6.5,', encoding="utf-8")
-    with pytest.raises(json.JSONDecodeError):
+    ruta.write_bytes(contenido)
+    with pytest.raises(error) as lanzado:
         cargar(ruta, si_no_existe={})
+    assert isinstance(lanzado.value, ValueError)
 
 
 def test_si_guardar_falla_queda_lo_que_habia(tmp_path, monkeypatch):
@@ -66,6 +74,29 @@ def test_si_guardar_falla_queda_lo_que_habia(tmp_path, monkeypatch):
     with pytest.raises(OSError):
         guardar(ruta, {"Ana": 7.0})
     assert cargar(ruta) == {"Ana": 6.5}
+
+
+def test_el_archivo_bueno_solo_cambia_con_el_cambio_de_nombre(tmp_path, monkeypatch):
+    ruta = tmp_path / "a.json"
+    guardar(ruta, {"Ana": 6.5})
+    visto = []
+
+    def sin_cambiar(aparte, destino):
+        visto.append((cargar(aparte), Path(destino), cargar(ruta)))
+
+    with monkeypatch.context() as parche:
+        parche.setattr(archivos.Path, "replace", sin_cambiar)
+        guardar(ruta, {"Ana": 7.0})
+    assert visto == [({"Ana": 7.0}, ruta, {"Ana": 6.5})]
+    assert cargar(ruta) == {"Ana": 6.5}
+    guardar(ruta, {"Ana": 7.0})  # el de aparte quedó ahí, y no estorba
+    assert cargar(ruta) == {"Ana": 7.0} and len(list(tmp_path.iterdir())) == 1
+
+
+def test_ninguna_funcion_deja_la_codificacion_al_sistema(tmp_path):
+    codigo = ("from archivos import *; anotar('a', 'x'); buscar('a', 'x'); guardar('b', 1); cargar('b')")
+    subprocess.run([sys.executable, "-X", "warn_default_encoding", "-W", "error::EncodingWarning", "-c", codigo],
+                   cwd=tmp_path, env={"PYTHONPATH": str(Path(archivos.__file__).parent)}, check=True, timeout=60)
 
 
 def test_lo_que_el_texto_dice_de_open(tmp_path):
