@@ -926,3 +926,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #98
 - Siguiente: EJEMPLOS, o módulos en JavaScript (`import` y `export`), que el libro solo nombra. Pendientes menores: `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino; el marcador lateral de «¿Se puede más rápido que n log n?» sale «n logn».
+
+## Loop 84 · EJEMPLOS · 2026-12-24
+
+- Qué: «Tomar lo mejor de cada paso: elegir charlas» en Conceptos Básicos: qué es un algoritmo voraz, dos recetas que fallan, la que sirve y por qué, y cuándo deja de servir. Ejemplo `charlas.py` y la primera figura de barras.
+- Por qué: Dijkstra y Kruskal son voraces, las monedas muestran uno que falla, y el libro no decía qué es.
+- Verificación: comparado con probar todos los grupos en 300 casos al azar; `loop/mutar.py charlas`: 16 cambios, 3 sin notar, que nota la prueba de la figura; páginas miradas con `loop/paginas.py`; `python3 loop/loop.py puerta` → VERDE con 624 pruebas (base 624) y `pdf: el PDF compila (88 páginas, 0 cajas desbordadas, base 0)` (base anterior, 604).
+- Rinde: producto
+- Skills: revision-adversaria; de turno create-viz (la pregunta es qué se cruza en el tiempo, y eso pide barras sobre un eje de horas)
+- Revisión: subagente (dos veces: la primera vetó que con público distinto lo mejor fuera solo Arte, cuando es Arte y Escuela; la segunda, listo con reservas de redacción; corregidas)
+- Issues: sin pedidos
+- PR: #99
+- Siguiente: CORRECCION, `camino_con_menos_aristas` con un origen que no está en el grafo devuelve un camino.
