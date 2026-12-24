@@ -608,6 +608,19 @@ class Pdf(unittest.TestCase):
                 self.assertEqual(loop.paso_pdf(Path(d), {"cajas_desbordadas": 1})[0], "verde")
                 self.assertEqual(loop.paso_pdf(Path(d))[0], "rojo")  # sin base, la base es 0
 
+    def test_una_caja_desbordada_dice_su_archivo(self):
+        caja = "Overfull \\hbox (9.0pt too wide) in paragraph at lines {}"
+        log = "\n".join([
+            "(./main.tex (/usr/share/tex/book.cls (x) ) [1",
+            "]) (./main.toc", caja.format("1--2"), "[]", "", ")",
+            "(./chapters/uno.tex [2] (./code/python/a.py)",
+            caja.format("3--4"), "\\T1/ppl/m/n/12 un texto (con un par\u00e9n-tesis sin cerrar y (./otro.tex", "",
+            "Underfull \\hbox (badness 10000) in paragraph at lines 5--6", "texto ) suelto )", "",
+            "(./code/python/b.py", caja.format("7--8"), "", ") ) (./chapters/dos.tex", caja.format("9--9"), "[] ", ""])
+        quien = [(d.split(": ")[0], d.split()[-1]) for d in loop.con_su_archivo(log)]
+        self.assertEqual(quien, [("main.toc", "1--2"), ("chapters/uno.tex", "3--4"), ("code/python/b.py", "7--8"),
+                                 ("chapters/dos.tex", "9--9")])
+
     def test_una_instalacion_en_curso_no_aprueba(self):
         d = Path(self.tmp.name, "loop-tex")
         d.mkdir()

@@ -79,7 +79,7 @@ Nunca se encadena con otra orden (`&&`, `;`, `| tail`) ni se lee `$?` después d
 | `check` | el validador del loop: rutas y órdenes nombradas, tabla de modos igual a la del código, prompt sin hechos, permisos y guardia |
 | `pruebas` | `pytest` sobre los `test_*.py` de `book/code/` y `tests/`; la cantidad no baja de `loop/puerta_base.json` (trinquete) |
 | `libro` | el `.tex` sin TeX, desde `book/main.tex`: cada `\input`, `\include` y `\lstinputlisting` apunta a un archivo que existe, llaves y entornos cierran, ninguna etiqueta se repite y todo capítulo de `book/chapters/` está incluido |
-| `pdf` | `latexmk` compila `book/main.tex` en un directorio aparte; las cajas desbordadas (texto que se sale del margen) no suben de `loop/puerta_base.json`; sin `latexmk` o con TeX Live a medio instalar no aprueba (`entorno --instalar`) |
+| `pdf` | `latexmk` compila `book/main.tex` en un directorio aparte; las cajas desbordadas (texto que se sale del margen, con su archivo y sus líneas) no suben de `loop/puerta_base.json`; sin `latexmk` o con TeX Live a medio instalar no aprueba (`entorno --instalar`) |
 | `secretos` | ninguna clave en los archivos del repo |
 | `frontera` | borrar pruebas o tocar la puerta (`loop/loop.py`, `loop/puerta_base.json`, la guardia, `.claude/settings.json`, `loop/protegidas.json`) pasa solo con una línea `Frontera: <motivo>` en un commit; aflojar un umbral lo hace una persona |
 
