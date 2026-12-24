@@ -1163,6 +1163,40 @@ los mismos caminos en $O(V + E)$.
 
 \lstinputlisting[language=Python, caption={Dijkstra: el camino más corto con largos}]{code/python/dijkstra.py}
 
+\subsection{Conectar todo por lo menos posible: Kruskal}
+\label{sec:kruskal}
+Otra pregunta sobre el mismo mapa. Los números de la figura~\ref{fig:minutos} son ahora lo que cuesta tender un cable por
+cada tramo. ¿Cuáles conviene tender para que todas las estaciones queden conectadas gastando lo menos posible? No importa si
+de una a otra hay que dar una vuelta, solo que se llegue.
+
+El \textbf{algoritmo de Kruskal} mira los tramos del más barato al más caro y toma cada uno que conecte dos partes que
+todavía estaban separadas. Si sus dos puntas ya estaban conectadas, sobra. Aquí toma Plaza--Puerto (1), Puerto--Museo (2) y
+Parque--Estadio (3). Salta Plaza--Museo (4), porque ya se llega por Puerto. Toma Museo--Parque (5), y con eso
+está todo conectado: Puerto--Parque (8) sobra. Son $1 + 2 + 3 + 5 = 11$.
+
+Lo que queda no tiene círculos, así que es un árbol, y se llama \textbf{árbol de expansión mínima} (\emph{minimum spanning
+tree}). En este mapa son los tramos gruesos de la figura, los mismos del camino más corto de Plaza a Estadio, pero es
+casualidad. Si de A a B y de B a C cuesta 2, y de A a C cuesta 3, la red más barata deja fuera A--C, aunque
+para ir de A a C sea lo más corto.
+
+\textbf{Por qué tomar el más barato no falla.} Mira el momento en que toma un tramo, y el grupo de estaciones que está a
+uno de sus lados. Los tramos más baratos ya se miraron: o están tomados o sobraban, y ninguno sale del grupo. Una red que
+no use este tramo une sus dos puntas por otro camino, que en alguna parte sale del grupo por un tramo igual o más caro. Si
+se cambia ese por este, todo sigue conectado y no se gasta más.
+
+\textbf{Saber si ya están conectados.} Recorrer el grafo cada vez sería lento. Basta con llevar los grupos, que solo se
+juntan (\emph{union-find}). Cada estación apunta a otra de su grupo, y siguiendo las flechas se llega siempre a la misma,
+la \textbf{representante}, que se apunta a sí misma. Dos están conectadas si llegan a la misma. Para juntar dos
+grupos, la representante del más chico pasa a apuntar a la del más grande. Así, cada vez que una estación queda
+un paso más lejos, su grupo mide al menos el doble que antes. Como el grupo no puede pasar de $V$, nadie está a más de
+$\log_2 V$ pasos.
+
+\textbf{Costo.} Ordenar los $E$ tramos toma $O(E \log E)$, que es $O(E \log V)$ porque $E < V^2$. Mirar cada uno son dos
+búsquedas de $O(\log V)$. En total, $O(E \log V)$. Al revés que en Dijkstra, con números negativos
+también da el árbol de menor suma, porque solo los ordena. Y si el grafo está en pedazos sin conexión, sale una red para cada uno.
+
+\lstinputlisting[language=Python, caption={La red más barata, con conjuntos que se unen}]{code/python/red.py}
+
 \section{Programación Dinámica}
 \label{sec:dinamica}
 Algunos problemas se resuelven con la respuesta de otros más chicos \emph{del mismo tipo}, y
