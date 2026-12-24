@@ -1335,3 +1335,51 @@ y no de cuántas cifras tiene: una cifra más lo multiplica por diez. Con objeti
 este método tampoco sirve.
 
 \lstinputlisting[language=Python, caption={Programación dinámica: menos monedas y suma exacta}]{code/python/dinamica.py}
+
+\subsection{Cuánto se parecen dos palabras}
+\label{sec:edicion}
+Un buscador que pregunta «¿quisiste decir\dots?» necesita saber qué palabra conocida está más cerca de la que
+uno escribió. Una medida es contar cambios: cuántas letras hay que agregar, borrar o reemplazar, como mínimo,
+para llevar una a la otra. Se llama \textbf{distancia de edición}\index{distancia de edicion@distancia de edición}\index{edit distance|see{distancia de edición}}\index{levenshtein, distancia de@Levenshtein, distancia de|see{distancia de edición}} (\emph{edit distance}), o de Levenshtein. De
+\emph{casa} a \emph{calle} es 3.
+
+El problema más chico del mismo tipo son los comienzos de las palabras. Se miran las dos últimas letras. Si son
+iguales, no hay nada que hacer con ellas, y queda lo que cueste el resto. Si son distintas, el último cambio fue
+uno de tres, y cada uno deja un problema más chico: reemplazar una por la otra, que deja las dos palabras sin su última letra;
+borrar la de la primera; o agregar la de la segunda. Se toma el más barato y se suma uno.
+
+Como son dos palabras, la tabla tiene dos dimensiones: una fila por cada comienzo de la primera y una columna
+por cada comienzo de la segunda (figura~\ref{fig:edicion}). Cada casilla sale de tres vecinas ya calculadas, la de la izquierda, la
+de arriba y la que está en diagonal, y la respuesta es la última. La primera fila y la primera columna no necesitan cuentas: para
+llegar a \emph{cal} desde nada hay que agregar tres letras.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \foreach \x/\letra in {0/nada, 1/c, 2/a, 3/l, 4/l, 5/e} \node[nota] at (\x, 0.7) {\letra};
+    \foreach \y/\letra in {0/nada, -0.6/c, -1.2/a, -1.8/s, -2.4/a} \node[nota] at (-1, \y) {\letra};
+    \foreach \x/\n in {1/1, 2/2, 3/3, 4/4, 5/5} \node[casilla] at (\x, 0) {\n};
+    \foreach \x/\n in {0/1, 2/1, 3/2, 4/3, 5/4} \node[casilla] at (\x, -0.6) {\n};
+    \foreach \x/\n in {0/2, 1/1, 4/2, 5/3} \node[casilla] at (\x, -1.2) {\n};
+    \foreach \x/\n in {0/3, 1/2, 2/1, 3/1, 5/3} \node[casilla] at (\x, -1.8) {\n};
+    \foreach \x/\n in {0/4, 1/3, 2/2, 3/2, 4/2} \node[casilla] at (\x, -2.4) {\n};
+    \foreach \x/\n in {0/0} \node[casilla, elegida] at (\x, 0) {\n};
+    \foreach \x/\n in {1/0} \node[casilla, elegida] at (\x, -0.6) {\n};
+    \foreach \x/\n in {2/0, 3/1} \node[casilla, elegida] at (\x, -1.2) {\n};
+    \foreach \x/\n in {4/2} \node[casilla, elegida] at (\x, -1.8) {\n};
+    \foreach \x/\n in {5/3} \node[casilla, elegida] at (\x, -2.4) {\n};
+  \end{tikzpicture}
+  \caption[De \emph{casa} a \emph{calle}: la tabla de cambios]{De \emph{casa}, a la izquierda, a \emph{calle}, arriba. Cada casilla dice cuántos cambios separan los dos
+    comienzos. En gris, el camino que llega a los 3.}
+  \label{fig:edicion}
+\end{figure}
+
+Para saber \emph{cuáles} son los cambios se vuelve desde la última casilla, como con las monedas, preguntando en cada
+una de dónde salió su número. Un paso en diagonal deja la letra o la reemplaza, uno hacia la izquierda agrega y uno hacia arriba
+borra. En el ejemplo, \emph{ca} queda igual, se agrega una \emph{l}, la \emph{s} pasa a \emph{l} y la \emph{a}, a
+\emph{e}. Puede haber otros caminos igual de cortos; \texttt{alinear} entrega uno.
+
+Cuesta $O(n \cdot m)$, con $n$ y $m$ los largos de las dos. Sirve para cualquier secuencia: con líneas en vez de letras se
+parece a lo que hace \texttt{git diff} para mostrar qué cambió en un archivo.
+
+\lstinputlisting[language=Python, caption={Distancia de edición y los cambios que la logran}]{code/python/edicion.py}
