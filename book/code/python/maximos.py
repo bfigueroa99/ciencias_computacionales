@@ -15,7 +15,7 @@ def maximos_por_ventana(valores, k):
     maximos = []
     for i, valor in enumerate(valores):
         while candidatas and valores[candidatas[-1]] <= valor:
-            candidatas.pop()  # uno más nuevo y no menor: este ya nunca será el máximo
+            candidatas.pop()  # el nuevo le gana y dura más: este ya no será el máximo
         candidatas.append(i)
         if candidatas[0] == i - k:
             candidatas.popleft()  # el del frente quedó fuera de la ventana

@@ -994,7 +994,7 @@ empate también bota al anterior: el nuevo vale lo mismo y dura más.
 
 Hay un \texttt{while} dentro del \texttt{for}, y de nuevo no es $O(n k)$: cada posición entra una vez al
 \texttt{deque} y sale a lo más una, por atrás o por delante. En total son a lo más $2n$ movimientos de
-$O(1)$: $O(n)$, y $O(k)$ de memoria extra, porque el \texttt{deque} nunca guarda más que una ventana.
+$O(1)$: $O(n)$, y $O(k)$ de memoria extra aparte de la respuesta, porque el \texttt{deque} nunca guarda más que una ventana.
 Con una lista, sacar por delante costaría $O(k)$ cada vez.
 
 \lstinputlisting[language=Python, caption={El máximo de cada ventana con un \texttt{deque}}]{code/python/maximos.py}
