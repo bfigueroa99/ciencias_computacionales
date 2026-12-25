@@ -954,6 +954,51 @@ reemplaza a la lista para el acceso por índice.
   \end{tabular}
 \end{table}
 
+\subsection{El máximo de cada ventana: un \texttt{deque} por los dos lados}
+\label{sec:maximos}
+¿Cuál es el mayor de cada tramo de 3 seguidos en \mbox{\texttt{[9, 4, 6, 2, 1, 8]}}? Los tramos son
+\mbox{\texttt{[9, 4, 6]}}, \mbox{\texttt{[4, 6, 2]}}, \mbox{\texttt{[6, 2, 1]}} y \mbox{\texttt{[2, 1, 8]}}, y la
+respuesta es \mbox{\texttt{[9, 6, 6, 8]}}. Es la ventana de la sección~\ref{sec:dosindices}, ahora de largo fijo
+$k$. Calcular \texttt{max} en cada una cuesta $O(k)$, y en total $O(n k)$. Una suma se pone al día con lo
+que entra y lo que sale, pero un máximo no: si sale el mayor, no se sabe cuál le sigue.
+
+La idea es guardar solo los que todavía pueden llegar a ser el máximo. Cuando llega un número, cada uno
+anterior que no sea mayor que él ya no lo será nunca: el nuevo le gana y sale de la ventana después.
+Así los candidatos que quedan van de mayor a menor, y el primero es el máximo de la ventana. Se usan los
+dos extremos de un \texttt{deque}: los que pierden salen por atrás (\texttt{pop}), el nuevo entra por
+atrás (\texttt{append}) y, cuando el de adelante queda fuera de la ventana, sale por delante
+(\texttt{popleft}). Para saber cuándo quedó fuera, el \texttt{deque} guarda posiciones y no valores. La
+tabla~\ref{tab:maximos} lo sigue paso a paso.
+
+\begin{table}[htbp]
+  \centering
+  \caption{El máximo de cada 3 seguidos en \texttt{[9, 4, 6, 2, 1, 8]}}
+  \label{tab:maximos}
+  \begin{tabular}{lllll}
+    \hline
+    Llega & Salen por atrás & Sale por delante & Quedan & Máximo \\
+    \hline
+    \texttt{9} & & & \texttt{9} & \\
+    \texttt{4} & & & \texttt{9 4} & \\
+    \texttt{6} & \texttt{4} & & \texttt{9 6} & \texttt{9} \\
+    \texttt{2} & & \texttt{9} & \texttt{6 2} & \texttt{6} \\
+    \texttt{1} & & & \texttt{6 2 1} & \texttt{6} \\
+    \texttt{8} & \texttt{1 2 6} & & \texttt{8} & \texttt{8} \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Al llegar el 2, el 9 entró hace 3 pasos y ya no está en la ventana \mbox{\texttt{[4, 6, 2]}}: sale por
+delante, aunque sea el mayor. Al llegar el 8, los tres que quedaban son menores y salen por atrás. Un
+empate también bota al anterior: el nuevo vale lo mismo y dura más.
+
+Hay un \texttt{while} dentro del \texttt{for}, y de nuevo no es $O(n k)$: cada posición entra una vez al
+\texttt{deque} y sale a lo más una, por atrás o por delante. En total son a lo más $2n$ movimientos de
+$O(1)$: $O(n)$, y $O(k)$ de memoria extra, porque el \texttt{deque} nunca guarda más que una ventana.
+Con una lista, sacar por delante costaría $O(k)$ cada vez.
+
+\lstinputlisting[language=Python, caption={El máximo de cada ventana con un \texttt{deque}}]{code/python/maximos.py}
+
 \section{Tablas de Dispersión}
 \label{sec:hash}
 Buscar en una lista desordenada cuesta $O(n)$, y en una ordenada, $O(\log n)$. Una

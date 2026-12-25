@@ -912,3 +912,43 @@ def test_el_primer_uso_se_encuentra_como_venga_escrito():
     binario = next(iter(SE_EXPLICA_EN))
     assert primer_uso(binario, "escrito en\nbinario") and primer_uso(binario, "se pasa a binario")
     assert primer_uso(binario, "un árbol binario con claves") is None
+
+
+
+def test_la_tabla_del_maximo_por_ventana_sigue_al_codigo(monkeypatch):
+    monkeypatch.syspath_prepend(str(CODIGO / "python"))
+    import maximos
+
+    texto = (LIBRO / "chapters" / "algoritmos.tex").read_text("utf-8")
+    seccion = texto[texto.index(r"\label{sec:maximos}"):]
+    valores = [int(n) for n in re.search(r"seguidos en \\mbox\{\\texttt\{\[([^]]*)\]", seccion)[1].split(",")]
+    k = int(re.search(r"tramo de (\d+) seguidos", seccion)[1])
+    tabla = seccion[seccion.index(r"\label{tab:maximos}"):]
+    filas = [[" ".join(re.findall(r"\\texttt\{([^}]*)\}", celda)) for celda in fila.split("&")]
+             for fila in tabla.split(r"\hline")[2].split(r"\\")[:-1]]
+    # Lo que hace el código en cada paso: salen por atrás, entra uno y quizá sale el de adelante
+    pasos, atras = [], []
+
+    class Anotada(maximos.deque):
+        def quedan(self):
+            return " ".join(str(valores[j]) for j in self)
+
+        def pop(self):
+            atras.append(str(valores[j := super().pop()]))
+            return j
+
+        def append(self, j):
+            super().append(j)
+            pasos.append([str(valores[j]), " ".join(atras), "", self.quedan()])
+            atras.clear()
+
+        def popleft(self):
+            j = super().popleft()
+            pasos[-1][2:] = [str(valores[j]), self.quedan()]
+            return j
+
+    monkeypatch.setattr(maximos, "deque", Anotada)
+    resultado = maximos.maximos_por_ventana(valores, k)
+    maximos_escritos = [""] * (k - 1) + [str(m) for m in resultado]
+    assert filas == [paso + [m] for paso, m in zip(pasos, maximos_escritos, strict=True)]
+    assert "[" + ", ".join(map(str, resultado)) + "]" in seccion
