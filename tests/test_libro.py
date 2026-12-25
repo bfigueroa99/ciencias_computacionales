@@ -914,13 +914,13 @@ def test_el_primer_uso_se_encuentra_como_venga_escrito():
     assert primer_uso(binario, "un árbol binario con claves") is None
 
 
-
 def test_la_tabla_del_maximo_por_ventana_sigue_al_codigo(monkeypatch):
     monkeypatch.syspath_prepend(str(CODIGO / "python"))
     import maximos
 
     texto = (LIBRO / "chapters" / "algoritmos.tex").read_text("utf-8")
-    seccion = texto[texto.index(r"\label{sec:maximos}"):]
+    seccion = texto[texto.index(r"\label{sec:maximos}"):texto.index(r"\section{Tablas de Dispersión}")]
+    plano = " ".join(seccion.split())
     valores = [int(n) for n in re.search(r"seguidos en \\mbox\{\\texttt\{\[([^]]*)\]", seccion)[1].split(",")]
     k = int(re.search(r"tramo de (\d+) seguidos", seccion)[1])
     tabla = seccion[seccion.index(r"\label{tab:maximos}"):]
@@ -951,4 +951,17 @@ def test_la_tabla_del_maximo_por_ventana_sigue_al_codigo(monkeypatch):
     resultado = maximos.maximos_por_ventana(valores, k)
     maximos_escritos = [""] * (k - 1) + [str(m) for m in resultado]
     assert filas == [paso + [m] for paso, m in zip(pasos, maximos_escritos, strict=True)]
-    assert "[" + ", ".join(map(str, resultado)) + "]" in seccion
+
+    def lista(numeros):
+        return r"\mbox{\texttt{[" + ", ".join(map(str, numeros)) + "]}}"
+
+    tramos = [lista(valores[i:i + k]) for i in range(len(valores) - k + 1)]
+    assert "Los tramos son " + ", ".join(tramos[:-1]) + " y " + tramos[-1] in plano
+    assert "y la respuesta es " + lista(resultado) in plano
+    assert rf"\caption{{El máximo de cada {k} seguidos en \texttt{{[{', '.join(map(str, valores))}]}}}}" in plano
+    # El párrafo que sigue a la tabla: el que sale por delante, cuándo entró y la ventana que queda
+    llega, _, delante, *_ = next(fila for fila in filas if fila[2])
+    i = valores.index(int(llega))
+    assert valores.index(int(delante)) == i - k
+    assert (f"Al llegar el {llega}, el {delante} entró hace {k} pasos y ya no está en la ventana "
+            + lista(valores[i - k + 1:i + 1])) in plano

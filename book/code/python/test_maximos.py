@@ -42,36 +42,43 @@ def test_contra_mirar_cada_ventana():
         assert maximos_por_ventana(valores, k) == a_mano(valores, k), (valores, k)
 
 
-def test_cada_posicion_entra_y_sale_a_lo_mas_una_vez(monkeypatch):
-    """El costo: O(n), no O(n k). Se cuentan las entradas y salidas del deque."""
+def contar(monkeypatch, valores, k):
+    """Cuántas entran, cuántas salen por atrás y por delante, y el largo mayor del deque."""
     import maximos
 
-    movimientos = {"entra": 0, "sale": 0}
+    cuenta = {"entra": 0, "atras": 0, "delante": 0, "largo": 0}
 
     class Contada(maximos.deque):
         def append(self, x):
-            movimientos["entra"] += 1
             super().append(x)
+            cuenta["entra"] += 1
+            cuenta["largo"] = max(cuenta["largo"], len(self))
 
         def pop(self):
-            movimientos["sale"] += 1
+            cuenta["atras"] += 1
             return super().pop()
 
         def popleft(self):
-            movimientos["sale"] += 1
+            cuenta["delante"] += 1
             return super().popleft()
 
     monkeypatch.setattr(maximos, "deque", Contada)
-    n, k = 10_000, 500
-    valores = list(range(n, 0, -1))  # bajando: el deque se llena hasta k
     assert maximos.maximos_por_ventana(valores, k) == a_mano(valores, k)
-    assert movimientos["entra"] == n
-    assert movimientos["sale"] <= n
+    return cuenta
 
 
-def test_guarda_posiciones_y_no_valores():
-    """Con valores repetidos, la edad de cada uno se sabe por su posición."""
-    assert maximos_por_ventana([7, 7, 1, 1], 2) == [7, 7, 1]
+def test_bajando_cada_una_sale_por_delante(monkeypatch):
+    """El costo: O(n), no O(n k). Bajando, nadie pierde y todas salen por la edad."""
+    n, k = 10_000, 500
+    cuenta = contar(monkeypatch, list(range(n, 0, -1)), k)
+    assert cuenta == {"entra": n, "atras": 0, "delante": n - k, "largo": k + 1}
+
+
+def test_subiendo_cada_una_sale_por_atras(monkeypatch):
+    """Subiendo, cada nueva bota a la anterior: el deque nunca guarda más de una."""
+    n, k = 10_000, 500
+    cuenta = contar(monkeypatch, list(range(n)), k)
+    assert cuenta == {"entra": n, "atras": n - 1, "delante": 0, "largo": 1}
 
 
 def test_un_repetido_bota_al_anterior(monkeypatch):
