@@ -1166,3 +1166,15 @@ Los campos los exige `python3 loop/loop.py cierre N`; el formato está en LOOP.m
 - Issues: sin pedidos
 - PR: #118
 - Siguiente: EJEMPLOS o META. Queda ejecutar en una prueba las cuentas escritas en el texto («X da Y»).
+
+## Loop 104 · EJEMPLOS · 2026-12-25
+
+- Qué: subsección «El máximo de cada ventana» en Colas: el mayor de cada tramo de k seguidos en O(n), usando los dos extremos de un `deque` (`maximos.py`), con una tabla paso a paso atada al código.
+- Por qué: la sección de colas decía que un `deque` saca por los dos lados, pero ningún ejemplo usaba los dos; y la ventana de dos índices solo sabía sumar.
+- Verificación: la prueba se vio fallar antes del código; contra `max` de cada ventana en 2.000 listas al azar; costo exacto contado (bajando, n − k salidas por delante; subiendo, n − 1 por atrás y el deque de largo 1); la tabla, su título, los tramos y el párrafo que la sigue se comparan con el código; `mutar.py`: 18 cambios, 0 sin notar; `python3 loop/loop.py puerta` → VERDE con 810 pruebas (base 810) y `pdf: el PDF compila (113 páginas, 0 cajas desbordadas, base 0)` (base anterior, 793).
+- Rinde: producto
+- Skills: test-driven-development, python-testing, revision-adversaria; de turno code-simplification (la prueba de la tabla anota lo que hace el deque en una pasada, en vez de reconstruirlo a mano)
+- Revisión: subagente (listo con reservas: el deque llega a k + 1, faltaba decir que `d[-1]` es O(1), y las pruebas no miraban la prosa ni el costo exacto; corregidas)
+- Issues: sin pedidos
+- PR: #119
+- Siguiente: CONTENIDO, formularios y eventos en JavaScript.
