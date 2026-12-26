@@ -5,7 +5,9 @@ estructuras de datos, grafos, programación dinámica), Python y JavaScript, con
 
 ## Leer el libro
 
-El libro está en [`book/`](book/) y su entrada es `book/main.tex`. El PDF no se versiona: se compila.
+El PDF ya compilado se baja de la [última Release](https://github.com/bfigueroa99/ciencias_computacionales/releases/latest);
+sale de `main`, así que puede ir atrás de `dev`. El fuente está en [`book/`](book/) y su entrada es `book/main.tex`. El
+PDF no se versiona: para tener el de hoy, se compila.
 
 ## Compilar el PDF
 
